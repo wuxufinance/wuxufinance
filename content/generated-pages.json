@@ -476,5 +476,13 @@
     "title": "USDT支付与退款政策：网络、报价和账户余额",
     "description": "戊戌USDT-TRC20与USDT-ERC20支付规则，说明USD余额、订单报价、付款核验、会员续费，以及原则上不可退款和适用例外。",
     "lastmod": "2026-11-29"
+  },
+  {
+    "path": "pricing/",
+    "file": "pricing/index.html",
+    "url": "https://wuxufinance.github.io/wuxufinance/pricing/",
+    "title": "课程与月度会员正式价格：免费试听与USDT定价",
+    "description": "查看戊戌四套专业课程的单讲与整套正式USDT价格、旗舰基金经理课程、40讲免费基础课程及79.9 USDT的30天月度会员。购买尚未开放。",
+    "lastmod": "2026-11-29"
   }
 ]
