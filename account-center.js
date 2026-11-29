@@ -1,5 +1,6 @@
-import {publicCourseUrl,seriesOf} from './course-series.js?v=20261129-account02';
-import {passwordField,wirePasswords,captchaHTML,bindCaptcha} from './auth-ui.js?v=20261129-account02';
+import {mountFinanceCenter} from './finance-center.js?v=20261129-usdt01';
+import {publicCourseUrl,seriesOf} from './course-series.js?v=20261129-usdt01';
+import {passwordField,wirePasswords,captchaHTML,bindCaptcha} from './auth-ui.js?v=20261129-usdt01';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const date=v=>v?new Intl.DateTimeFormat('zh-CN',{dateStyle:'medium',timeStyle:'short'}).format(new Date(v)):'永久有效';
 export const money=(n,currency)=>new Intl.NumberFormat('zh-CN',{style:'currency',currency}).format(Number(n)/100);
@@ -7,7 +8,7 @@ export const scopeLabel=s=>s.type==='all'?'全站课程':s.type==='series'?'课�
 export const futureLabel=s=>s.include_future?'包含所选范围内未来新增课程':'仅含授权建立时已发布的范围';
 const sourceLabel=s=>s==='internal'?'免费授权':s==='purchase'?'购买授权':'课程手动授权';
 export function accountCenterHTML(course){
- return '<div class="page-eyebrow">YOUR LEARNING ACCOUNT<span>账户、课程与学习记录</span></div><div class="page-heading"><div><h1>'+(course?'课程授权情况':'我的学习中心')+'</h1><p>'+(course?esc(course.title):'课程权限、学习进度与账户设置。')+'</p></div></div><nav class="filter-tabs account-tabs" aria-label="个人中心"><a href="#/account" data-account-tab="home">学习概览</a><a href="#/account/courses" data-account-tab="courses">我的课程</a><a href="#/account/records" data-account-tab="records">测试与收藏</a><a href="#/account/settings" data-account-tab="settings">账户设置</a></nav><div id="account-center" aria-live="polite"><p>正在读取你的账户…</p></div>';
+ return '<div class="page-eyebrow">YOUR LEARNING ACCOUNT<span>账户、课程与学习记录</span></div><div class="page-heading"><div><h1>'+(course?'课程授权情况':'我的学习中心')+'</h1><p>'+(course?esc(course.title):'课程权限、学习进度与账户设置。')+'</p></div></div><nav class="filter-tabs account-tabs" aria-label="个人中心"><a href="#/account" data-account-tab="home">学习概览</a><a href="#/account/courses" data-account-tab="courses">我的课程</a><a href="#/account/records" data-account-tab="records">测试与收藏</a><a href="#/account/wallet" data-account-tab="wallet">余额与课程购买</a><a href="#/account/memberships" data-account-tab="memberships">会员订阅</a><a href="#/account/orders" data-account-tab="orders">付款记录</a><a href="#/account/settings" data-account-tab="settings">账户设置</a></nav><div id="account-center" aria-live="polite"><p>正在读取你的账户…</p></div>';
 }
 export function lockedCourseHTML(c){
  const reader=publicCourseUrl(c)+'#public-reading';
@@ -15,6 +16,7 @@ export function lockedCourseHTML(c){
 }
 export async function mountAccountCenter(root,{api,courses,progress,course,state={},platform}){
  const panel=root.querySelector('#account-center');if(!panel)return;
+ const financeTab=location.hash.split('/')[2];if(['wallet','memberships','orders'].includes(financeTab)){root.querySelector('[data-account-tab="'+financeTab+'"]')?.setAttribute('aria-current','page');try{await mountFinanceCenter(panel,{api,tab:financeTab});}catch(e){panel.textContent=e.message;}return;}
  try{
   const [model,details]=await Promise.all([api('my_account'),api('account_details')]);if(!panel.isConnected)return;
   const me=details.profile,tab=course?'courses':location.hash.split('/')[2]||'home',record=state.courses||{},available=new Set(model.access.filter(a=>a.full).map(a=>a.course_id));

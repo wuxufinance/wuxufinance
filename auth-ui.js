@@ -1,7 +1,7 @@
-import {safeLearningHash,authRoute,passwordValid,emailValid} from './auth-utils.js?v=20261129-account02';
+import {safeLearningHash,authRoute,passwordValid,emailValid} from './auth-utils.js?v=20261129-usdt01';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const returnKey='wuxu-learning-return-v1';
-export const POLICY_VERSION='2026-11-29-v1';
+export const POLICY_VERSION='2026-11-29-v2';
 export function rememberLearningTarget(hash=location.hash){if(!authRoute(hash)&&safeLearningHash(hash)===hash)try{sessionStorage.setItem(returnKey,hash);}catch{}}
 export function learningTarget(){try{return safeLearningHash(sessionStorage.getItem(returnKey)||location.hash);}catch{return safeLearningHash(location.hash);}}
 export function passwordField(label,name,autocomplete='new-password'){

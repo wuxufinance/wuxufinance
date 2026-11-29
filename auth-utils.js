@@ -1,6 +1,6 @@
 export function safeLearningHash(value){
  if(typeof value!=='string'||value.length>240)return '#/account';
- if(/^#\/(?:account(?:\/(?:settings|courses|records))?|catalog|lab|review|progress)$/.test(value))return value;
+ if(/^#\/(?:account(?:\/(?:settings|courses|records|wallet|memberships|orders))?|catalog|lab|review|progress)$/.test(value))return value;
  if(/^#\/purchase\/[1-9]\d{0,5}$/.test(value))return value;
  if(/^#\/course\/[1-9]\d{0,5}(?:\/(?:overview|concepts|formulas|cases|calculator|quiz)(?:\/[a-z][a-z0-9-]{0,60})?)?$/.test(value))return value;
  return '#/account';

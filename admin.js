@@ -1,8 +1,9 @@
-import {accountAdminHTML,mountAccountAdmin} from './account-admin.js?v=20261129-account02';
-import {courseSeries,seriesOf,lessonNumber,courseCaption} from './course-series.js?v=20261129-account02';
-import {contentIssues,renderBody,mountInlineLabs,normalizeBody} from './course-content.js?v=20261129-account02';
-import {topicLabs} from './topic-labs.js?v=20261129-account02';
-import {api,platform} from './platform.js?v=20261129-account02';
+import {mountFinanceAdmin} from './finance-admin.js?v=20261129-usdt01';
+import {accountAdminHTML,mountAccountAdmin} from './account-admin.js?v=20261129-usdt01';
+import {courseSeries,seriesOf,lessonNumber,courseCaption} from './course-series.js?v=20261129-usdt01';
+import {contentIssues,renderBody,mountInlineLabs,normalizeBody} from './course-content.js?v=20261129-usdt01';
+import {topicLabs} from './topic-labs.js?v=20261129-usdt01';
+import {api,platform} from './platform.js?v=20261129-usdt01';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const when=t=>t?new Intl.DateTimeFormat('zh-CN',{dateStyle:'medium',timeStyle:'short'}).format(new Date(t)):'尚无记录';
@@ -15,7 +16,8 @@ const person=id=>data.profiles.find(p=>p.id===id);
 const name=id=>person(id)?.display_name||'学习者';
 const pill=(status)=>`<span class="admin-status ${status}">${labels[status]||esc(status)}</span>`;
 function render(){
- $('#app').innerHTML=`<header class="admin-header"><a class="admin-brand" href="./learn/"><img src="./favicon.svg" alt=""><span>戊戌<span>.</span><small>管理后台</small></span></a><nav><a href="./learn/">返回学习</a><span>${esc(platform.profile.display_name)}</span><button class="button secondary compact" data-admin="logout">退出</button></nav></header><main class="admin-main"><div class="page-eyebrow">YOUR LEARNING SPACE<span>用户、课程与授权管理</span></div><div class="page-heading"><div><h1>让学习，有序发生。</h1><p>账户、课程权限与学习记录，都在这里。</p></div><button class="button secondary compact" data-admin="refresh">刷新数据</button></div><nav class="filter-tabs admin-tabs">${[['overview','后台总览'],['people','用户管理'],['grants','课程授权'],['access','课程访问'],['progress','学习进度'],['courses','课程管理'],['security','登录与安全'],['audit','操作记录']].map(([v,label])=>`<button data-view="${v}" class="${view===v?'active':''}">${label}</button>`).join('')}</nav><div id="admin-view">${['overview','people','grants','security','access'].includes(view)?accountAdminHTML():view==='progress'?progress():view==='courses'?courseManager():audit()}</div></main>`;
+ $('#app').innerHTML=`<header class="admin-header"><a class="admin-brand" href="./learn/"><img src="./favicon.svg" alt=""><span>戊戌<span>.</span><small>管理后台</small></span></a><nav><a href="./learn/">返回学习</a><span>${esc(platform.profile.display_name)}</span><button class="button secondary compact" data-admin="logout">退出</button></nav></header><main class="admin-main"><div class="page-eyebrow">YOUR LEARNING SPACE<span>用户、课程与授权管理</span></div><div class="page-heading"><div><h1>让学习，有序发生。</h1><p>账户、课程权限与学习记录，都在这里。</p></div><button class="button secondary compact" data-admin="refresh">刷新数据</button></div><nav class="filter-tabs admin-tabs">${[['overview','后台总览'],['people','用户管理'],['grants','课程授权'],['access','课程访问'],['finance','支付与会员'],['progress','学习进度'],['courses','课程管理'],['security','登录与安全'],['audit','操作记录']].map(([v,label])=>`<button data-view="${v}" class="${view===v?'active':''}">${label}</button>`).join('')}</nav><div id="admin-view">${view==='finance'?'<div id="finance-admin"></div>':['overview','people','grants','security','access'].includes(view)?accountAdminHTML():view==='progress'?progress():view==='courses'?courseManager():audit()}</div></main>`;
+ if(view==='finance')mountFinanceAdmin($('#app'),{api,courses:data.courses}).catch(e=>toast(e.message));
  if(['overview','people','grants','security','access'].includes(view))mountAccountAdmin($('#app'),{api,courses:data.courses,profiles:data.profiles,view,overview:data.overview,platform}).catch(e=>toast(e.message));
 }
 

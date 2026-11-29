@@ -1,5 +1,5 @@
-import {mountPublicReader} from './public-reader.js?v=20261129-account02';
-import {config} from './config.js?v=20261129-account02';
+import {mountPublicReader} from './public-reader.js?v=20261129-usdt01';
+import {config} from './config.js?v=20261129-usdt01';
 const block=document.querySelector('[data-public-course]');
 if(block){
  try{

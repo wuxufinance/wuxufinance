@@ -1,4 +1,4 @@
-import {config} from './config.js?v=20261129-account02';
+import {config} from './config.js?v=20261129-usdt01';
 const nav=document.querySelector('[data-account-navigation]'),key='zhiben-auth-v1',base=new URL('./',import.meta.url);
 if(nav){
  let session;try{session=JSON.parse(sessionStorage.getItem(key)||localStorage.getItem(key));}catch{}
