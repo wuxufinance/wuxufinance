@@ -4,8 +4,8 @@ import {parseHTML} from 'linkedom';
 import {createHandler} from '../server/api.mjs';
 import {validateCommerce,validateScope} from '../server/commerce-validation.mjs';
 import {publicReaderHTML} from '../dist/public-reader.js';
-import {safeLearningHash,passwordValid,createPKCE,publicAuthError} from '../dist/auth-utils.js';
-import {consumeAuthCallback,rememberLearningTarget,learningTarget} from '../dist/auth-ui.js';
+import {safeLearningHash,passwordValid} from '../dist/auth-utils.js';
+import {rememberLearningTarget,learningTarget} from '../dist/auth-ui.js';
 
 const uid=crypto.randomUUID(),sid=crypto.randomUUID(),jwt='test.'+btoa(JSON.stringify({sub:uid,session_id:sid})).replace(/=/g,'')+'.signature';
 const course={id:1,title:'合成公开课程',series:'foundations',lesson:1,description:'隔离测试正文渲染',locked:false,access:{mode:'public_free',full:true,preview_sections:[]},
@@ -44,8 +44,6 @@ assert(!publicReaderHTML(locked,document).includes('DO_NOT_PUBLISH_BODY'));
 assert.equal(safeLearningHash('#/course/1002/concepts/unit-05'),'#/course/1002/concepts/unit-05');
 for(const bad of ['https://evil.invalid/','//evil.invalid/','#/auth/reset','#/course/../admin','#/course/0/quiz'])assert.equal(safeLearningHash(bad),'#/account');
 assert(passwordValid('a'.repeat(12)));assert(!passwordValid('short'));assert(!passwordValid('a'.repeat(129)));
-const pkce=await createPKCE();assert.match(pkce.verifier,/^[a-f0-9]{64}$/);assert.match(pkce.challenge,/^[A-Za-z0-9_-]{43}$/);
-assert.equal(publicAuthError({code:'email_not_confirmed'}),'邮箱尚未验证，请先完成邮箱验证。');
 assert.deepEqual(validateCommerce('my_account',{user_id:'forged'}),{});
 assert.throws(()=>validateScope({type:'all',course_ids:[],series_ids:[],include_future:'true'}),/范围/);
 assert.throws(()=>validateCommerce('product_save',{active:true,price_minor:null,currency:'CNY'}),/正式售价/);
@@ -54,13 +52,7 @@ const store=new Map();globalThis.sessionStorage={getItem:k=>store.get(k)||null,s
 globalThis.location={hash:'#/course/1002/calculator',href:'https://wuxufinance.github.io/wuxufinance/learn/?auth=signup&code=synthetic-one-time-code'};
 let cleanURL;globalThis.history={replaceState:(_,__,url)=>{cleanURL=url;}};
 rememberLearningTarget();location.hash='';rememberLearningTarget();assert.equal(learningTarget(),'#/course/1002/calculator','callback without fragment preserves the original target');
-store.set('wuxu-auth-request-v1',JSON.stringify({flow:'signup',verifier:pkce.verifier}));
-const callbackCalls=[];const outcome=await consumeAuthCallback(async(path,body)=>{callbackCalls.push({path,body});});
-assert.equal(outcome.recovery,false);assert.equal(callbackCalls[0].path,'token?grant_type=pkce');assert.equal(callbackCalls[0].body.code_verifier,pkce.verifier);assert(!cleanURL.includes('code='));
-store.set('wuxu-auth-request-v1',JSON.stringify({flow:'recovery',verifier:pkce.verifier}));
-assert.equal((await consumeAuthCallback(async()=>{})).recovery,true);
-await assert.rejects(()=>consumeAuthCallback(async()=>{}),/发起请求的浏览器/);
 delete globalThis.sessionStorage;delete globalThis.location;delete globalThis.history;
 const source=await readFile(new URL('../dist/auth-ui.js',import.meta.url),'utf8');
-assert(source.includes("type:f.type.value"));assert(source.includes("body.data={display_name:"));assert(!source.includes('body.data={role:'));assert(source.includes('!ready'));assert(!source.includes('access_token='));
-console.log('Passed: Auth confirmation/recovery callbacks and safe return route, PKCE, ordinary identity, anonymous/user boundaries, private HTML, SMTP gating and disabled payment notifications.');
+assert(source.includes("'auth_register'"));assert(source.includes("'auth_login'"));assert(source.includes('agreement:form.agreement.checked'));assert(!source.includes("recover'"));assert(!source.includes('grant_type=pkce'));assert(source.includes('目前暂不支持自助找回密码'));
+console.log('Passed: Safe login return route, ordinary identity, anonymous/user boundaries, public preview rendering, disabled recovery and payment notifications.');

@@ -1,9 +1,13 @@
+import {accountAuth} from './account-auth.mjs';
+import {accountActions,validateAccount} from './account-validation.mjs';
 import {validateCourse,sanitizeState,preserveHiddenState} from './validation.mjs';
 import {commerceActions,validateCommerce} from './commerce-validation.mjs';
 const messages={AUTH_REQUIRED:'请先登录。',SESSION_EXPIRED:'登录已过期，请重新登录。',ACCOUNT_RESTRICTED:'账号正在等待审核或已暂停。',DEVICE_RESTRICTED:'此浏览器尚未获得授权，或授权已被撤销。',ADMIN_REQUIRED:'只有管理员可以执行此操作。',DEVICE_LIMIT:'已达到此账号的设备数量上限，请先撤销其他设备。',KEEP_OWN_ACCESS:'请保留当前管理员账号与浏览器的访问权限。',REVOKE_EXTRA_DEVICES:'请先撤销多余设备，再降低数量上限。',COURSE_UPDATED:'课程已更新，请刷新后再操作。',QUIZ_INCOMPLETE:'请完成所有题目后提交。',SETUP_INVALID:'管理员开通链接无效或已经使用。',SETUP_BUSY:'管理员开通正在处理，请稍后重试。',COURSE_NOT_FOUND:'课程不存在或尚未发布。'};
-Object.assign(messages,{COURSE_ACCESS_REQUIRED:'本课程需要有效授权，请查看课程介绍或购买入口。',PRODUCT_NOT_AVAILABLE:'商品尚未定价或暂未开售。',PRODUCT_UPDATED:'商品已更新，请刷新确认范围与价格。',ORDER_NOT_FOUND:'订单不存在。',ORDER_STATE:'订单状态已变化，请刷新后再操作。',ORDER_RATE_LIMIT:'创建订单过于频繁，请稍后再试。',CONFIRMATION_REQUIRED:'请填写已核实的凭证与操作记录。',INVALID_SCOPE:'课程授权范围无效。',INVALID_EXPIRY:'请填写有效的到期或延期时间。',INVALID_GRANT:'授权不存在、已撤销或不允许此操作。',INVALID_PREVIEW:'试听单元不属于该课程。',INVALID_ACCESS:'课程访问配置无效。',USER_NOT_FOUND:'未找到该已注册用户。',FILE_NOT_AVAILABLE:'配套文件暂时不可用。'});
+Object.assign(messages,{COURSE_ACCESS_REQUIRED:'本课程需要有效授权，请查看课程介绍和个人学习中心的权限状态。',PRODUCT_NOT_AVAILABLE:'商品尚未定价或暂未开售。',PRODUCT_UPDATED:'商品已更新，请刷新确认范围与价格。',ORDER_NOT_FOUND:'订单不存在。',ORDER_STATE:'订单状态已变化，请刷新后再操作。',ORDER_RATE_LIMIT:'创建订单过于频繁，请稍后再试。',CONFIRMATION_REQUIRED:'请填写已核实的凭证与操作记录。',INVALID_SCOPE:'课程授权范围无效。',INVALID_EXPIRY:'请填写有效的到期或延期时间。',INVALID_GRANT:'授权不存在、已撤销或不允许此操作。',INVALID_PREVIEW:'试听单元不属于该课程。',INVALID_ACCESS:'课程访问配置无效。',USER_NOT_FOUND:'未找到该已注册用户。',FILE_NOT_AVAILABLE:'配套文件暂时不可用。'});
+
+Object.assign(messages,{CAPTCHA_INVALID:'图形验证码不正确、已使用或已过期，请换一张重试。',AUTH_RATE_LIMIT:'请求过于频繁，请稍后再试。',INVALID_REGISTRATION:'请检查昵称、邮箱与密码；密码至少12个字符，两次输入需一致。',AGREEMENT_REQUIRED:'请阅读并确认当前用户协议和隐私政策。',EMAIL_UNAVAILABLE:'该邮箱无法注册，请尝试登录或使用其他邮箱。',AUTH_UNAVAILABLE:'账户服务暂时不可用，请稍后重试。',INVALID_CREDENTIALS:'邮箱或密码不正确。',REAUTH_FAILED:'当前密码验证失败。',REAUTH_REQUIRED:'请重新验证当前密码。',INVALID_NEW_PASSWORD:'新密码至少12个字符、两次输入一致，且应与当前密码不同。',FEATURE_DISABLED:'本阶段未开放此功能。'});
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-export function createHandler({url,key,allowedOrigins,fetcher=fetch}){
+export function createHandler({url,key,allowedOrigins,fetcher=fetch,captchaFactory}){
   const headers={apikey:key,Authorization:'Bearer '+key,'Content-Type':'application/json'};
   async function remote(path,body,customHeaders){
     const response=await fetcher(url+path,{method:body===undefined?'GET':'POST',headers:customHeaders||headers,...(body===undefined?{}:{body:JSON.stringify(body)})});
@@ -12,6 +16,7 @@ export function createHandler({url,key,allowedOrigins,fetcher=fetch}){
     return data;
   }
   const rpc=(name,data)=>remote('/rest/v1/rpc/'+name,data);
+  const accounts=accountAuth({url,key,rpc,fetcher,captchaFactory});
   const hash=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(v=>v.toString(16).padStart(2,'0')).join('');
   return async function handler(req){
     const origin=req.headers.get('Origin'),cors={'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Vary':'Origin','Access-Control-Allow-Headers':'authorization,apikey,content-type,x-device-key','Access-Control-Allow-Methods':'POST,GET,OPTIONS'};
@@ -30,7 +35,11 @@ export function createHandler({url,key,allowedOrigins,fetcher=fetch}){
       if(req.method!=='POST')return reply({error:'请通过学习网站访问。'},405);
       const raw=await req.text();if(raw.length>1000000)return reply({error:'提交内容过大。'},413);
       let body;try{body=JSON.parse(raw);}catch{return reply({error:'请求格式无效。'},400);}
+      if(!body||typeof body!=='object'||Array.isArray(body))return reply({error:'请求格式无效。'},400);
       const action=body.action;
+      if(action==='auth_challenge')return reply(await accounts.challenge(req,body));
+      if(action==='auth_register')return reply(await accounts.register(req,body));
+      if(action==='auth_login')return reply(await accounts.login(req,body));
       if(action==='payment_notify'||action==='payment_webhook')return reply({error:'暂未配置支付渠道，不能通过通知开通课程。',code:'PAYMENTS_NOT_CONFIGURED'},503);
       if(action==='public_catalog')return reply(await rpc('zb_public_catalog',{}));
       if(action==='public_course'){
@@ -59,9 +68,16 @@ export function createHandler({url,key,allowedOrigins,fetcher=fetch}){
       const token=auth.slice(7);let claims;
       try{claims=JSON.parse(atob(token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));}catch{throw new Error('AUTH_REQUIRED');}
       if(!uuid.test(claims.session_id)||claims.sub!==user.id)throw new Error('SESSION_EXPIRED');
-      const proof=req.headers.get('x-device-key')||'';if(!/^[a-f0-9]{64}$/.test(proof))throw new Error('DEVICE_RESTRICTED');
-      const params={p_actor:user.id,p_session:claims.session_id,p_device:await hash(proof)};
+      const params={p_actor:user.id,p_session:claims.session_id,p_device:await hash('session:'+claims.session_id)};
       const command=(a,data={})=>rpc('zb_command',{...params,p_action:a,p_data:data});
+      if(action==='auth_logout')return reply(await accounts.logout(req,user,token,claims.session_id));
+      if(action==='auth_change_password'){await command('session_check');return reply(await accounts.changePassword(req,user,body));}
+      if(['change_password','order_create','order_confirm','order_refund','order_close','device_update','email_delivery_update'].includes(action))throw Error('FEATURE_DISABLED');
+      if(accountActions.has(action)){
+        const data=validateAccount(action,body);
+        if(action==='user_role_set'){await command('admin_check');return reply(await accounts.reauthAdmin(req,user,body.current_password,()=>command(action,data)));}
+        return reply(await command(action,data));
+      }
       if(action==='status')return reply(await command('status',{label:typeof body.label==='string'?body.label.slice(0,180):'浏览器'}));
       if(commerceActions.has(action))return reply(await command(action,validateCommerce(action,body)));
       if(action==='access_check'){if(!Number.isInteger(body.course_id)||body.course_id<1||body.course_id>100000)throw Error('课程编号无效。');return reply(await command('access_check',{course_id:body.course_id}));}
@@ -83,13 +99,6 @@ export function createHandler({url,key,allowedOrigins,fetcher=fetch}){
       if(action==='quiz_submit'){
         if(!Number.isInteger(body.course_id)||!Number.isInteger(body.course_revision)||!uuid.test(body.attempt_id)||!body.answers||typeof body.answers!=='object'||Array.isArray(body.answers))throw new Error('答题记录格式无效。');
         return reply(await command(action,{course_id:body.course_id,course_revision:body.course_revision,attempt_id:body.attempt_id,answers:body.answers}));
-      }
-      if(action==='change_password'){
-        // Recovery changes only this verified user's password, even before device approval.
-        await command('session_check');
-        if(typeof body.password!=='string'||body.password.length<12||body.password.length>128)throw new Error('密码需要 12 至 128 个字符。');
-        const response=await fetcher(url+'/auth/v1/user',{method:'PUT',headers:{...headers,Authorization:auth},body:JSON.stringify({password:body.password})});
-        if(!response.ok)throw new Error('密码修改失败，请稍后重试。');return reply({ok:true});
       }
       await command('admin_check');
       if(action==='create_student'){
@@ -114,8 +123,8 @@ export function createHandler({url,key,allowedOrigins,fetcher=fetch}){
     }catch(error){
       const message=String(error?.message||'请求失败');
       const code=Object.keys(messages).find(k=>message.includes(k));
-      const status=code==='AUTH_REQUIRED'||code==='SESSION_EXPIRED'?401:code==='ADMIN_REQUIRED'||code==='ACCOUNT_RESTRICTED'||code==='DEVICE_RESTRICTED'||code==='COURSE_ACCESS_REQUIRED'?403:code==='COURSE_UPDATED'||code==='PRODUCT_UPDATED'||code==='ORDER_STATE'?409:code==='COURSE_NOT_FOUND'||code==='ORDER_NOT_FOUND'||code==='USER_NOT_FOUND'?404:code==='ORDER_RATE_LIMIT'?429:400;
-      return reply({error:code?messages[code]:message.includes('Invalid login credentials')?'邮箱或密码不正确。':message.length<160&&!/SQL|relation|column|function|syntax|permission|constraint/i.test(message)?message:'操作未完成，请刷新后重试。',code:code||'REQUEST_FAILED'},status);
+      const status=['AUTH_REQUIRED','SESSION_EXPIRED','INVALID_CREDENTIALS','REAUTH_FAILED'].includes(code)?401:['ADMIN_REQUIRED','ACCOUNT_RESTRICTED','DEVICE_RESTRICTED','COURSE_ACCESS_REQUIRED','FEATURE_DISABLED'].includes(code)?403:['COURSE_UPDATED','PRODUCT_UPDATED','ORDER_STATE','EMAIL_UNAVAILABLE'].includes(code)?409:['COURSE_NOT_FOUND','ORDER_NOT_FOUND','USER_NOT_FOUND'].includes(code)?404:['ORDER_RATE_LIMIT','AUTH_RATE_LIMIT'].includes(code)?429:code==='AUTH_UNAVAILABLE'?503:error.status||400;
+      return reply({error:code?messages[code]:message.includes('Invalid login credentials')?'邮箱或密码不正确。':message.length<160&&!/SQL|relation|column|function|syntax|permission|constraint/i.test(message)?message:'操作未完成，请刷新后重试。',code:code||'REQUEST_FAILED',...(error.retry_after?{retry_after:error.retry_after}:{})},status);
     }
   };
 }

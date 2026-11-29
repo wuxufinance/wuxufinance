@@ -1,5 +1,7 @@
 # 账号、订单与课程权限运行说明
 
+> 历史记录：2026年11月29日的账户版本已替代本文中的邮件注册、设备审批与订单入口安排。当前行为见[账户V2运行说明](ACCOUNTS-V2-OPERATIONS.md)。
+
 ## 当前上线边界
 
 正式网址：https://wuxufinance.github.io/wuxufinance/ 。学习中心入口为`learn/#/account`，后台为`admin.html`。复用现有GitHub Pages、Supabase Auth、Postgres及`finance-api`，没有新建收费服务或另一个网站。

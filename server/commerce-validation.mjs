@@ -9,7 +9,7 @@ export function validateScope(raw){
  const course_ids=raw.course_ids??[],series_ids=raw.series_ids??[];
  if(!Array.isArray(course_ids)||course_ids.length>500||!Array.isArray(series_ids)||series_ids.length>20)throw Error('授权范围无效。');
  course_ids.forEach(v=>integer(v,1,100000,'课程编号'));
- if(series_ids.some(v=>!['foundations','personal-wealth','global-macro'].includes(v)))throw Error('课程系列无效。');
+ if(series_ids.some(v=>typeof v!=='string'||!/^[a-z][a-z0-9-]{0,60}$/.test(v)))throw Error('课程系列无效。');
  if(raw.type==='course'&&(course_ids.length!==1||series_ids.length||raw.include_future)
    ||raw.type==='series'&&(series_ids.length!==1||course_ids.length)
    ||raw.type==='all'&&(course_ids.length||series_ids.length)
