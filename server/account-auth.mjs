@@ -1,5 +1,5 @@
 import {createCaptcha,sha256} from './captcha.mjs';
-export const POLICY_VERSION='2026-11-29-v1';
+export const POLICY_VERSION='2026-11-29-v2';
 export const normalizeEmail=s=>typeof s==='string'?s.trim().normalize('NFKC').toLowerCase():'';
 export const validEmail=s=>s.length<=250&&/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(s);
 export const validPassword=p=>typeof p==='string'&&p.length>=12&&p.length<=128&&!/^\s+$/.test(p)&&new Set([...p]).size>3;

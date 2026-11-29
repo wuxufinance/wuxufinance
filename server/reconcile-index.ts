@@ -1,0 +1,2 @@
+import {createReconcileHandler} from './usdt-api.mjs';
+Deno.serve(createReconcileHandler({url:Deno.env.get('SUPABASE_URL')!,key:Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,secret:Deno.env.get('USDT_RECONCILE_SECRET'),settings:{nowpaymentsKey:Deno.env.get('NOWPAYMENTS_API_KEY'),providerMode:Deno.env.get('NOWPAYMENTS_ENV')||'live',mode:Deno.env.get('USDT_PAYMENTS_MODE')||'off',merchantReady:Deno.env.get('USDT_MERCHANT_READY')==='true',tronUrl:Deno.env.get('TRON_RPC_URL'),tronKey:Deno.env.get('TRONGRID_API_KEY'),ethereumUrl:Deno.env.get('ETHEREUM_RPC_URL')}}));

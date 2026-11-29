@@ -1,3 +1,4 @@
+import {usdtFinance,financeActions} from './usdt-api.mjs';
 import {accountAuth} from './account-auth.mjs';
 import {accountActions,validateAccount} from './account-validation.mjs';
 import {validateCourse,sanitizeState,preserveHiddenState} from './validation.mjs';
@@ -6,8 +7,10 @@ const messages={AUTH_REQUIRED:'请先登录。',SESSION_EXPIRED:'登录已过期
 Object.assign(messages,{COURSE_ACCESS_REQUIRED:'本课程需要有效授权，请查看课程介绍和个人学习中心的权限状态。',PRODUCT_NOT_AVAILABLE:'商品尚未定价或暂未开售。',PRODUCT_UPDATED:'商品已更新，请刷新确认范围与价格。',ORDER_NOT_FOUND:'订单不存在。',ORDER_STATE:'订单状态已变化，请刷新后再操作。',ORDER_RATE_LIMIT:'创建订单过于频繁，请稍后再试。',CONFIRMATION_REQUIRED:'请填写已核实的凭证与操作记录。',INVALID_SCOPE:'课程授权范围无效。',INVALID_EXPIRY:'请填写有效的到期或延期时间。',INVALID_GRANT:'授权不存在、已撤销或不允许此操作。',INVALID_PREVIEW:'试听单元不属于该课程。',INVALID_ACCESS:'课程访问配置无效。',USER_NOT_FOUND:'未找到该已注册用户。',FILE_NOT_AVAILABLE:'配套文件暂时不可用。'});
 
 Object.assign(messages,{CAPTCHA_INVALID:'图形验证码不正确、已使用或已过期，请换一张重试。',AUTH_RATE_LIMIT:'请求过于频繁，请稍后再试。',INVALID_REGISTRATION:'请检查昵称、邮箱与密码；密码至少12个字符，两次输入需一致。',AGREEMENT_REQUIRED:'请阅读并确认当前用户协议和隐私政策。',EMAIL_UNAVAILABLE:'该邮箱无法注册，请尝试登录或使用其他邮箱。',AUTH_UNAVAILABLE:'账户服务暂时不可用，请稍后重试。',INVALID_CREDENTIALS:'邮箱或密码不正确。',REAUTH_FAILED:'当前密码验证失败。',REAUTH_REQUIRED:'请重新验证当前密码。',INVALID_NEW_PASSWORD:'新密码至少12个字符、两次输入一致，且应与当前密码不同。',FEATURE_DISABLED:'本阶段未开放此功能。'});
+Object.assign(messages,{PAYMENTS_NOT_CONFIGURED:'商户及收款配置尚未完成，暂不接受真实资金。',CONSENT_REQUIRED:'请主动勾选并同意当前加密货币支付条款。',INVALID_NETWORK:'仅支持USDT-TRC20与Ethereum主网USDT-ERC20。',INVALID_TXID:'交易哈希格式不正确。',INVOICE_NOT_FOUND:'未找到你的付款订单。',INVOICE_STATE:'订单状态已改变，请刷新核对。',INVALID_FINANCE_REQUEST:'请检查付款或商品信息。',INVALID_AMOUNT:'金额格式或范围无效。',INVALID_TOPUP_AMOUNT:'充值金额不在后台配置的范围内。',QUOTE_UNAVAILABLE:'目前没有有效的商户报价，不能建立付款单。',NO_RECEIVING_ADDRESS:'暂时没有可用的专属收款地址。',CHAIN_UNAVAILABLE:'链上确认服务暂不可用。',RPC_UNAVAILABLE:'链上查询暂未完成，请稍后核验原交易，请勿重复付款。',WRONG_CHAIN:'节点网络核验未通过，不能收款。',INSUFFICIENT_BALANCE:'可用余额不足，未扣款。',IDEMPOTENCY_CONFLICT:'重复请求的订单信息不同，请刷新。',INVALID_ADDRESS:'收款地址格式或校验和无效。',INVALID_FINANCE_CONFIG:'请填写有效的商户报价、金额范围与期限。',INVALID_PRODUCT_KIND:'商品类型无效。',INVALID_PERIOD:'订阅周期无效。',INVALID_MEMBERSHIP:'未找到你的会员订阅。',PLAN_CHANGED:'套餐已发生变化，需要重新确认。',TRANSACTION_ALREADY_USED:'该链上交易已核销，不能重复入账。'});
+Object.assign(messages,{PROVIDER_NOT_CONFIGURED:'支付商户尚未完成配置。',PROVIDER_UNAVAILABLE:'支付报价或查询暂未完成，请勿重复付款。',PROVIDER_ORDER_MISMATCH:'商户订单信息核验未通过，已暂停处理。',PROVIDER_QUOTE_MISMATCH:'订单报价不匹配，已暂停处理。',PROVIDER_ADDRESS_MISMATCH:'收款地址核验未通过，已暂停处理。',UNSAFE_REUSED_ADDRESS:'无法安全分配收款地址，请联系客服。'});
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-export function createHandler({url,key,allowedOrigins,fetcher=fetch,captchaFactory}){
+export function createHandler({url,key,allowedOrigins,fetcher=fetch,captchaFactory,financeSettings={}}){
   const headers={apikey:key,Authorization:'Bearer '+key,'Content-Type':'application/json'};
   async function remote(path,body,customHeaders){
     const response=await fetcher(url+path,{method:body===undefined?'GET':'POST',headers:customHeaders||headers,...(body===undefined?{}:{body:JSON.stringify(body)})});
@@ -17,6 +20,7 @@ export function createHandler({url,key,allowedOrigins,fetcher=fetch,captchaFacto
   }
   const rpc=(name,data)=>remote('/rest/v1/rpc/'+name,data);
   const accounts=accountAuth({url,key,rpc,fetcher,captchaFactory});
+  const finance=usdtFinance({rpc,fetcher,settings:financeSettings});
   const hash=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(v=>v.toString(16).padStart(2,'0')).join('');
   return async function handler(req){
     const origin=req.headers.get('Origin'),cors={'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Vary':'Origin','Access-Control-Allow-Headers':'authorization,apikey,content-type,x-device-key','Access-Control-Allow-Methods':'POST,GET,OPTIONS'};
@@ -70,6 +74,7 @@ export function createHandler({url,key,allowedOrigins,fetcher=fetch,captchaFacto
       if(!uuid.test(claims.session_id)||claims.sub!==user.id)throw new Error('SESSION_EXPIRED');
       const params={p_actor:user.id,p_session:claims.session_id,p_device:await hash('session:'+claims.session_id)};
       const command=(a,data={})=>rpc('zb_command',{...params,p_action:a,p_data:data});
+      if(financeActions.has(action))return reply(await finance.handle(action,body,{user,session:claims.session_id,command,reauthenticate:work=>accounts.reauthAdmin(req,user,body.current_password,work)}));
       if(action==='auth_logout')return reply(await accounts.logout(req,user,token,claims.session_id));
       if(action==='auth_change_password'){await command('session_check');return reply(await accounts.changePassword(req,user,body));}
       if(['change_password','order_create','order_confirm','order_refund','order_close','device_update','email_delivery_update'].includes(action))throw Error('FEATURE_DISABLED');
@@ -123,7 +128,7 @@ export function createHandler({url,key,allowedOrigins,fetcher=fetch,captchaFacto
     }catch(error){
       const message=String(error?.message||'请求失败');
       const code=Object.keys(messages).find(k=>message.includes(k));
-      const status=['AUTH_REQUIRED','SESSION_EXPIRED','INVALID_CREDENTIALS','REAUTH_FAILED'].includes(code)?401:['ADMIN_REQUIRED','ACCOUNT_RESTRICTED','DEVICE_RESTRICTED','COURSE_ACCESS_REQUIRED','FEATURE_DISABLED'].includes(code)?403:['COURSE_UPDATED','PRODUCT_UPDATED','ORDER_STATE','EMAIL_UNAVAILABLE'].includes(code)?409:['COURSE_NOT_FOUND','ORDER_NOT_FOUND','USER_NOT_FOUND'].includes(code)?404:['ORDER_RATE_LIMIT','AUTH_RATE_LIMIT'].includes(code)?429:code==='AUTH_UNAVAILABLE'?503:error.status||400;
+      const status=code==='PAYMENTS_NOT_CONFIGURED'?503:['RPC_UNAVAILABLE','CHAIN_UNAVAILABLE','WRONG_CHAIN'].includes(code)?503:code==='INVOICE_NOT_FOUND'?404:['INVOICE_STATE','IDEMPOTENCY_CONFLICT','PRODUCT_UPDATED','TRANSACTION_ALREADY_USED'].includes(code)?409:['AUTH_REQUIRED','SESSION_EXPIRED','INVALID_CREDENTIALS','REAUTH_FAILED'].includes(code)?401:['ADMIN_REQUIRED','ACCOUNT_RESTRICTED','DEVICE_RESTRICTED','COURSE_ACCESS_REQUIRED','FEATURE_DISABLED'].includes(code)?403:['COURSE_UPDATED','PRODUCT_UPDATED','ORDER_STATE','EMAIL_UNAVAILABLE'].includes(code)?409:['COURSE_NOT_FOUND','ORDER_NOT_FOUND','USER_NOT_FOUND'].includes(code)?404:['ORDER_RATE_LIMIT','AUTH_RATE_LIMIT'].includes(code)?429:code==='AUTH_UNAVAILABLE'?503:error.status||400;
       return reply({error:code?messages[code]:message.includes('Invalid login credentials')?'邮箱或密码不正确。':message.length<160&&!/SQL|relation|column|function|syntax|permission|constraint/i.test(message)?message:'操作未完成，请刷新后重试。',code:code||'REQUEST_FAILED',...(error.retry_after?{retry_after:error.retry_after}:{})},status);
     }
   };

@@ -468,5 +468,13 @@
     "title": "隐私政策：账户资料、学习数据与安全记录",
     "description": "了解戊戌如何处理昵称、邮箱、账号身份、课程权限、学习进度和必要安全记录，以及浏览器存储、服务提供商、保留期限与数据请求方式。",
     "lastmod": "2026-11-29"
+  },
+  {
+    "path": "payment-policy/",
+    "file": "payment-policy/index.html",
+    "url": "https://wuxufinance.github.io/wuxufinance/payment-policy/",
+    "title": "USDT支付与退款政策：网络、报价和账户余额",
+    "description": "戊戌USDT-TRC20与USDT-ERC20支付规则，说明USD余额、订单报价、付款核验、会员续费，以及原则上不可退款和适用例外。",
+    "lastmod": "2026-11-29"
   }
 ]
