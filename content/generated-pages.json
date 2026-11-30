@@ -513,5 +513,21 @@
     "title": "课程与月度会员购买信息确认：支付尚未开放",
     "description": "登录后核对所选单讲、整套课程或月度会员的后台正式价格与已有权益。本页面仅确认购买信息，不创建订单、不收款、不自动授予课程权限。",
     "privatePage": true
+  },
+  {
+    "path": "orders/",
+    "file": "orders/index.html",
+    "url": "https://wuxufinance.github.io/wuxufinance/orders/",
+    "title": "我的订单",
+    "description": "登录后安全查询自己的订单列表，按待支付、已取消或已过期筛选。正式订单创建与付款尚未开放。",
+    "privatePage": true
+  },
+  {
+    "path": "order/",
+    "file": "order/index.html",
+    "url": "https://wuxufinance.github.io/wuxufinance/order/",
+    "title": "订单详情",
+    "description": "登录后核对所属订单的商品及价格快照、创建时间、到期时间和状态。付款尚未开放，订单不会自动授予课程权限。",
+    "privatePage": true
   }
 ]

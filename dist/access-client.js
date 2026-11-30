@@ -1,4 +1,4 @@
-import {config} from './config.js?v=20261130-stage3';
+import {config} from './config.js?v=20261130-stage4';
 let getToken=async()=>null;
 export function configureAccessToken(provider){getToken=provider;}
 export async function accessRequest(action,data={}){
@@ -7,4 +7,11 @@ export async function accessRequest(action,data={}){
  let response;try{response=await fetch(config.supabaseUrl+'/functions/v1/course-access',{method:'POST',headers,cache:'no-store',signal:AbortSignal.timeout(15000),body:JSON.stringify({...data,action})});}catch{throw Error('网络连接异常，请稍后重试。');}
  let result;try{result=await response.json();}catch{throw Error('课程服务暂不可用。');}
  if(!response.ok){const e=Error(result.error||'权限读取失败，请重试。');e.code=result.code;e.status=response.status;throw e;}return result;
+}
+// Reuses the existing refreshed session provider; never accepts an owner or price.
+export async function orderRequest(action,data={}){
+ const token=await getToken();if(!token){const e=Error('请先登录。');e.code='AUTH_REQUIRED';throw e;}
+ let r;try{r=await fetch(config.supabaseUrl+'/functions/v1/order-management',{method:'POST',headers:{'Content-Type':'application/json',apikey:config.publishableKey,Authorization:'Bearer '+token},cache:'no-store',signal:AbortSignal.timeout(15000),body:JSON.stringify({action,data})});}catch{throw Error('网络连接异常，请稍后重试。');}
+ let value;try{value=await r.json();}catch{throw Error('订单服务暂不可用。');}
+ if(!r.ok){const e=Error(value.error||'订单查询失败，请重试。');e.code=value.code;e.status=r.status;throw e;}return value;
 }

@@ -1,6 +1,7 @@
-import {getLivePricing,getViewer,loginForPurchase} from './commerce-data.js?v=20261130-stage3';
-import {membershipHTML,membershipStatusHTML,confirmationHTML,offersHTML,paymentClosed} from './commerce-ui.js?v=20261130-stage3';
-import {escapeHTML as esc,validSKU,membershipState,scopeCovers,sourceLabel} from './commerce-model.js?v=20261130-stage3';
+import {orderRequest} from './access-client.js?v=20261130-stage4';
+import {getLivePricing,getViewer,loginForPurchase} from './commerce-data.js?v=20261130-stage4';
+import {membershipHTML,membershipStatusHTML,confirmationHTML,offersHTML,paymentClosed} from './commerce-ui.js?v=20261130-stage4';
+import {escapeHTML as esc,validSKU,membershipState,scopeCovers,sourceLabel,selectionFor} from './commerce-model.js?v=20261130-stage4';
 const purchase=document.querySelector('[data-purchase-confirmation]'),member=document.querySelector('[data-membership-center]');
 if(purchase){
  const sku=new URLSearchParams(location.search).get('sku');
@@ -9,7 +10,10 @@ if(purchase){
   purchase.innerHTML='<p>正在核验登录状态、后台价格及已有权益…</p>';
   const viewer=await getViewer(true);
   if(!viewer){purchase.innerHTML='<h2>请先登录核对个人权益</h2><p>登录成功后返回当前商品，不改变学习进度。</p><div class="actions"><a class="btn primary" href="'+loginForPurchase(sku)+'">登录并返回当前商品</a><a class="btn" href="'+loginForPurchase(sku,true)+'">注册账户</a></div>'+paymentClosed;}
-  else{const catalog=await getLivePricing(true);purchase.innerHTML=confirmationHTML(catalog,sku,viewer.summary,viewer.profile);}
+  else{const catalog=await getLivePricing(true);purchase.innerHTML=confirmationHTML(catalog,sku,viewer.summary,viewer.profile);
+   try{const state=await orderRequest('config'),selection=selectionFor(catalog,sku,viewer.summary),internalOwned=selection.p.type==='monthly_membership'&&viewer.summary.entitlements.some(e=>e.active&&e.source==='internal'&&!e.expires_at&&!e.revoked_at&&e.scope.type==='all'&&e.scope.include_future),canCreate=state.creation_enabled&&!selection.owned&&!internalOwned;const wrap=document.createElement('div');wrap.innerHTML='<p>订单创建'+(state.creation_enabled?'已开放；付款仍未开放。':'尚未开放，由服务端统一关闭。')+'</p><button class="btn" data-create-order '+(canCreate?'':'disabled')+'>确认商品并创建待支付订单</button><p role="alert" data-create-error></p><a href="/wuxufinance/orders/">查看我的订单</a>';purchase.append(wrap);
+   let requestKey;wrap.querySelector('button').addEventListener('click',async e=>{e.target.disabled=true;try{requestKey??=crypto.randomUUID();const result=await orderRequest('create',{sku,request_key:requestKey});location.assign(new URL('./order/?number='+encodeURIComponent(result.order.number),import.meta.url));}catch(err){wrap.querySelector('[data-create-error]').textContent=err.message;if(!['ORDERING_CLOSED','ALREADY_OWNED','PRODUCT_NOT_AVAILABLE'].includes(err.code))e.target.disabled=false;}});
+   }catch{const p=document.createElement('p');p.textContent='订单状态读取失败，暂不能创建订单。';purchase.append(p);}}
  }catch(e){purchase.innerHTML='<h2>暂不能确认该商品</h2><p role="alert">'+esc(e.message)+'</p><p>权限或价格读取失败时，不创建订单、不授予权益。请刷新页面重试。</p>'+(validSKU(sku)?'<a class="btn" href="'+loginForPurchase(sku)+'">重新登录并返回当前商品</a>':'')+'<a class="btn" href="/wuxufinance/courses/">返回课程中心</a>';}
 }
 if(member){try{const catalog=await getLivePricing();let viewer;try{viewer=await getViewer();}catch(e){member.innerHTML=membershipHTML(catalog,null)+'<p role="alert">个人会员信息读取失败：'+esc(e.message)+'</p>';}

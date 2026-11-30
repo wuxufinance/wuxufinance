@@ -4,4 +4,6 @@ Allow: /wuxufinance/
 Disallow: /wuxufinance/learn/
 Disallow: /wuxufinance/admin.html
 Disallow: /wuxufinance/purchase/
+Disallow: /wuxufinance/orders/
+Disallow: /wuxufinance/order/
 Sitemap: https://wuxufinance.github.io/wuxufinance/sitemap.xml

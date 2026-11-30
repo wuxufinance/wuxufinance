@@ -21,4 +21,5 @@ jobs:
           node --check server/api.mjs
           node --check dist/public-tools.js
           npm test
+          npm run test:orders:concurrency
           git diff --exit-code -- dist content/generated-pages.json
