@@ -1,12 +1,12 @@
-import {mountCourseOffers} from './commerce-page.js?v=20261130-stage3';
-import {accountCenterHTML,mountAccountCenter,lockedCourseHTML} from './account-center.js?v=20261130-stage3';
-import {api,platform} from './platform.js?v=20261130-stage3';
-import {config} from './config.js?v=20261130-stage3';
-import {courseSeries,seriesOf,lessonNumber,courseCaption,seriesGroups,publicSeriesUrl,publicCourseUrl} from './course-series.js?v=20261130-stage3';
-import {renderBody,renderFormulaLines,mountInlineLabs} from './course-content.js?v=20261130-stage3';
-import {topicLabs,runTopicLab} from './topic-labs.js?v=20261130-stage3';
-import {courses,sources} from './courses.js?v=20261130-stage3';
-import {bondMetrics,yieldToMaturity,portfolioMetrics,compound,institutionMetrics,acquisitionMetrics} from './math.js?v=20261130-stage3';
+import {mountCourseOffers} from './commerce-page.js?v=20261130-stage4';
+import {accountCenterHTML,mountAccountCenter,lockedCourseHTML} from './account-center.js?v=20261130-stage4';
+import {api,platform} from './platform.js?v=20261130-stage4';
+import {config} from './config.js?v=20261130-stage4';
+import {courseSeries,seriesOf,lessonNumber,courseCaption,seriesGroups,publicSeriesUrl,publicCourseUrl} from './course-series.js?v=20261130-stage4';
+import {renderBody,renderFormulaLines,mountInlineLabs} from './course-content.js?v=20261130-stage4';
+import {topicLabs,runTopicLab} from './topic-labs.js?v=20261130-stage4';
+import {courses,sources} from './courses.js?v=20261130-stage4';
+import {bondMetrics,yieldToMaturity,portfolioMetrics,compound,institutionMetrics,acquisitionMetrics} from './math.js?v=20261130-stage4';
 
 const $ = (s,root=document)=>root.querySelector(s);
 const $$ = (s,root=document)=>[...root.querySelectorAll(s)];
@@ -140,4 +140,4 @@ window.addEventListener('learning-sync',e=>{const el=document.querySelector('#cl
 window.addEventListener('learning-server-metrics',e=>{for(const [id,r] of Object.entries(e.detail||{})){if(state.courses[id])for(const key of ['score','best','attempts','lastAnswers','courseRevision'])state.courses[id][key]=r[key];}localStorage.setItem(KEY,JSON.stringify(state));});
 
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
-let accessGeneration=0;window.addEventListener('hashchange',async()=>{const m=location.hash.match(/^#\/course\/(\d+)/);const g=++accessGeneration;mobileOpen=false;if(!m){render();return;}document.querySelector('#app').textContent='正在核验课程权限…';try{const {accessRequest}=await import('./access-client.js?v=20261130-stage3');const fresh=await accessRequest('course',{course_id:Number(m[1])});if(g!==accessGeneration)return;const index=courses.findIndex(c=>c.id===fresh.id);if(index>=0)courses[index]=fresh;render();}catch(e){if(g===accessGeneration){document.querySelector('#app').textContent=e.message;}}});
+let accessGeneration=0;window.addEventListener('hashchange',async()=>{const m=location.hash.match(/^#\/course\/(\d+)/);const g=++accessGeneration;mobileOpen=false;if(!m){render();return;}document.querySelector('#app').textContent='正在核验课程权限…';try{const {accessRequest}=await import('./access-client.js?v=20261130-stage4');const fresh=await accessRequest('course',{course_id:Number(m[1])});if(g!==accessGeneration)return;const index=courses.findIndex(c=>c.id===fresh.id);if(index>=0)courses[index]=fresh;render();}catch(e){if(g===accessGeneration){document.querySelector('#app').textContent=e.message;}}});
