@@ -1,6 +1,6 @@
 # 戊戌第三阶段：购买信息与会员界面验收报告
 
-2026年11月30日，伦敦。第三阶段代码及本地检查完成，正式部署及生产新界面检查的结果由本文件后续发布记录补充；不得把待验证项理解为通过。本阶段不开放收款，不进入第四阶段。
+2026年11月30日，伦敦。第三阶段安全可用界面已实际开发、测试并发布；正式已登录浏览器检查及129个线上文件一致性验证通过。仍未验证的普通学员、有效/到期生产会员和多设备流程见第20节，不把隔离测试冒充为生产全流程。本阶段不开放收款，不进入第四阶段。
 
 ## 1. 第一、第二阶段前置核验
 
@@ -60,7 +60,7 @@ getLivePricing调用原pricing-catalog只读接口，构建快照由sync:pricing
 
 ## 14. 桌面与移动端
 
-预览桌面会员页、五大课程与未登录确认流程正常；375手机及768平板嵌入视口的会员与课程中心无整页横向溢出（360/360、753/753），长课程名和价格正常换行，付款按钮禁用。正式已登录确认/账户新页面和实机测试需按后续实际发布记录区分。
+预览桌面会员页、五大课程与未登录确认流程正常；375手机及768平板嵌入视口的会员与课程中心无整页横向溢出（360/360、753/753），长课程名和价格正常换行，付款按钮禁用。正式已登录管理员浏览器已检查三种商品确认、真实非会员状态、43张课程卡片对应43个不同课程ID、内部授权筛选空状态及账户权益只读控件。三个确认页的正式价格分别为9.9、199、79.9 USDT，付款按钮均disabled。375宽度独立确认组件浏览器检查无整页溢出（360/360）、长名称及199 USDT完整显示；该组件使用公开价格目录与空权益测试上下文，不冒充真实手机登录。未执行物理设备测试。
 
 ## 15. SEO
 
@@ -76,15 +76,15 @@ getLivePricing调用原pricing-catalog只读接口，构建快照由sync:pricing
 
 ## 18. Git版本
 
-回滚基线main 886e6aeebe1aa47b310a4aaac51751bc8b3474ee，Pages e42c1168de009a78e3622d9ceb81ce904da3a77b；backup/before-commerce-stage3-20261130-main及-pages已保留。应用提交SHA与后续报告提交SHA将在部署核验后补录。
+回滚基线main 886e6aeebe1aa47b310a4aaac51751bc8b3474ee，Pages e42c1168de009a78e3622d9ceb81ce904da3a77b；backup/before-commerce-stage3-20261130-main及-pages已保留。应用提交：[55d1b333991f4c3be6bbcf45db0311b44706fd33](https://github.com/wuxufinance/wuxufinance/commit/55d1b333991f4c3be6bbcf45db0311b44706fd33)；Pages提交：[d2c0e704797bbf79a9e9185f3c887892291c9408](https://github.com/wuxufinance/wuxufinance/commit/d2c0e704797bbf79a9e9185f3c887892291c9408)。本报告随后单独提交，不改变应用发布版本。
 
 ## 19. 正式部署
 
-待发布核验。当前文件不把本地预览当成已上线；将检查源码CI、Pages部署状态、source-commit及逐文件一致性。
+[源码CI 46440835664](https://github.com/wuxufinance/wuxufinance/actions/runs/46440835664) validate成功；[Pages部署46441300094](https://github.com/wuxufinance/wuxufinance/actions/runs/46441300094) build/deploy/report均成功。正式source-commit.txt为55d1b333991f4c3be6bbcf45db0311b44706fd33；129/129线上静态文件SHA256与发布源相同，0差异。会员页、三种确认页、我的课程与账户新界面已在生产浏览器检查。course-access继续v5、finance-api v17和pricing-catalog v1，没有为第三阶段重新部署后端。
 
 ## 20. 尚未完成及未验证
 
-正式支付和订单按阶段要求尚未开发。生产没有真实会员记录，因此有效/到期会员、多授权组合及重复购买状态通过51项新增隔离检查和原权限测试，不宣称完成这些状态的真实生产账号浏览器全流程。没有执行真实注册、密码修改、找回密码或多设备测试；无邮件服务不能把邮箱验证/找回密码标为通过。生产新界面浏览器验收待发布后执行。
+正式支付和订单按阶段要求尚未开发。生产没有真实会员记录，因此有效/到期会员、多授权组合及重复购买状态通过51项新增隔离检查和原权限测试，不宣称完成这些状态的真实生产账号浏览器全流程。没有执行真实注册、密码修改、找回密码或多设备测试；无邮件服务不能把邮箱验证/找回密码标为通过。正式管理员的新界面、三类确认及真实未开通会员状态已经通过浏览器检查；没有因此扩大为普通学员或有效/到期会员的生产浏览器结论。
 
 ## 21. 已知限制
 
@@ -97,3 +97,130 @@ getLivePricing调用原pricing-catalog只读接口，构建快照由sync:pricing
 ## 23. 第四阶段建议及停止边界
 
 待所有者验收后，再独立设计服务端订单与价格快照、订单级重复校验及支付关闭门控。本阶段不得据页面按钮或本报告自动进入下一阶段；第三阶段安全可用部分发布后停止，等待检查及新指令。
+
+## 附录：完整文件清单
+
+共118个新增或修改路径（包括生成HTML与验收报告；应用提交与随后文档提交分别保存）。
+
+<details><summary>展开逐文件清单</summary>
+
+- `content/account-policies.mjs`
+- `content/course-plans.json`
+- `content/generated-pages.json`
+- `content/payment-policy.mjs`
+- `content/public-content.mjs`
+- `dist/about/index.html`
+- `dist/access-client.js`
+- `dist/access.css`
+- `dist/account-admin.js`
+- `dist/account-center.js`
+- `dist/admin.html`
+- `dist/admin.js`
+- `dist/app.js`
+- `dist/auth-nav.js`
+- `dist/auth-ui.js`
+- `dist/bootstrap.js`
+- `dist/commerce-admin.js`
+- `dist/commerce-data.js`
+- `dist/commerce-model.js`
+- `dist/commerce-page.js`
+- `dist/commerce-ui.js`
+- `dist/course-content.js`
+- `dist/course-series.js`
+- `dist/courses.js`
+- `dist/courses/foundations/index.html`
+- `dist/courses/foundations/lesson-01/index.html`
+- `dist/courses/foundations/lesson-02/index.html`
+- `dist/courses/foundations/lesson-03/index.html`
+- `dist/courses/foundations/lesson-04/index.html`
+- `dist/courses/foundations/lesson-05/index.html`
+- `dist/courses/foundations/lesson-06/index.html`
+- `dist/courses/foundations/lesson-07/index.html`
+- `dist/courses/foundations/lesson-08/index.html`
+- `dist/courses/foundations/lesson-09/index.html`
+- `dist/courses/foundations/lesson-10/index.html`
+- `dist/courses/foundations/lesson-11/index.html`
+- `dist/courses/foundations/lesson-12/index.html`
+- `dist/courses/foundations/lesson-13/index.html`
+- `dist/courses/foundations/lesson-14/index.html`
+- `dist/courses/foundations/lesson-15/index.html`
+- `dist/courses/foundations/lesson-16/index.html`
+- `dist/courses/foundations/lesson-17/index.html`
+- `dist/courses/foundations/lesson-18/index.html`
+- `dist/courses/foundations/lesson-19/index.html`
+- `dist/courses/foundations/lesson-20/index.html`
+- `dist/courses/foundations/lesson-21/index.html`
+- `dist/courses/foundations/lesson-22/index.html`
+- `dist/courses/foundations/lesson-23/index.html`
+- `dist/courses/foundations/lesson-24/index.html`
+- `dist/courses/foundations/lesson-25/index.html`
+- `dist/courses/foundations/lesson-26/index.html`
+- `dist/courses/foundations/lesson-27/index.html`
+- `dist/courses/foundations/lesson-28/index.html`
+- `dist/courses/foundations/lesson-29/index.html`
+- `dist/courses/foundations/lesson-30/index.html`
+- `dist/courses/foundations/lesson-31/index.html`
+- `dist/courses/foundations/lesson-32/index.html`
+- `dist/courses/foundations/lesson-33/index.html`
+- `dist/courses/foundations/lesson-34/index.html`
+- `dist/courses/foundations/lesson-35/index.html`
+- `dist/courses/foundations/lesson-36/index.html`
+- `dist/courses/foundations/lesson-37/index.html`
+- `dist/courses/foundations/lesson-38/index.html`
+- `dist/courses/foundations/lesson-39/index.html`
+- `dist/courses/foundations/lesson-40/index.html`
+- `dist/courses/fund-management/index.html`
+- `dist/courses/global-macro/index.html`
+- `dist/courses/global-macro/lesson-01/index.html`
+- `dist/courses/index.html`
+- `dist/courses/personal-wealth/index.html`
+- `dist/courses/personal-wealth/lesson-01/index.html`
+- `dist/courses/personal-wealth/lesson-02/index.html`
+- `dist/courses/valuation-modeling/index.html`
+- `dist/finance-admin.js`
+- `dist/finance-center.js`
+- `dist/guides/bond-funds-losses/index.html`
+- `dist/guides/gdp-stock-market/index.html`
+- `dist/guides/household-balance-sheet/index.html`
+- `dist/guides/household-budget-cashflow/index.html`
+- `dist/guides/index.html`
+- `dist/guides/inflation-purchasing-power/index.html`
+- `dist/guides/interest-rates-asset-prices/index.html`
+- `dist/index.html`
+- `dist/inline-labs.js`
+- `dist/internal-access-admin.js`
+- `dist/learn/index.html`
+- `dist/membership/index.html`
+- `dist/payment-policy/index.html`
+- `dist/platform.js`
+- `dist/pricing-display.js`
+- `dist/pricing-model.js`
+- `dist/pricing/index.html`
+- `dist/privacy/index.html`
+- `dist/public-course-links.js`
+- `dist/public-reader.js`
+- `dist/public-tool-models.js`
+- `dist/public-tools.js`
+- `dist/public.css`
+- `dist/purchase/index.html`
+- `dist/robots.txt`
+- `dist/sitemap.xml`
+- `dist/terms/index.html`
+- `dist/tools/annual-cashflow/index.html`
+- `dist/tools/bond-price/index.html`
+- `dist/tools/growth-rates/index.html`
+- `dist/tools/household-balance/index.html`
+- `dist/tools/household-budget/index.html`
+- `dist/tools/household-cashflow/index.html`
+- `dist/tools/index.html`
+- `dist/tools/purchasing-power/index.html`
+- `docs/ACCESS-STAGE2-OPERATIONS.md`
+- `docs/ACCESS-STAGE2-REPAIR-DEPLOYMENT-2026-11-30.md`
+- `docs/COMMERCE-STAGE3-RELEASE-2026-11-30.md`
+- `package.json`
+- `scripts/build-public.mjs`
+- `scripts/check-seo.mjs`
+- `scripts/verify-public.mjs`
+- `tests/commerce-stage3.test.mjs`
+
+</details>

@@ -1,6 +1,6 @@
 # 第二阶段运行与恢复
 
-当前是安全基础部分发布；`access_stage2.enforced=false`，不代表正式课程锁定已验收。
+当前专属模型迁移及核心课程保护已发布，`access_stage2.enforced=true`；普通学员及有效/到期会员的完整生产浏览器流程仍未全部验证。最新状态见[第三阶段验收报告](COMMERCE-STAGE3-RELEASE-2026-11-30.md)，历史基础部分报告保留其当时结论。
 
 ## 接口
 
@@ -73,3 +73,7 @@ commit;
 course-access v5私有打包应将1002的wealthbudget、wealthcashflow、wealthannual、wealthspending、wealthsinking、wealthvariance、wealthaccumulation、wealthcost、wealthincomestress全部注册到privateModels。恢复v3的旧6项导出会使另外3项授权课程实验失效；原始模型源备份仍在私有表，禁止重新放入公开仓库。
 
 正式权限总开关仍false，真实管理员/学员浏览器端到端验收后再决定激活；不要因界面有内部授权入口而认定此项已通过。未授权请求已按现有paid配置拒绝。所有收款和订单创建仍关闭。
+
+## 第三阶段前置验收后的状态
+
+已核验真实管理员正文、9个实验及受保护Excel；真实内部验收授权已撤销，无遗留有效测试授权。统一规则启用前对当前账户/游客逐讲比较，无访问差异；旧设置与访问配置在before_access_activation_20261130_stage3快照。第三阶段只有只读界面，无DDL或付费授权写入。当前付款继续关闭。回滚界面使用before-commerce-stage3备份的安全Pages，不要恢复泄露专属源的早期版本。
