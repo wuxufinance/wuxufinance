@@ -1,5 +1,5 @@
-import {accessRequest} from './access-client.js?v=20261130-access4';
-import {renderBody,renderFormulaLines,mountInlineLabs} from './course-content.js?v=20261130-access4';
+import {accessRequest} from './access-client.js?v=20261130-stage3';
+import {renderBody,renderFormulaLines,mountInlineLabs} from './course-content.js?v=20261130-stage3';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function publicReaderHTML(course,document){
  const full=course.access?.mode==='public_free'&&course.access.full,

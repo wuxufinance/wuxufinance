@@ -1,4 +1,4 @@
-import {config} from './config.js?v=20261130-access4';
+import {config} from './config.js?v=20261130-stage3';
 let getToken=async()=>null;
 export function configureAccessToken(provider){getToken=provider;}
 export async function accessRequest(action,data={}){
