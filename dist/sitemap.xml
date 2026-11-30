@@ -2,6 +2,8 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://wuxufinance.github.io/wuxufinance/</loc></url>
   <url><loc>https://wuxufinance.github.io/wuxufinance/courses/</loc></url>
+  <url><loc>https://wuxufinance.github.io/wuxufinance/courses/fund-management/</loc></url>
+  <url><loc>https://wuxufinance.github.io/wuxufinance/courses/valuation-modeling/</loc></url>
   <url><loc>https://wuxufinance.github.io/wuxufinance/courses/foundations/</loc></url>
   <url><loc>https://wuxufinance.github.io/wuxufinance/courses/personal-wealth/</loc></url>
   <url><loc>https://wuxufinance.github.io/wuxufinance/courses/global-macro/</loc></url>
@@ -68,4 +70,5 @@
   <url><loc>https://wuxufinance.github.io/wuxufinance/privacy/</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://wuxufinance.github.io/wuxufinance/payment-policy/</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://wuxufinance.github.io/wuxufinance/pricing/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://wuxufinance.github.io/wuxufinance/membership/</loc></url>
 </urlset>

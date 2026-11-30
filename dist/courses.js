@@ -1,4 +1,4 @@
-import {registerSeries} from './course-series.js?v=20261130-access4';
+import {registerSeries} from './course-series.js?v=20261130-stage3';
 // Course bodies are delivered by the permission-checked backend after login.
 export const courses=[];
 export const sources=[];

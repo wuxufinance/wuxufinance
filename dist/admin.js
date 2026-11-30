@@ -1,9 +1,9 @@
-import {mountFinanceAdmin} from './finance-admin.js?v=20261130-access4';
-import {accountAdminHTML,mountAccountAdmin} from './account-admin.js?v=20261130-access4';
-import {courseSeries,seriesOf,lessonNumber,courseCaption} from './course-series.js?v=20261130-access4';
-import {contentIssues,renderBody,mountInlineLabs,normalizeBody} from './course-content.js?v=20261130-access4';
-import {topicLabs} from './topic-labs.js?v=20261130-access4';
-import {api,platform} from './platform.js?v=20261130-access4';
+import {mountFinanceAdmin} from './finance-admin.js?v=20261130-stage3';
+import {accountAdminHTML,mountAccountAdmin} from './account-admin.js?v=20261130-stage3';
+import {courseSeries,seriesOf,lessonNumber,courseCaption} from './course-series.js?v=20261130-stage3';
+import {contentIssues,renderBody,mountInlineLabs,normalizeBody} from './course-content.js?v=20261130-stage3';
+import {topicLabs} from './topic-labs.js?v=20261130-stage3';
+import {api,platform} from './platform.js?v=20261130-stage3';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const when=t=>t?new Intl.DateTimeFormat('zh-CN',{dateStyle:'medium',timeStyle:'short'}).format(new Date(t)):'尚无记录';

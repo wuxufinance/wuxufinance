@@ -4,14 +4,28 @@
     "file": "index.html",
     "url": "https://wuxufinance.github.io/wuxufinance/",
     "title": "金融学习与长期投资：从基础知识到家庭和宏观研究",
-    "description": "戊戌金融学习网站，提供金融经济学基础、个人投资与长期财富管理、全球宏观研究三套课程，以及带公式、案例和来源的公开专题与计算工具。"
+    "description": "戊戌金融学习网站，提供基础金融、基金经理与资产管理、企业估值与并购建模、全球宏观、个人财富五大课程体系，以及公开专题与计算工具。"
   },
   {
     "path": "courses/",
     "file": "courses/index.html",
     "url": "https://wuxufinance.github.io/wuxufinance/courses/",
-    "title": "金融课程目录：选择基础、个人财富或全球宏观学习路径",
-    "description": "浏览戊戌三套课程的定位、学习顺序和43讲已发布课程。基础总课程40讲，个人财富管理与全球宏观研究各规划30讲。"
+    "title": "五大金融课程中心：基础、基金经理、估值、宏观与个人财富",
+    "description": "浏览戊戌五大课程体系的定位、学习顺序和43讲已发布课程。基础总课程40讲，个人财富管理与全球宏观研究各规划30讲。"
+  },
+  {
+    "path": "courses/fund-management/",
+    "file": "courses/fund-management/index.html",
+    "url": "https://wuxufinance.github.io/wuxufinance/courses/fund-management/",
+    "title": "基金经理与资产管理课程目录：学习目标、顺序与完整规划",
+    "description": "从专业投资研究框架出发，学习投资目标、资产配置、组合构建、风险预算及绩效归因。帮助普通投资者建立有依据、可复查的投资研究、资产配置与风险管理体系。"
+  },
+  {
+    "path": "courses/valuation-modeling/",
+    "file": "courses/valuation-modeling/index.html",
+    "url": "https://wuxufinance.github.io/wuxufinance/courses/valuation-modeling/",
+    "title": "企业估值与并购建模课程目录：学习目标、顺序与完整规划",
+    "description": "围绕三表联动、现金流预测、企业估值和并购交易分析，学习建立可以勾稽、解释和检验的财务模型。课程结合Excel模型，逐步理解企业价值与交易假设。"
   },
   {
     "path": "courses/foundations/",
@@ -473,8 +487,8 @@
     "path": "payment-policy/",
     "file": "payment-policy/index.html",
     "url": "https://wuxufinance.github.io/wuxufinance/payment-policy/",
-    "title": "USDT支付与退款政策：网络、报价和账户余额",
-    "description": "戊戌USDT-TRC20与USDT-ERC20支付规则，说明USD余额、订单报价、付款核验、会员续费，以及原则上不可退款和适用例外。",
+    "title": "USDT购买说明：支付关闭、课程权益与月度会员规则",
+    "description": "戊戌当前只展示课程与月度会员的正式USDT价格和购买确认信息。支付服务尚未开放，不提供收款地址、订单、充值或自动扣款；会员有效期为30天。",
     "lastmod": "2026-11-29"
   },
   {
@@ -484,5 +498,20 @@
     "title": "课程与月度会员正式价格：免费试听与USDT定价",
     "description": "查看戊戌四套专业课程的单讲与整套正式USDT价格、旗舰基金经理课程、40讲免费基础课程及79.9 USDT的30天月度会员。购买尚未开放。",
     "lastmod": "2026-11-29"
+  },
+  {
+    "path": "membership/",
+    "file": "membership/index.html",
+    "url": "https://wuxufinance.github.io/wuxufinance/membership/",
+    "title": "戊戌全站月度会员：30天课程、工具与学习资源权益",
+    "description": "了解戊戌全站月度会员的正式USDT价格、30天期限、全站专业课程与配套工具权益、主动续费及到期规则。支付服务尚未开放，不自动扣款。"
+  },
+  {
+    "path": "purchase/",
+    "file": "purchase/index.html",
+    "url": "https://wuxufinance.github.io/wuxufinance/purchase/",
+    "title": "课程与月度会员购买信息确认：支付尚未开放",
+    "description": "登录后核对所选单讲、整套课程或月度会员的后台正式价格与已有权益。本页面仅确认购买信息，不创建订单、不收款、不自动授予课程权限。",
+    "privatePage": true
   }
 ]

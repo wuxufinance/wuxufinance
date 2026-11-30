@@ -3,4 +3,5 @@ User-agent: *
 Allow: /wuxufinance/
 Disallow: /wuxufinance/learn/
 Disallow: /wuxufinance/admin.html
+Disallow: /wuxufinance/purchase/
 Sitemap: https://wuxufinance.github.io/wuxufinance/sitemap.xml
