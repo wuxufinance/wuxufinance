@@ -1,6 +1,7 @@
-import {courseSeries} from './course-series.js?v=20261129-usdt01';
-import {scopeLabel,futureLabel} from './account-center.js?v=20261129-usdt01';
-import {passwordField,wirePasswords} from './auth-ui.js?v=20261129-usdt01';
+import {mountInternalAccessAdmin} from './internal-access-admin.js?v=20261130-access4';
+import {courseSeries} from './course-series.js?v=20261130-access4';
+import {scopeLabel,futureLabel} from './account-center.js?v=20261130-access4';
+import {passwordField,wirePasswords} from './auth-ui.js?v=20261130-access4';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const when=t=>t?new Intl.DateTimeFormat('zh-CN',{dateStyle:'medium',timeStyle:'short'}).format(new Date(t)):'无记录';
 const until=t=>t?when(t):'永久';
@@ -43,7 +44,7 @@ export async function mountAccountAdmin(root,{api,courses,profiles,view,overview
   });await loadUsers();return;
  }
  if(view==='grants'){
-  panel.innerHTML=feedback+grantForm()+'<section class="white-card account-section"><h2>查询授权历史</h2><form id="permission-search" class="inline-lookup"><label>用户ID<input name="user_id" required autocomplete="off"></label><button class="button secondary">按用户ID查询</button></form><div id="user-permissions">'+permissionTable()+'</div></section>';bindGrant();bindPermissions();return;
+  panel.innerHTML=feedback+grantForm()+'<section class="white-card account-section"><h2>查询授权历史</h2><form id="permission-search" class="inline-lookup"><label>用户ID<input name="user_id" required autocomplete="off"></label><button class="button secondary">按用户ID查询</button></form><div id="user-permissions">'+permissionTable()+'</div></section>';bindGrant();bindPermissions();mountInternalAccessAdmin(panel,courses.filter(c=>c.published));return;
  }
  if(view==='access'){
   panel.innerHTML=feedback+'<section class="white-card account-section"><h2>课程访问与试听</h2><p class="notice">仅修改访问配置，不更改课程正文或版本。公开全文和试听可能被复制或缓存，改回受限后无法收回已经公开的内容。</p><form id="course-access-settings" class="auth-form"><label>选择课程<select name="course_id">'+courses.filter(c=>c.published).map(c=>option(c.id,c.title)).join('')+'</select></label><label>课程访问方式<select name="mode"><option value="login_free">注册后免费</option><option value="public_free">完全公开全文</option><option value="paid">指定课程授权</option></select></label><fieldset id="access-preview"><legend>公开试听单元</legend></fieldset><p class="small">仅勾选的知识单元公开试听；未获得完整权限时不返回其他正文、测试或资料。</p><p class="auth-error" role="alert"></p><button class="button primary" type="submit">保存本讲访问配置</button></form></section>';

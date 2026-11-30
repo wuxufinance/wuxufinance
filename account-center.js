@@ -1,8 +1,9 @@
-import {mountFinanceCenter} from './finance-center.js?v=20261129-recheck1';
-import {publicCourseUrl,seriesOf} from './course-series.js?v=20261129-usdt01';
-import {passwordField,wirePasswords,captchaHTML,bindCaptcha} from './auth-ui.js?v=20261129-usdt01';
+import {accessRequest} from './access-client.js?v=20261130-access4';
+import {mountFinanceCenter} from './finance-center.js?v=20261130-access4';
+import {publicCourseUrl,seriesOf} from './course-series.js?v=20261130-access4';
+import {passwordField,wirePasswords,captchaHTML,bindCaptcha} from './auth-ui.js?v=20261130-access4';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const date=v=>v?new Intl.DateTimeFormat('zh-CN',{dateStyle:'medium',timeStyle:'short'}).format(new Date(v)):'永久有效';
+const date=v=>v?new Intl.DateTimeFormat('zh-CN',{dateStyle:'medium',timeStyle:'short'}).format(new Date(v)):'网站运营期间长期有效';
 export const money=(n,currency)=>new Intl.NumberFormat('zh-CN',{style:'currency',currency}).format(Number(n)/100);
 export const scopeLabel=s=>s.type==='all'?'全站课程':s.type==='series'?'课程系列':s.type==='bundle'?'课程包':'单讲课程';
 export const futureLabel=s=>s.include_future?'包含所选范围内未来新增课程':'仅含授权建立时已发布的范围';
@@ -18,12 +19,14 @@ export async function mountAccountCenter(root,{api,courses,progress,course,state
  const panel=root.querySelector('#account-center');if(!panel)return;
  const financeTab=location.hash.split('/')[2];if(['wallet','memberships','orders'].includes(financeTab)){root.querySelector('[data-account-tab="'+financeTab+'"]')?.setAttribute('aria-current','page');try{await mountFinanceCenter(panel,{api,tab:financeTab});}catch(e){panel.textContent=e.message;}return;}
  try{
-  const [model,details]=await Promise.all([api('my_account'),api('account_details')]);if(!panel.isConnected)return;
+  const [model,details,summary,accessCatalog]=await Promise.all([api('my_account'),api('account_details'),accessRequest('summary'),accessRequest('catalog')]);
+  const accessById=new Map(accessCatalog.courses.map(c=>[c.id,c.access]));
+  model.entitlements=model.entitlements.map(e=>({...e,currently_valid:summary.entitlements.find(g=>g.id===e.id)?.active===true}));if(!panel.isConnected)return;
   const me=details.profile,tab=course?'courses':location.hash.split('/')[2]||'home',record=state.courses||{},available=new Set(model.access.filter(a=>a.full).map(a=>a.course_id));
   root.querySelector('[data-account-tab="'+tab+'"]')?.setAttribute('aria-current','page');
   const active=e=>e.currently_valid===true&&!e.revoked_at;
   const entitlements='<section class="white-card account-section"><h2>课程授权与有效期</h2>'+(model.entitlements.length?'<div class="account-cards">'+model.entitlements.map(e=>'<article class="entitlement-card"><span class="access-badge">'+(active(e)?'已获得授权':e.revoked_at?'已撤销':'授权已到期或尚未生效')+'</span><h3>'+sourceLabel(e.source)+' · '+scopeLabel(e.scope)+'</h3><p>'+futureLabel(e.scope)+'</p><p>有效期限：'+date(e.expires_at)+'</p><p class="small">授权时覆盖 '+e.scope.snapshot_ids.length+' 讲已发布课程</p></article>').join('')+'</div>':'<p>暂无单独授权记录，免费课程仍可正常学习。</p>')+'</section>';
-  const courseStatus=c=>{const a=model.access.find(a=>a.course_id===c.id);if(a?.full)return a.mode==='public_free'?'免费学习':a.mode==='login_free'?'注册后免费':'已获得授权';const past=model.entitlements.filter(e=>e.scope.snapshot_ids.includes(c.id)||e.scope.include_future&&(e.scope.type==='all'||e.scope.series_ids.includes(c.series)));return past.some(e=>!e.revoked_at&&e.expires_at&&Date.parse(e.expires_at)<=Date.now())?'授权已到期':'暂未获得授权';};
+  const courseStatus=c=>{const a=model.access.find(a=>a.course_id===c.id);if(a?.full)return a.mode==='public_free'?'免费学习':a.mode==='login_free'?'注册后免费':'已获得授权';const past=model.entitlements.filter(e=>e.scope.snapshot_ids.includes(c.id)||e.scope.include_future&&(e.scope.type==='all'||e.scope.series_ids.includes(c.series)));return accessById.get(c.id)?.reason==='expired'?'授权已到期':'暂未获得授权';};
   const learning='<section class="white-card account-section"><h2>'+(course?'本讲权限':'我的课程')+'</h2><label class="input-field"><span>按学习状态筛选</span><select id="learning-filter"><option value="all">全部课程</option><option value="available">已开通与免费课程</option><option value="started">正在学习</option><option value="complete">已完成</option><option value="internal">免费授权课程</option></select></label><div class="table-scroll"><table><thead><tr><th>课程</th><th>当前权限</th><th>学习进度</th><th></th></tr></thead><tbody>'+courses.filter(c=>!course||c.id===course.id).map(c=>{const p=progress(c),internal=model.entitlements.some(e=>e.source==='internal'&&active(e)&&(e.scope.snapshot_ids.includes(c.id)||e.scope.include_future&&(e.scope.type==='all'||e.scope.series_ids.includes(c.series))));return '<tr data-learning-row data-available="'+available.has(c.id)+'" data-started="'+(p.pct>0&&!p.complete)+'" data-complete="'+p.complete+'" data-internal="'+internal+'"><td><small>'+esc(seriesOf(c).title)+'</small><b>'+esc(c.title)+'</b></td><td>'+courseStatus(c)+'</td><td>'+p.pct+'%'+(p.complete?' · 已完成':'')+'</td><td><a class="button secondary compact" href="#/course/'+c.id+'/overview">'+(available.has(c.id)?'继续学习':'查看课程介绍')+'</a></td></tr>';}).join('')+'</tbody></table></div></section>';
   const recent=details.learning_revision>0&&courses.find(c=>c.id===state.last&&available.has(c.id)),done=courses.filter(c=>progress(c).complete).length,started=courses.filter(c=>progress(c).pct>0&&!progress(c).complete).length;
   const overview='<section class="account-summary-grid"><article class="white-card"><b>'+available.size+'</b><span>可学习课程</span></article><article class="white-card"><b>'+started+'</b><span>正在学习</span></article><article class="white-card"><b>'+done+'</b><span>已完成讲数</span></article></section>'+(recent?'<section class="white-card account-section"><h2>继续上次学习</h2><p>'+esc(recent.title)+'</p><a class="button primary" href="#/course/'+recent.id+'/concepts">继续学习</a></section>':'')+entitlements;

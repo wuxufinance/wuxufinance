@@ -1,9 +1,10 @@
-import {showAuthPage,rememberLearningTarget,learningTarget} from './auth-ui.js?v=20261129-usdt01';
-import {authRoute,publicAuthError} from './auth-utils.js?v=20261129-usdt01';
+import {accessRequest,configureAccessToken} from './access-client.js?v=20261130-access4';
+import {showAuthPage,rememberLearningTarget,learningTarget} from './auth-ui.js?v=20261130-access4';
+import {authRoute,publicAuthError} from './auth-utils.js?v=20261130-access4';
 const publicHome=new URL('./',import.meta.url).href,learningHome=new URL('./learn/',import.meta.url).href;
-import {config} from './config.js?v=20261129-usdt01';
-import {setCurriculum} from './courses.js?v=20261129-usdt01';
-import {mergeState} from './state-merge.js?v=20261129-usdt01';
+import {config} from './config.js?v=20261130-access4';
+import {setCurriculum} from './courses.js?v=20261130-access4';
+import {mergeState} from './state-merge.js?v=20261130-access4';
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sessionKey='zhiben-auth-v1',deviceStorageKey='zhiben-browser-v1';
 let current=null,refreshing,revision=0,baseState={},pendingState,queue=Promise.resolve(),timer,heartbeat;
@@ -24,6 +25,7 @@ async function token(){
     await refreshing;
   }return current.access_token;
 }
+configureAccessToken(async()=>current?.access_token?token():null);
 export async function api(action,data={},publicCall=false){
   const headers={'Content-Type':'application/json',apikey:config.publishableKey};
   if(!publicCall)headers.Authorization='Bearer '+await token();
@@ -48,8 +50,8 @@ export const platform={
   get storageKey(){return 'zhiben-learning-'+this.profile.id;},
   saveState(state){this.state=structuredClone(state);localStorage.setItem(this.storageKey+':pending',JSON.stringify(state));pendingState=structuredClone(state);clearTimeout(timer);signal('saving');timer=setTimeout(()=>{const snapshot=pendingState;pendingState=null;queue=queue.catch(()=>{}).then(()=>saveSnapshot(snapshot)).catch(e=>{signal('error');console.warn('Learning progress could not be saved.');});},500);},
   async flush(){clearTimeout(timer);if(pendingState){const snapshot=pendingState;pendingState=null;queue=queue.catch(()=>{}).then(()=>saveSnapshot(snapshot));}return queue;},
-  async submitQuiz(course,answers){await this.flush();const result=await api('quiz_submit',{course_id:course.id,course_revision:course.revision,answers,attempt_id:crypto.randomUUID()});updateLocalFromServer(result);signal('saved');return result.state.courses[course.id];},
-  async downloadWorkbook(courseId){const file=await api('course_download',{course_id:courseId,file_id:'workbook'});const bytes=Uint8Array.from(atob(file.base64),c=>c.charCodeAt(0));const url=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));const a=document.createElement('a');a.href=url;a.download=file.filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);},
+  async submitQuiz(course,answers){await this.flush();const result=await accessRequest('grade',{course_id:course.id,course_revision:course.revision,answers,attempt_id:crypto.randomUUID()});updateLocalFromServer(result);signal('saved');return result.state.courses[course.id];},
+  async downloadWorkbook(courseId){const file=await accessRequest('download',{course_id:courseId,file_id:'workbook'});const bytes=Uint8Array.from(atob(file.base64),c=>c.charCodeAt(0));const url=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));const a=document.createElement('a');a.href=url;a.download=file.filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);},
   async logout(){clearInterval(heartbeat);clearTimeout(timer);await this.flush();try{await api('auth_logout');}catch(error){if(!['SESSION_EXPIRED','AUTH_REQUIRED'].includes(error.code))throw error;}clearPrivateSession();location.href=learningHome;},
   async changePassword(data){await this.flush();const result=await api('auth_change_password',data);clearPrivateSession();location.href=learningHome+'#/auth/login';return result;},
   get currentState(){return this.state;}
@@ -81,14 +83,14 @@ export async function showGate(admin=false){
     if(status.profile.status!=='active'||(admin&&status.profile.role!=='admin')){
       gateShell(`<div class="auth-box"><h2>${admin&&status.profile.role!=='admin'?'此页面仅供管理员使用':'账户暂不可用'}</h2><p>请联系管理员检查账户状态。</p><div class="button-row"><button class="button secondary" id="gate-logout">退出登录</button><a href="${learningHome}">返回学习</a></div></div>`);$('#gate-logout').onclick=()=>platform.logout();return;
     }
-    const [curriculum,saved]=await Promise.all([api('courses'),api('state_get')]);
+    const [curriculum,saved]=await Promise.all([accessRequest('catalog'),api('state_get')]);
     if(!curriculum.courses.length)throw new Error('课程尚未发布，请稍后再来。');setCurriculum(curriculum);
     if(!curriculum.courses.some(c=>c.id===saved.state.last))saved.state.last=curriculum.courses.at(-1).id;
     platform.state=saved.state;revision=saved.revision;baseState=structuredClone(saved.state);
     const pending=localStorage.getItem(platform.storageKey+':pending');if(pending){try{const local=JSON.parse(pending),old=JSON.parse(localStorage.getItem(platform.storageKey+':base')||'{}');platform.state=mergeState(old,local,saved.state);platform.saveState(platform.state);}catch{}}localStorage.setItem(platform.storageKey,JSON.stringify(platform.state));
     $('#app').innerHTML='';
-    heartbeat=setInterval(async()=>{try{const s=await api('status',{label:browserLabel()});if(s.profile.status!=='active'||(admin&&s.profile.role!=='admin'))location.reload();const m=location.hash.match(/^#\/course\/([1-9]\d*)/);if(m)await api('access_check',{course_id:Number(m[1])});}catch(e){if(e.status===401||e.status===403)location.reload();}},45000);
-    if(admin)await import('./admin.js?v=20261129-recheck1');else await import('./app.js?v=20261129-recheck1');
+    heartbeat=setInterval(async()=>{try{const s=await api('status',{label:browserLabel()});if(s.profile.status!=='active'||(admin&&s.profile.role!=='admin'))location.reload();const m=location.hash.match(/^#\/course\/([1-9]\d*)/);if(m){const fresh=await accessRequest('course',{course_id:Number(m[1])});if(fresh.locked){setCurriculum({courses:[fresh]});location.reload();}}}catch(e){if(e.status===401||e.status===403)location.reload();}},45000);
+    if(admin)await import('./admin.js?v=20261130-access4');else await import('./app.js?v=20261130-access4');
   }catch(err){gateShell(`<div class="auth-box"><h2>暂时无法进入学习空间</h2><p class="auth-error">${esc(err.message)}</p><div class="button-row"><button class="button primary" id="retry-entry">重新检查</button><button class="button secondary" id="gate-logout">退出登录</button></div></div>`);$('#retry-entry').onclick=()=>location.reload();$('#gate-logout').onclick=()=>platform.logout();}
 }
 window.addEventListener('online',()=>{const stored=platform.profile&&localStorage.getItem(platform.storageKey+':pending');if(stored){try{platform.saveState(JSON.parse(stored));}catch{}}});

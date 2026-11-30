@@ -1,7 +1,7 @@
-import {activityHTML,parseActivity,mountActivities} from './course-activities.js?v=20261129-usdt01';
+import {activityHTML,parseActivity,mountActivities} from './course-activities.js?v=20261130-access4';
 import katex from './vendor/katex.mjs';
-import {inlineLabs,legacyLabNames,runInlineLab} from './inline-labs.js?v=20261129-usdt01';
-import {renderSourceFigure} from './source-figures.js?v=20261129-usdt01';
+import {inlineLabs,legacyLabNames,runInlineLab,privateLabIds} from './inline-labs.js?v=20261130-access4';
+import {renderSourceFigure} from './source-figures.js?v=20261130-access4';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const formulaOptions={output:'mathml',displayMode:true,throwOnError:true,trust:false,strict:'ignore',maxExpand:1000,maxSize:30};
 const decodeMath=s=>s.replace(/&(?:amp|lt|gt|quot|apos|#39|#34);/g,m=>({'&amp;':'&','&lt;':'<','&gt;':'>','&quot;':'"','&apos;':"'",'&#39;':"'",'&#34;':'"'}[m]));
@@ -43,7 +43,7 @@ export function normalizeBody(source,document){
   for(const p of [...root.querySelectorAll('p')])if(p.textContent===notice&&p.nextElementSibling?.textContent.startsWith('案例演示：')&&p.nextElementSibling.nextElementSibling?.textContent===notice)p.remove();
   return root.innerHTML.replace(/'/g,'&#39;');
 }
-function labHTML(key){const lab=inlineLabs[key];if(!lab)return '';return `<section class="inline-lab" data-inline-lab="${key}"><h4>${esc(lab.title)}</h4><form class="inline-lab-form"><div class="field-grid">${lab.fields.map(f=>`<label class="input-field"><span>${esc(f.label)}${f.unit?'（'+esc(f.unit)+'）':''}</span>${f.options?`<select name="${f.key}">${f.options.map(([v,l])=>`<option value="${v}" ${v===f.value?'selected':''}>${esc(l)}</option>`).join('')}</select>`:`<input type="number" name="${f.key}" value="${f.value}" min="${f.min}" max="${f.max}" step="any" required>`}</label>`).join('')}</div><button class="button secondary compact" type="reset">恢复示例参数</button></form><div class="inline-lab-result" aria-live="polite"></div><p class="small">${esc(lab.note)}</p></section>`;}
+function labHTML(key){const lab=inlineLabs[key];if(!lab)return '';if(lab.private)return `<section class="inline-lab" data-private-lab="${key}"><h4>课程专属互动实验</h4><p role="status">正在核验实验权限…</p></section>`;return `<section class="inline-lab" data-inline-lab="${key}"><h4>${esc(lab.title)}</h4><form class="inline-lab-form"><div class="field-grid">${lab.fields.map(f=>`<label class="input-field"><span>${esc(f.label)}${f.unit?'（'+esc(f.unit)+'）':''}</span>${f.options?`<select name="${f.key}">${f.options.map(([v,l])=>`<option value="${v}" ${v===f.value?'selected':''}>${esc(l)}</option>`).join('')}</select>`:`<input type="number" name="${f.key}" value="${f.value}" min="${f.min}" max="${f.max}" step="any" required>`}</label>`).join('')}</div><button class="button secondary compact" type="reset">恢复示例参数</button></form><div class="inline-lab-result" aria-live="polite"></div><p class="small">${esc(lab.note)}</p></section>`;}
 export function renderBody(source,document=globalThis.document){
   const root=document.createElement('div');root.innerHTML=normalizeBody(source,document);
   for(const table of [...root.querySelectorAll('table')]){const wrap=document.createElement('div');wrap.className='table-scroll course-table';table.replaceWith(wrap);wrap.append(table);}
@@ -62,6 +62,7 @@ export function renderBody(source,document=globalThis.document){
 }
 export function mountInlineLabs(root,activityStorage){
   mountActivities(root,activityStorage);
+  mountPrivateLabs(root,activityStorage);
   for(const node of root.querySelectorAll('[data-inline-lab]')){if(node.dataset.mounted)continue;node.dataset.mounted='true';const form=node.querySelector('form'),output=node.querySelector('.inline-lab-result');
     const update=()=>{try{const data=Object.fromEntries([...form.querySelectorAll('input[name],select[name]')].filter(x=>x.name).map(x=>[x.name,x.value.trim()===''?NaN:Number(x.value)]));output.innerHTML=runInlineLab(node.dataset.inlineLab,data).map(([label,value])=>`<div><span>${esc(label)}</span><strong>${esc(value)}</strong></div>`).join('');const figure=inlineLabs[node.dataset.inlineLab].figure?.(data);if(figure)output.innerHTML+=renderSourceFigure(JSON.stringify({svg:figure}),root.ownerDocument,'lab-'+node.dataset.inlineLab).replace('原课图示（静态）','当前参数计算图示').replace('原课图示。图中参数与数据为教学设定；交互计算请使用本讲计算器。','图示随当前输入更新；参数为教学假设。');const table=inlineLabs[node.dataset.inlineLab].table?.(data);if(table)output.innerHTML+='<div class="table-scroll lab-data-table"><table><thead><tr>'+table.headers.map(v=>'<th>'+esc(v)+'</th>').join('')+'</tr></thead><tbody>'+table.rows.map(row=>'<tr>'+row.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';}catch(error){output.textContent=error.message;}};
     form.addEventListener('submit',e=>e.preventDefault());form.addEventListener('input',update);form.addEventListener('reset',()=>queueMicrotask(update));update();
@@ -83,4 +84,26 @@ export function contentIssues(course){
     for(const table of item.body.matchAll(/<table>([\s\S]*?)<\/table>/g)){const widths=[...table[1].matchAll(/<tr>([\s\S]*?)<\/tr>/g)].map(row=>(row[1].match(/<(?:th|td)>/g)||[]).length);if(!widths.length||widths.some(n=>n!==widths[0]))issues.push(item.title+'：表格列数不一致');}
   }
   return [...new Set(issues)];
+}
+
+async function mountPrivateLabs(root,context={}){
+ const nodes=[...root.querySelectorAll('[data-private-lab]')].filter(n=>!n.dataset.mounted);
+ if(!nodes.length)return;for(const n of nodes)n.dataset.mounted='true';
+ try{
+  const {accessRequest}=await import('./access-client.js?v=20261130-access4');
+  const courseId=context?.courseId||Number(root.closest('[data-course-id]')?.dataset.courseId);
+  if(!courseId)throw Error('请从对应课程页面打开实验。');
+  const {labs}=await accessRequest('labs',{course_id:courseId});
+  for(const node of nodes){if(!node.isConnected)continue;
+   const lab=labs.find(l=>l.id===node.dataset.privateLab);if(!lab)throw Error('此课程没有配置该实验。');
+   node.innerHTML=`<h4>${esc(lab.title)}</h4><form><div class="field-grid">${lab.fields.map(f=>`<label class="input-field"><span>${esc(f.label)}（${esc(f.unit||'')}）</span><input type="number" name="${esc(f.key)}" min="${f.min}" max="${f.max}" value="${f.value}" step="any" required></label>`).join('')}</div><button class="button secondary" type="submit">计算当前输入</button><button class="button secondary" type="reset">恢复示例参数</button></form><div class="inline-lab-result" aria-live="polite"></div><p class="small">${esc(lab.note)}</p>`;
+   const form=node.querySelector('form'),out=node.querySelector('.inline-lab-result');let seq=0;
+   const update=async()=>{const run=++seq;out.textContent='正在校验权限并计算…';try{
+    const inputs=Object.fromEntries([...form.querySelectorAll('input')].map(i=>[i.name,i.value.trim()===''?null:Number(i.value)]));
+    const r=await accessRequest('tool',{course_id:courseId,tool_id:lab.id,inputs});if(run!==seq||!node.isConnected)return;
+    out.innerHTML=r.stats.map(([label,value])=>`<div><span>${esc(label)}</span><strong>${esc(value)}</strong></div>`).join('')+(r.table?'<div class="table-scroll"><table><thead><tr>'+r.table.headers.map(v=>'<th>'+esc(v)+'</th>').join('')+'</tr></thead><tbody>'+r.table.rows.map(row=>'<tr>'+row.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'');
+   }catch(e){if(run===seq)out.textContent=e.message;}};
+   form.addEventListener('submit',e=>{e.preventDefault();if(form.reportValidity())update();});form.addEventListener('reset',()=>queueMicrotask(update));update();
+  }
+ }catch(e){for(const n of nodes)if(n.isConnected)n.innerHTML='<h4>课程专属互动实验</h4><p role="alert">'+esc(e.message)+'</p>';}
 }

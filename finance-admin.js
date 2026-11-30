@@ -1,6 +1,6 @@
-import {seriesOf} from './course-series.js?v=20261129-usdt01';
-import {passwordField,wirePasswords} from './auth-ui.js?v=20261129-usdt01';
-import {usd,usdt,refundNotice} from './finance-center.js?v=20261129-recheck1';
+import {seriesOf} from './course-series.js?v=20261130-access4';
+import {passwordField,wirePasswords} from './auth-ui.js?v=20261130-access4';
+import {usd,usdt,refundNotice} from './finance-center.js?v=20261130-access4';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const date=v=>v?new Intl.DateTimeFormat('zh-CN',{dateStyle:'medium',timeStyle:'short'}).format(new Date(v)):'—';
 export async function mountFinanceAdmin(root,{api,courses}){
