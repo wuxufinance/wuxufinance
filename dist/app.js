@@ -1,5 +1,5 @@
-import {accountCenterHTML,mountAccountCenter,lockedCourseHTML} from './account-center.js?v=20261129-usdt01';
-import {api,platform} from './platform.js?v=20261129-pricing1';
+import {accountCenterHTML,mountAccountCenter,lockedCourseHTML} from './account-center.js?v=20261129-recheck1';
+import {api,platform} from './platform.js?v=20261129-recheck1';
 import {config} from './config.js?v=20261129-usdt01';
 import {courseSeries,seriesOf,lessonNumber,courseCaption,seriesGroups,publicSeriesUrl,publicCourseUrl} from './course-series.js?v=20261129-usdt01';
 import {renderBody,renderFormulaLines,mountInlineLabs} from './course-content.js?v=20261129-usdt01';

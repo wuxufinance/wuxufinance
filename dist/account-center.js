@@ -1,4 +1,4 @@
-import {mountFinanceCenter} from './finance-center.js?v=20261129-usdt01';
+import {mountFinanceCenter} from './finance-center.js?v=20261129-recheck1';
 import {publicCourseUrl,seriesOf} from './course-series.js?v=20261129-usdt01';
 import {passwordField,wirePasswords,captchaHTML,bindCaptcha} from './auth-ui.js?v=20261129-usdt01';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
