@@ -19,7 +19,7 @@ assert.ok(!safeBody('<script>alert(1)</script>').includes('<script>'));
 assert.ok(contentIssues({sections:[{title:'坏占位',body:'<p>Generating 工具</p>'}],cases:[]}).length);
 assert.ok(contentIssues({sections:[{title:'坏公式',body:'<p>公式：\\frac{2}</p>'}],cases:[]}).length);
 assert.ok(contentIssues({sections:[{title:'错列',body:'<table><tr><th>A</th><th>B</th></tr><tr><td>1</td></tr></table>'}],cases:[]}).length);
-for(const [key,lab] of Object.entries(inlineLabs)){const data=Object.fromEntries(lab.fields.map(f=>[f.key,f.value]));assert.ok(runInlineLab(key,data).length,key);assert.throws(()=>runInlineLab(key,{...data,[lab.fields[0].key]:NaN}),/输入/);}
+for(const [key,lab] of Object.entries(inlineLabs)){if(lab.private){assert.throws(()=>runInlineLab(key,{}),/服务端/);continue;}const data=Object.fromEntries(lab.fields.map(f=>[f.key,f.value]));assert.ok(runInlineLab(key,data).length,key);assert.throws(()=>runInlineLab(key,{...data,[lab.fields[0].key]:NaN}),/输入/);}
 const defaults=key=>Object.fromEntries(inlineLabs[key].fields.map(f=>[f.key,f.value]));
 assert.equal(runInlineLab('equity',defaults('equity'))[1][1],'20%');
 assert.equal(runInlineLab('wacc',defaults('wacc'))[0][1],'9%');

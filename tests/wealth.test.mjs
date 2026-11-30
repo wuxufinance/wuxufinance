@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {wealthLabs,householdBalance,annualCashflow,incomeStress,wealthAccumulation} from '../dist/wealth-labs.js';
+import {wealthLabs,householdBalance} from '../dist/wealth-labs.js';
 import {runInlineLab} from '../dist/inline-labs.js';
 import {lessonNumber,seriesOf,seriesGroups} from '../dist/course-series.js';
 import {createHandler} from '../server/api.mjs';
@@ -12,18 +12,8 @@ for(const [key,lab] of Object.entries(wealthLabs)){
 const b=householdBalance(defaults('wealthbalance'));
 assert.equal(b.assets-b.debt,b.net);assert.equal(b.net,2400000);assert.equal(b.free,80000);
 assert.equal(householdBalance({...defaults('wealthbalance'),access:0}).free,-120000);
-const annual=annualCashflow(defaults('wealthannual'));
-assert.equal(annual[10][1],155000);assert.equal(annual[11][1],110000);assert(Math.abs(annual[11][2])<1e-8);
-assert.equal(annual[11][1]-100000,40000*12-25000*12-10000*12-50000);
-assert.throws(()=>annualCashflow({...defaults('wealthannual'),payment:1.5}),/月份/);
-const stress=incomeStress(defaults('wealthincomestress'));
-assert.equal(stress[5][4],50000);assert.equal(stress[11][4],140000);
-assert.equal(incomeStress({...defaults('wealthincomestress'),decline:100,months:12})[11][5],220000);
-assert.throws(()=>incomeStress({...defaults('wealthincomestress'),cut:30000}),/超过/);
-assert.equal(wealthAccumulation({...defaults('wealthaccumulation'),rate:0}).fv,2400000);
-assert(Math.abs(wealthAccumulation(defaults('wealthaccumulation')).fv-4620408.954)<.01);
-assert.throws(()=>runInlineLab('wealthcashflow',{...defaults('wealthcashflow'),principal:9000}),/本金/);
-assert.throws(()=>runInlineLab('wealthbudget',{...defaults('wealthbudget'),needs:80,wants:30}),/比例/);
+assert(!('wealthvariance' in wealthLabs));
+assert(!('wealthaccumulation' in wealthLabs));
 const groups=seriesGroups([{id:1},{id:40},{id:1001,series:'personal-wealth',lesson:1},{id:1002,series:'personal-wealth',lesson:2}]);
 assert.equal(groups.length,2);assert.equal(groups[0].total,40);assert.equal(groups[1].total,30);
 assert.equal(lessonNumber(groups[1].courses[0]),1);assert.equal(lessonNumber(groups[0].courses[1]),40);

@@ -1,5 +1,6 @@
-import {mountPublicReader} from './public-reader.js?v=20261129-usdt01';
-import {config} from './config.js?v=20261129-usdt01';
+import {accessRequest} from './access-client.js?v=20261130-access4';
+import {mountPublicReader} from './public-reader.js?v=20261130-access4';
+import {config} from './config.js?v=20261130-access4';
 const block=document.querySelector('[data-public-course]');
 if(block){
  try{
@@ -13,9 +14,7 @@ if(block){
        entry.href=course.mode==='public_free'?'#public-reading':new URL('./learn/#/course/'+course.id+'/overview',import.meta.url).href;
        const reader=document.querySelector('#public-reading');
        if(reader&&(course.mode==='public_free'||course.preview_sections.length)){
-         const content=await fetch(config.apiUrl,{method:'POST',headers:{'Content-Type':'application/json',apikey:config.publishableKey},cache:'no-store',body:JSON.stringify({action:'public_course',course_id:course.id})});
-         if(content.ok)mountPublicReader(reader,await content.json());
-         else reader.innerHTML='<h2>公开阅读</h2><p>内容暂时无法载入，请稍后刷新。上方的课程介绍和学习入口仍可使用。</p>';
+         const content=await accessRequest('course',{course_id:course.id});mountPublicReader(reader,content);
        }
      }
    }

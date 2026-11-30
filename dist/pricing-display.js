@@ -1,5 +1,5 @@
 import {config} from './config.js';
-import {validatePricingCatalog,renderPricing} from './pricing-model.js?v=20261129-pricing1';
+import {validatePricingCatalog,renderPricing} from './pricing-model.js?v=20261130-access4';
 const targets=[...document.querySelectorAll('[data-pricing-kind]')];
 if(targets.length){
  try{

@@ -1,4 +1,4 @@
-import {safeLearningHash,authRoute,passwordValid,emailValid} from './auth-utils.js?v=20261129-usdt01';
+import {safeLearningHash,authRoute,passwordValid,emailValid} from './auth-utils.js?v=20261130-access4';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const returnKey='wuxu-learning-return-v1';
 export const POLICY_VERSION='2026-11-29-v2';

@@ -7,7 +7,7 @@ const path=process.argv[2];if(!path)throw Error('Provide the path to a private c
 const rows=JSON.parse(await readFile(path,'utf8'));const {document}=parseHTML('<html><body></body></html>');
 let units=0,tables=0,formulas=0,tools=0;const issues=[];
 for(const row of rows){const course=row.payload||row;try{validateCourse(course);}catch(error){issues.push('第'+course.id+'讲：'+error.message);}
-  for(const unit of [...course.sections,...course.cases]){units++;const root=document.createElement('div');root.innerHTML=renderBody(unit.body,document);tables+=root.querySelectorAll('table').length;formulas+=root.querySelectorAll('math').length;tools+=root.querySelectorAll('[data-inline-lab]').length;
+  for(const unit of [...course.sections,...course.cases]){units++;const root=document.createElement('div');root.innerHTML=renderBody(unit.body,document);tables+=root.querySelectorAll('table').length;formulas+=root.querySelectorAll('math').length;tools+=root.querySelectorAll('[data-inline-lab],[data-private-lab]').length;
     const add=message=>issues.push('第'+course.id+'讲 '+unit.title+'：'+message);
     if(root.querySelector('.formula-fallback'))add('公式无法排版');
     if(root.querySelector('.figure-fallback'))add('原课图示无法显示');

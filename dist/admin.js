@@ -1,9 +1,9 @@
-import {mountFinanceAdmin} from './finance-admin.js?v=20261129-recheck1';
-import {accountAdminHTML,mountAccountAdmin} from './account-admin.js?v=20261129-usdt01';
-import {courseSeries,seriesOf,lessonNumber,courseCaption} from './course-series.js?v=20261129-usdt01';
-import {contentIssues,renderBody,mountInlineLabs,normalizeBody} from './course-content.js?v=20261129-usdt01';
-import {topicLabs} from './topic-labs.js?v=20261129-usdt01';
-import {api,platform} from './platform.js?v=20261129-recheck1';
+import {mountFinanceAdmin} from './finance-admin.js?v=20261130-access4';
+import {accountAdminHTML,mountAccountAdmin} from './account-admin.js?v=20261130-access4';
+import {courseSeries,seriesOf,lessonNumber,courseCaption} from './course-series.js?v=20261130-access4';
+import {contentIssues,renderBody,mountInlineLabs,normalizeBody} from './course-content.js?v=20261130-access4';
+import {topicLabs} from './topic-labs.js?v=20261130-access4';
+import {api,platform} from './platform.js?v=20261130-access4';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const when=t=>t?new Intl.DateTimeFormat('zh-CN',{dateStyle:'medium',timeStyle:'short'}).format(new Date(t)):'尚无记录';
@@ -43,7 +43,7 @@ document.addEventListener('click',async e=>{
     if(a==='device'){b.disabled=true;await api('device_update',{device_id:b.dataset.id,status:b.dataset.status});await refresh();toast('设备授权已更新。');}
     if(a==='new-course'){editing={course:emptyCourse(),revision:0,published:false};render();$('#course-editor').scrollIntoView({behavior:'smooth',block:'start'});}
     if(a==='edit-course'){const row=data.courses.find(c=>c.id===Number(b.dataset.id));editing={course:structuredClone(row.payload),revision:row.revision,published:row.published};render();$('#course-editor').scrollIntoView({behavior:'smooth',block:'start'});}
-    if(a==='preview-course'){collect();const c=editing.course,issues=contentIssues(c),dialog=document.createElement('dialog');dialog.className='course-preview';dialog.innerHTML='<form method="dialog"><button class="button secondary">关闭预览</button></form><h2>'+esc(c.title)+'</h2><p>'+esc(issues.length?'检查发现：'+issues.join('；'):'结构与公式检查通过。请继续核对案例数字和阅读效果。')+'</p>'+[...c.sections,...c.cases].map(s=>'<article><h3>'+esc(s.title)+'</h3><div class="prose">'+renderBody(s.body)+'</div></article>').join('');document.body.append(dialog);mountInlineLabs(dialog);dialog.showModal();dialog.addEventListener('close',()=>dialog.remove());}
+    if(a==='preview-course'){collect();const c=editing.course,issues=contentIssues(c),dialog=document.createElement('dialog');dialog.className='course-preview';dialog.innerHTML='<form method="dialog"><button class="button secondary">关闭预览</button></form><h2>'+esc(c.title)+'</h2><p>'+esc(issues.length?'检查发现：'+issues.join('；'):'结构与公式检查通过。请继续核对案例数字和阅读效果。')+'</p>'+[...c.sections,...c.cases].map(s=>'<article><h3>'+esc(s.title)+'</h3><div class="prose">'+renderBody(s.body)+'</div></article>').join('');document.body.append(dialog);mountInlineLabs(dialog,{courseId:c.id});dialog.showModal();dialog.addEventListener('close',()=>dialog.remove());}
     if(a==='close-editor'){editing=null;render();}
     if(a==='add-unit'||a==='remove-unit'){collect();const kind=b.dataset.kind;if(a==='remove-unit')editing.course[kind].splice(Number(b.dataset.index),1);else{const n=editing.course[kind].length+1;editing.course[kind].push(kind==='sections'?{id:'concept-'+crypto.randomUUID().slice(0,8),title:'',body:'',formula:'',meaning:''}:kind==='cases'?{title:'',body:'',takeaway:''}:{id:'q'+crypto.randomUUID().slice(0,8),q:'',options:['','',''],correct:0,explain:'',section:editing.course.sections[0].id});}const scroll=window.scrollY;render();window.scrollTo(0,scroll);}
   }catch(error){toast(error.message);b.disabled=false;}
