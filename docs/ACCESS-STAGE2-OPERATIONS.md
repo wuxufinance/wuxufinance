@@ -65,3 +65,11 @@ commit;
 ```
 
 该开关只恢复判定分支，不会自动恢复已改写的course_access规则。若要恢复第二阶段前课程访问配置，先导出当前配置，在事务中逐行对照私有`zb_release_snapshots`的`before_access_stage2_20261130.content.access`，只恢复需要的mode/preview_sections，保留新增合法用户与授权。不要整体覆盖用户或学习记录。
+
+## 2026-11-30 后续修复
+
+以[资源保护修复记录](ACCESS-STAGE2-REPAIR-2026-11-30.md)和[实际部署记录](ACCESS-STAGE2-REPAIR-DEPLOYMENT-2026-11-30.md)为最新状态。当前公开脚本已清除1002的9个工具计算实现；三个原有独立公开工具只返回白名单计算结果，不能借此访问专属实验或课程文件。`public_tool`只接受household-budget、household-cashflow、annual-cashflow，不接受任意课程或模型ID。
+
+course-access v5私有打包应将1002的wealthbudget、wealthcashflow、wealthannual、wealthspending、wealthsinking、wealthvariance、wealthaccumulation、wealthcost、wealthincomestress全部注册到privateModels。恢复v3的旧6项导出会使另外3项授权课程实验失效；原始模型源备份仍在私有表，禁止重新放入公开仓库。
+
+正式权限总开关仍false，真实管理员/学员浏览器端到端验收后再决定激活；不要因界面有内部授权入口而认定此项已通过。未授权请求已按现有paid配置拒绝。所有收款和订单创建仍关闭。
