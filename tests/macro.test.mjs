@@ -28,7 +28,7 @@ const scenario=macroScenario(defaults('macroscenario'));near(scenario.mean,0);ne
 near(macroScenario({...defaults('macroscenario'),softProbability:100,recessionProbability:0,inflationProbability:0}).sd,0);
 assert.throws(()=>macroScenario({...defaults('macroscenario'),softProbability:49}),/100%/);
 assert.match(runInlineLab('macrosurprise',{...defaults('macrosurprise'),indicator:2})[2][1],/失业率低于/);
-const groups=seriesGroups([{id:40},{id:1001,series:'personal-wealth',lesson:1},{id:2001,series:'global-macro',lesson:1}]);assert.equal(groups.length,3);assert.deepEqual(groups.map(g=>g.total),[40,30,30]);assert.equal(lessonNumber(groups[2].courses[0]),1);
+const groups=seriesGroups([{id:40},{id:1001,series:'personal-wealth',lesson:1},{id:2001,series:'global-macro',lesson:1}]);assert.equal(groups.length,3);assert.deepEqual(Object.fromEntries(groups.map(g=>[g.id,g.total])),{'personal-wealth':30,foundations:40,'global-macro':30});assert.equal(lessonNumber(groups[2].courses[0]),1);
 const report=parseActivity(JSON.stringify({type:'report',id:'sample-report',title:'报告练习',fields:[{key:'country',label:'经济体',value:'美国'},{key:'analysis',label:'研究分析',multiline:true}]}));
 const checklist=parseActivity(JSON.stringify({type:'checklist',id:'sample-checks',title:'自评清单',items:['理解数据版本','能够核对频率']}));
 const originalNote='保留我的原有笔记。';let note=writeActivity(originalNote,report,{country:'英国',analysis:'第一行\n第二行'});note=writeActivity(note,checklist,[true,false]);note=writeActivity(note,report,{country:'日本',analysis:'新观点'});
