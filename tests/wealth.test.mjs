@@ -15,8 +15,8 @@ assert.equal(householdBalance({...defaults('wealthbalance'),access:0}).free,-120
 assert(!('wealthvariance' in wealthLabs));
 assert(!('wealthaccumulation' in wealthLabs));
 const groups=seriesGroups([{id:1},{id:40},{id:1001,series:'personal-wealth',lesson:1},{id:1002,series:'personal-wealth',lesson:2}]);
-assert.equal(groups.length,2);assert.equal(groups[0].total,40);assert.equal(groups[1].total,30);
-assert.equal(lessonNumber(groups[1].courses[0]),1);assert.equal(lessonNumber(groups[0].courses[1]),40);
+assert.equal(groups.length,2);const foundations=groups.find(g=>g.id==='foundations'),wealth=groups.find(g=>g.id==='personal-wealth');assert.equal(foundations.total,40);assert.equal(wealth.total,30);
+assert.equal(groups[0].id,'personal-wealth');assert.equal(lessonNumber(wealth.courses[0]),1);assert.equal(lessonNumber(foundations.courses[1]),40);
 assert.equal(seriesOf({id:1}).id,'foundations');
 // Protected downloads must authenticate and check publication before reading bytes.
 const uid='11111111-1111-4111-8111-111111111111',sid='22222222-2222-4222-8222-222222222222';
