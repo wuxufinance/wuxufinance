@@ -14,11 +14,11 @@
     "description": "浏览戊戌五大课程体系的定位、学习顺序和43讲已发布课程。基础总课程40讲，个人财富管理与全球宏观研究各规划30讲。"
   },
   {
-    "path": "courses/fund-management/",
-    "file": "courses/fund-management/index.html",
-    "url": "https://wuxufinance.github.io/wuxufinance/courses/fund-management/",
-    "title": "基金经理与资产管理课程目录：学习目标、顺序与完整规划",
-    "description": "从专业投资研究框架出发，学习投资目标、资产配置、组合构建、风险预算及绩效归因。帮助普通投资者建立有依据、可复查的投资研究、资产配置与风险管理体系。"
+    "path": "courses/personal-wealth/",
+    "file": "courses/personal-wealth/index.html",
+    "url": "https://wuxufinance.github.io/wuxufinance/courses/personal-wealth/",
+    "title": "个人投资与财富管理课程目录：学习目标、顺序与完整规划",
+    "description": "以个人和家庭的目标、现金流与承受能力为起点，逐步学习财务安全、全球投资工具、长期资产配置、投资纪律与退休规划。先看清财务现状，再讨论资金可以承担多少波动。"
   },
   {
     "path": "courses/valuation-modeling/",
@@ -35,11 +35,11 @@
     "description": "从钱为什么被接受讲起，依次连接信用、利率、通胀、资产负债表、股债投资、宏观政策与专业金融机构。用同一套语言理解资金如何流动、价格如何形成，以及风险怎样传导。"
   },
   {
-    "path": "courses/personal-wealth/",
-    "file": "courses/personal-wealth/index.html",
-    "url": "https://wuxufinance.github.io/wuxufinance/courses/personal-wealth/",
-    "title": "个人投资与财富管理课程目录：学习目标、顺序与完整规划",
-    "description": "以个人和家庭的目标、现金流与承受能力为起点，逐步学习财务安全、全球投资工具、长期资产配置、投资纪律与退休规划。先看清财务现状，再讨论资金可以承担多少波动。"
+    "path": "courses/fund-management/",
+    "file": "courses/fund-management/index.html",
+    "url": "https://wuxufinance.github.io/wuxufinance/courses/fund-management/",
+    "title": "基金经理与资产管理课程目录：学习目标、顺序与完整规划",
+    "description": "从专业投资研究框架出发，学习投资目标、资产配置、组合构建、风险预算及绩效归因。帮助普通投资者建立有依据、可复查的投资研究、资产配置与风险管理体系。"
   },
   {
     "path": "courses/global-macro/",
@@ -496,7 +496,7 @@
     "file": "pricing/index.html",
     "url": "https://wuxufinance.github.io/wuxufinance/pricing/",
     "title": "课程与月度会员正式价格：免费试听与USDT定价",
-    "description": "查看戊戌四套专业课程的单讲与整套正式USDT价格、旗舰基金经理课程、40讲免费基础课程及79.9 USDT的30天月度会员。购买尚未开放。",
+    "description": "查看戊戌四套专业课程的单讲与整套正式USDT价格、旗舰个人投资者与长期财富管理课程、40讲免费基础课程及79.9 USDT的30天月度会员。购买尚未开放。",
     "lastmod": "2026-11-29"
   },
   {
