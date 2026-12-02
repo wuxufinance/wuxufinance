@@ -84,3 +84,18 @@ commit;
 私有`zb_release_snapshots`键`before-fulfillment-stage6-20261202`保存修改前函数与订单约束。若确需恢复数据库旧逻辑，须确认stage6购买/任务/会员周期均0且无completed订单；再在事务中停用新事件触发器，执行快照原函数和约束定义。存在任何商业购买时必须前向修复，不恢复不识别新权益的旧访问函数。
 
 生产配置环境身份不可改，mode只能off。第八阶段之前没有live激活路径；解除必须独立安全验收、商户配置、正式事件验证及用户明确授权，不可更改前端参数绕过。
+
+## 本次实际发布版本与前端回滚
+
+应用68639d86e9e471595f9b68cf98e70436d8d55010；Pages 00abe76ef14ca791824329ce5959d54d138d8de3。正式交易和生产自动授权仍关闭。
+
+在具备推送权限的干净工作区执行：
+
+```bash
+git fetch origin gh-pages
+git switch --create rollback-stage6-pages origin/gh-pages
+git revert --no-edit 00abe76ef14ca791824329ce5959d54d138d8de3
+git push origin HEAD:gh-pages
+```
+
+随后检查Pages部署成功和source恢复68639d8之前的5f565e8版本。关闭数据库和接口可保留，不删除历史。
