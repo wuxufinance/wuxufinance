@@ -1,6 +1,6 @@
-import {seriesOf} from './course-series.js?v=20261202-stage5';
-import {usdtPrice} from './pricing-model.js?v=20261202-stage5';
-import {escapeHTML as esc,longTerm,sourceLabel,courseOwnership,matchingGrants,membershipState,courseProgress,selectionFor,entitlementCounts} from './commerce-model.js?v=20261202-stage5';
+import {seriesOf} from './course-series.js?v=20261202-stage6';
+import {usdtPrice} from './pricing-model.js?v=20261202-stage6';
+import {escapeHTML as esc,longTerm,sourceLabel,courseOwnership,matchingGrants,membershipState,courseProgress,selectionFor,entitlementCounts} from './commerce-model.js?v=20261202-stage6';
 const base='/wuxufinance/',buy=sku=>base+'purchase/?sku='+encodeURIComponent(sku),when=d=>d?new Intl.DateTimeFormat('zh-CN',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/London'}).format(new Date(d)):longTerm;
 export const paymentClosed='<p class="commerce-closed" role="note">当前支付服务尚未开放，暂不接受实际付款。</p><button class="btn primary button primary" type="button" disabled aria-disabled="true">支付服务尚未开放</button>';
 export function membershipHTML(catalog,summary){const m=catalog.membership;return '<h2>戊戌全站月度会员</h2><p class="commerce-price">'+usdtPrice(m.price_atomic)+' <span>／'+m.days+'天</span></p><ul><li>全站全部已发布专业课程</li><li>全站互动计算器与模拟实验室</li><li>全站配套Excel模型、学习文件、综合测试和自动评分</li><li>有效期内新增课程、讲次及课程更新</li></ul><p>到期后停止会员范围的访问；独立单讲、整套长期权益和有效内部授权不受影响。用户主动付款续费，不自动扣款。</p>'+(summary?membershipStatusHTML(summary):'<p>登录后查看你的真实会员状态。</p>')+(m.enabled?'<a class="btn button secondary" href="'+buy('membership:site-monthly')+'">'+(summary&&membershipState(summary).status==='active'?'查看续费信息':'查看会员开通信息')+'</a>':'<p>会员商品已停用。</p>')+paymentClosed;}

@@ -1,7 +1,7 @@
-import {getLivePricing,getViewer} from './commerce-data.js?v=20261202-stage5';
-import {offersHTML} from './commerce-ui.js?v=20261202-stage5';
+import {getLivePricing,getViewer} from './commerce-data.js?v=20261202-stage6';
+import {offersHTML} from './commerce-ui.js?v=20261202-stage6';
 import {config} from './config.js';
-import {validatePricingCatalog,renderPricing} from './pricing-model.js?v=20261202-stage5';
+import {validatePricingCatalog,renderPricing} from './pricing-model.js?v=20261202-stage6';
 const targets=[...document.querySelectorAll('[data-pricing-kind]')];
 if(targets.length){
  try{

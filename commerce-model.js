@@ -1,4 +1,4 @@
-import {usdtPrice} from './pricing-model.js?v=20261202-stage5';
+import {usdtPrice} from './pricing-model.js?v=20261202-stage6';
 export const escapeHTML=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const longTerm='网站运营期间长期有效';
 export const validSKU=s=>typeof s==='string'&&/^(?:lesson:[1-9]\d{0,5}|series:(?:fund-management|valuation-modeling|global-macro|personal-wealth)|membership:site-monthly)$/.test(s);
@@ -14,7 +14,7 @@ export function courseOwnership(summary,c){const all=matchingGrants(summary,c),l
 export function membershipState(summary){
  if(!summary||!Array.isArray(summary.entitlements)||!Number.isFinite(Date.parse(summary.server_time)))throw Error('会员信息读取失败。');
  const entries=summary.entitlements.filter(e=>e.access_kind==='membership').sort((a,b)=>Date.parse(b.expires_at)-Date.parse(a.expires_at)),live=entries.find(e=>e.active===true&&!e.revoked_at);
- if(live)return {status:'active',label:'月度会员有效',start:live.starts_at,end:live.expires_at,days:Math.ceil(Math.max(0,Number(live.remaining_seconds)||0)/86400)};
+ if(live){let end=Date.parse(live.expires_at);for(const e of [...entries].sort((a,b)=>Date.parse(a.starts_at)-Date.parse(b.starts_at)))if(!e.revoked_at&&(e.active===true||e.purchase_valid===true||['manual','internal'].includes(e.source))&&Date.parse(e.starts_at)<=end&&Date.parse(e.expires_at)>end)end=Date.parse(e.expires_at);return {status:'active',label:'月度会员有效',start:live.starts_at,end:new Date(end).toISOString(),days:Math.ceil(Math.max(0,end-Date.parse(summary.server_time))/86400000)};}
  if(!entries.length)return {status:'none',label:'当前未开通月度会员'};
  const last=entries[0];return {status:last.revoked_at?'revoked':Date.parse(last.expires_at)<=Date.parse(summary.server_time)?'expired':'pending',label:last.revoked_at?'月度会员已失效':Date.parse(last.expires_at)<=Date.parse(summary.server_time)?'月度会员已到期':'月度会员尚未生效',start:last.starts_at,end:last.expires_at,days:0};
 }

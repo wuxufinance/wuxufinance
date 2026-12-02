@@ -7,4 +7,7 @@ Disallow: /wuxufinance/purchase/
 Disallow: /wuxufinance/orders/
 Disallow: /wuxufinance/order/
 Disallow: /wuxufinance/payment/
+Disallow: /wuxufinance/purchases/
+Disallow: /wuxufinance/notifications/
+Disallow: /wuxufinance/result/
 Sitemap: https://wuxufinance.github.io/wuxufinance/sitemap.xml

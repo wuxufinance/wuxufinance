@@ -1,9 +1,9 @@
-import {paymentRequest,orderRequest} from './access-client.js?v=20261202-stage5';
-import {api,platform} from './platform.js?v=20261202-stage5';
-import {rememberLearningTarget} from './auth-ui.js?v=20261202-stage5';
-import {paymentClosed,paymentHTML,paymentQRPayload,paymentState,paymentWarning,remainingClock} from './payment-model.js?v=20261202-stage5';
-import {escapeOrder as esc} from './order-model.js?v=20261202-stage5';
-import {usdtPrice} from './pricing-model.js?v=20261202-stage5';
+import {paymentRequest,orderRequest} from './access-client.js?v=20261202-stage6';
+import {api,platform} from './platform.js?v=20261202-stage6';
+import {rememberLearningTarget} from './auth-ui.js?v=20261202-stage6';
+import {paymentClosed,paymentHTML,paymentQRPayload,paymentState,paymentWarning,remainingClock} from './payment-model.js?v=20261202-stage6';
+import {escapeOrder as esc} from './order-model.js?v=20261202-stage6';
+import {usdtPrice} from './pricing-model.js?v=20261202-stage6';
 const date=v=>v?new Date(v).toLocaleString('zh-CN'):'—';
 async function drawQR(root,p,cfg){const target=root.querySelector('[data-payment-qr]');if(!target)return;const {default:qrcode}=await import('./vendor/qrcode.mjs');const qr=qrcode(0,'M');qr.addData(paymentQRPayload(p,cfg));qr.make();target.innerHTML=qr.createSvgTag({cellSize:4,margin:4});target.querySelector('svg')?.setAttribute('aria-label','仅隔离测试的不可转账二维码');}
 export async function mountPaymentPage(root,{request=paymentRequest,getOrder=orderRequest,session=()=>platform.sessionAvailable,identify=()=>api('status')}={}){
@@ -16,7 +16,7 @@ export async function mountPaymentPage(root,{request=paymentRequest,getOrder=ord
   const [order,cfg]=await Promise.all([getOrder('get',{number}),request('config')]);
   if(cfg.mode!=='isolated_test'||cfg.deployment_environment!=='isolated_test'){root.innerHTML='<h2>'+esc(order.order.snapshot.name)+'</h2><p>订单 '+esc(number)+' · 应付 '+usdtPrice(order.order.amount_atomic)+'</p>'+paymentClosed+'<a class="btn" href="/wuxufinance/order/?number='+encodeURIComponent(number)+'">返回订单详情</a>';return;}
   const list=await request('list',{number}),selected=currentId?list.payments.find(p=>p.id===currentId):list.payments[0];if(currentId&&!selected)throw Error('支付请求不存在或不属于此订单。');
-  root.innerHTML='<h2>隔离模拟支付环境</h2><p>不连接真实商户，不接受实际付款，不开通任何课程。</p><label>选择USDT测试网络<select data-payment-network><option value="TRC20">USDT-TRC20（默认推荐）</option><option value="ERC20">USDT-ERC20</option></select></label><button class="btn" data-payment-create '+(cfg.creation_enabled&&order.order.status==='pending'?'':'disabled')+'>创建或切换隔离支付请求</button><div data-payment-detail>'+paymentHTML(selected,cfg)+'</div><p role="status" data-payment-message></p><a class="btn" href="/wuxufinance/order/?number='+encodeURIComponent(number)+'">返回订单详情</a><h3>本订单已有请求</h3><ul>'+list.payments.map(p=>'<li><a href="?number='+encodeURIComponent(number)+'&request='+encodeURIComponent(p.id)+'">'+esc(p.network)+' · '+esc(paymentState(p.state))+' · '+esc(date(p.created_at))+'</a></li>').join('')+'</ul>';
+  root.innerHTML='<h2>隔离模拟支付环境</h2><p>不连接真实商户，不接受实际付款，不开通正式课程权益。</p><label>选择USDT测试网络<select data-payment-network><option value="TRC20">USDT-TRC20（默认推荐）</option><option value="ERC20">USDT-ERC20</option></select></label><button class="btn" data-payment-create '+(cfg.creation_enabled&&order.order.status==='pending'?'':'disabled')+'>创建或切换隔离支付请求</button><div data-payment-detail>'+paymentHTML(selected,cfg)+'</div><p role="status" data-payment-message></p><a class="btn" href="/wuxufinance/order/?number='+encodeURIComponent(number)+'">返回订单详情</a><h3>本订单已有请求</h3><ul>'+list.payments.map(p=>'<li><a href="?number='+encodeURIComponent(number)+'&request='+encodeURIComponent(p.id)+'">'+esc(p.network)+' · '+esc(paymentState(p.state))+' · '+esc(date(p.created_at))+'</a></li>').join('')+'</ul>';
   root.querySelector('[data-payment-create]')?.addEventListener('click',async e=>{e.target.disabled=true;try{key??=crypto.randomUUID();const r=await request('create',{number,network:root.querySelector('select').value,request_key:key});currentId=r.payment.id;key=null;await load();}catch(err){message(err);e.target.disabled=false;}});
   root.querySelector('select').addEventListener('change',()=>{key=null;});
   if(selected){await drawQR(root,selected,cfg);const clock=remainingClock(selected.remaining_seconds),target=root.querySelector('[data-payment-time]');if(target){const tick=()=>{if(!root.isConnected){clearInterval(timer);return;}const seconds=clock();target.textContent=Math.floor(seconds/60)+'分'+String(seconds%60).padStart(2,'0')+'秒';if(seconds===0){clearInterval(timer);target.textContent='有效期已到，后续操作仍由服务端核验';root.querySelector('[data-payment-create]').disabled=true;}};tick();if(clock()>0)timer=setInterval(tick,1000);}
