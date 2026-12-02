@@ -1,8 +1,8 @@
-import {config} from './config.js?v=20261130-stage4';
-import {api,platform} from './platform.js?v=20261130-stage4';
-import {accessRequest} from './access-client.js?v=20261130-stage4';
-import {validatePricingCatalog} from './pricing-model.js?v=20261130-stage4';
-import {validSKU} from './commerce-model.js?v=20261130-stage4';
+import {config} from './config.js?v=20261202-stage5';
+import {api,platform} from './platform.js?v=20261202-stage5';
+import {accessRequest} from './access-client.js?v=20261202-stage5';
+import {validatePricingCatalog} from './pricing-model.js?v=20261202-stage5';
+import {validSKU} from './commerce-model.js?v=20261202-stage5';
 let pricing,viewer;
 export function getLivePricing(force=false){if(force)pricing=null;return pricing??=fetch(config.supabaseUrl+'/functions/v1/pricing-catalog',{cache:'no-store',signal:AbortSignal.timeout(12000)}).then(async r=>{if(!r.ok)throw Error('商品价格读取失败，请稍后重试。');return validatePricingCatalog(await r.json());}).catch(e=>{pricing=null;throw e;});}
 export function getViewer(force=false){if(force)viewer=null;if(!platform.sessionAvailable)return Promise.resolve(null);return viewer??=Promise.all([api('status'),accessRequest('summary'),api('state_get')]).then(([status,summary,saved])=>{if(status.profile.status!=='active')throw Error('账户暂不可用。');platform.profile=status.profile;return {profile:status.profile,summary,state:saved.state};}).catch(e=>{viewer=null;throw e;});}

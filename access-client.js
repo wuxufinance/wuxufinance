@@ -1,4 +1,4 @@
-import {config} from './config.js?v=20261130-stage4';
+import {config} from './config.js?v=20261202-stage5';
 let getToken=async()=>null;
 export function configureAccessToken(provider){getToken=provider;}
 export async function accessRequest(action,data={}){
@@ -14,4 +14,9 @@ export async function orderRequest(action,data={}){
  let r;try{r=await fetch(config.supabaseUrl+'/functions/v1/order-management',{method:'POST',headers:{'Content-Type':'application/json',apikey:config.publishableKey,Authorization:'Bearer '+token},cache:'no-store',signal:AbortSignal.timeout(15000),body:JSON.stringify({action,data})});}catch{throw Error('网络连接异常，请稍后重试。');}
  let value;try{value=await r.json();}catch{throw Error('订单服务暂不可用。');}
  if(!r.ok){const e=Error(value.error||'订单查询失败，请重试。');e.code=value.code;e.status=r.status;throw e;}return value;
+}
+export async function paymentRequest(action,data={}){
+ const token=await getToken();if(!token){const e=Error('请先登录。');e.code='AUTH_REQUIRED';throw e;}
+ let r;try{r=await fetch(config.supabaseUrl+'/functions/v1/payment-service',{method:'POST',headers:{'Content-Type':'application/json',apikey:config.publishableKey,Authorization:'Bearer '+token},cache:'no-store',signal:AbortSignal.timeout(15000),body:JSON.stringify({action,data})});}catch{throw Error('支付服务网络连接异常，请稍后重试。');}
+ let result;try{result=await r.json();}catch{throw Error('支付服务暂不可用。');}if(!r.ok){const e=Error(result.error||'支付信息读取失败。');e.code=result.code;e.status=r.status;throw e;}return result;
 }

@@ -1,5 +1,5 @@
 import qrcode from './vendor/qrcode.mjs';
-import {passwordField,wirePasswords} from './auth-ui.js?v=20261130-stage4';
+import {passwordField,wirePasswords} from './auth-ui.js?v=20261202-stage5';
 export const PAYMENT_POLICY_VERSION='2026-11-29-crypto-v1';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const usd=n=>{let v=BigInt(n||0),negative=v<0n;if(negative)v=-v;return (negative?'-':'')+'USD '+(v/100n).toLocaleString('en-US')+'.'+(v%100n).toString().padStart(2,'0');};

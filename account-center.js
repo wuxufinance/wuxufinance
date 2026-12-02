@@ -1,9 +1,9 @@
-import {mountOrders} from './order-page.js?v=20261130-stage4';
-import {accessRequest} from './access-client.js?v=20261130-stage4';
-import {myCoursesHTML,wireCourseFilter,accountRightsHTML,membershipHTML} from './commerce-ui.js?v=20261130-stage4';
-import {getLivePricing} from './commerce-data.js?v=20261130-stage4';
-import {publicCourseUrl,seriesOf} from './course-series.js?v=20261130-stage4';
-import {passwordField,wirePasswords,captchaHTML,bindCaptcha} from './auth-ui.js?v=20261130-stage4';
+import {mountOrders} from './order-page.js?v=20261202-stage5';
+import {accessRequest} from './access-client.js?v=20261202-stage5';
+import {myCoursesHTML,wireCourseFilter,accountRightsHTML,membershipHTML} from './commerce-ui.js?v=20261202-stage5';
+import {getLivePricing} from './commerce-data.js?v=20261202-stage5';
+import {publicCourseUrl,seriesOf} from './course-series.js?v=20261202-stage5';
+import {passwordField,wirePasswords,captchaHTML,bindCaptcha} from './auth-ui.js?v=20261202-stage5';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const date=v=>v?new Intl.DateTimeFormat('zh-CN',{dateStyle:'medium',timeStyle:'short'}).format(new Date(v)):'网站运营期间长期有效';
 export const money=(n,currency)=>new Intl.NumberFormat('zh-CN',{style:'currency',currency}).format(Number(n)/100);

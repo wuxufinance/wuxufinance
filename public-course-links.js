@@ -1,6 +1,6 @@
-import {accessRequest} from './access-client.js?v=20261130-stage4';
-import {mountPublicReader} from './public-reader.js?v=20261130-stage4';
-import {config} from './config.js?v=20261130-stage4';
+import {accessRequest} from './access-client.js?v=20261202-stage5';
+import {mountPublicReader} from './public-reader.js?v=20261202-stage5';
+import {config} from './config.js?v=20261202-stage5';
 const block=document.querySelector('[data-public-course]');
 if(block){
  try{
