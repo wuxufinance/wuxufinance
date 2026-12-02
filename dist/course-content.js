@@ -1,7 +1,7 @@
-import {activityHTML,parseActivity,mountActivities} from './course-activities.js?v=20261202-stage5';
+import {activityHTML,parseActivity,mountActivities} from './course-activities.js?v=20261202-stage6';
 import katex from './vendor/katex.mjs';
-import {inlineLabs,legacyLabNames,runInlineLab,privateLabIds} from './inline-labs.js?v=20261202-stage5';
-import {renderSourceFigure} from './source-figures.js?v=20261202-stage5';
+import {inlineLabs,legacyLabNames,runInlineLab,privateLabIds} from './inline-labs.js?v=20261202-stage6';
+import {renderSourceFigure} from './source-figures.js?v=20261202-stage6';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const formulaOptions={output:'mathml',displayMode:true,throwOnError:true,trust:false,strict:'ignore',maxExpand:1000,maxSize:30};
 const decodeMath=s=>s.replace(/&(?:amp|lt|gt|quot|apos|#39|#34);/g,m=>({'&amp;':'&','&lt;':'<','&gt;':'>','&quot;':'"','&apos;':"'",'&#39;':"'",'&#34;':'"'}[m]));
@@ -90,7 +90,7 @@ async function mountPrivateLabs(root,context={}){
  const nodes=[...root.querySelectorAll('[data-private-lab]')].filter(n=>!n.dataset.mounted);
  if(!nodes.length)return;for(const n of nodes)n.dataset.mounted='true';
  try{
-  const {accessRequest}=await import('./access-client.js?v=20261202-stage5');
+  const {accessRequest}=await import('./access-client.js?v=20261202-stage6');
   const courseId=context?.courseId||Number(root.closest('[data-course-id]')?.dataset.courseId);
   if(!courseId)throw Error('请从对应课程页面打开实验。');
   const {labs}=await accessRequest('labs',{course_id:courseId});

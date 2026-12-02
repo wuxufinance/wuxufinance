@@ -23,4 +23,5 @@ jobs:
           npm test
           npm run test:orders:concurrency
           npm run test:payments:concurrency
+          npm run test:fulfillment:concurrency
           git diff --exit-code -- dist content/generated-pages.json

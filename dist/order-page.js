@@ -1,7 +1,7 @@
-import {orderRequest} from './access-client.js?v=20261202-stage5';
-import {rememberLearningTarget} from './auth-ui.js?v=20261202-stage5';
-import {api,platform} from './platform.js?v=20261202-stage5';
-import {orderListHTML,orderDetailHTML,remainingClock,escapeOrder as esc,orderPolicy} from './order-model.js?v=20261202-stage5';
+import {orderRequest} from './access-client.js?v=20261202-stage6';
+import {rememberLearningTarget} from './auth-ui.js?v=20261202-stage6';
+import {api,platform} from './platform.js?v=20261202-stage6';
+import {orderListHTML,orderDetailHTML,remainingClock,escapeOrder as esc,orderPolicy} from './order-model.js?v=20261202-stage6';
 const base=new URL('./',import.meta.url);
 export async function mountOrders(root,{detail=false,admin=false,request=orderRequest}={}){
  if(!root)return;
@@ -18,7 +18,7 @@ export async function mountOrders(root,{detail=false,admin=false,request=orderRe
    root.querySelector('[data-order-cancel]')?.addEventListener('click',async e=>{e.target.disabled=true;try{await request('cancel',{number});await load();}catch(err){showError(err);e.target.disabled=false;}});return;
   }
   const data=await request(admin?'admin_list':'list',{status,offset,...filters});
-  const html='<p>'+(!data.creation_enabled?'订单创建尚未开放。':'订单创建已由服务端开放；当前付款仍关闭。')+'</p>'+orderPolicy+'<label>订单状态 <select data-order-filter>'+[['all','全部订单'],['pending','待支付'],['cancelled','已取消'],['expired','已过期']].map(([v,t])=>'<option value="'+v+'" '+(status===v?'selected':'')+'>'+t+'</option>').join('')+'</select></label><div data-order-list>'+orderListHTML(data.orders)+'</div><div class="actions">'+(offset>0?'<button class="btn" data-page="'+Math.max(0,offset-50)+'">上一页</button>':'')+(data.orders.length===50?'<button class="btn" data-page="'+(offset+50)+'">下一页</button>':'')+'</div><p role="alert" data-order-error></p>';
+  const html='<p>'+(!data.creation_enabled?'订单创建尚未开放。':'订单创建已由服务端开放；当前付款仍关闭。')+'</p>'+orderPolicy+'<label>订单状态 <select data-order-filter>'+[['all','全部订单'],['pending','待支付'],['cancelled','已取消'],['expired','已过期'],['payment_received','付款已核验'],['completed','购买与授权已完成'],['refunded','已退款'],['payment_review','待核对']].map(([v,t])=>'<option value="'+v+'" '+(status===v?'selected':'')+'>'+t+'</option>').join('')+'</select></label><div data-order-list>'+orderListHTML(data.orders)+'</div><div class="actions">'+(offset>0?'<button class="btn" data-page="'+Math.max(0,offset-50)+'">上一页</button>':'')+(data.orders.length===50?'<button class="btn" data-page="'+(offset+50)+'">下一页</button>':'')+'</div><p role="alert" data-order-error></p>';
   if(admin){root.querySelector('[data-admin-order-results]').innerHTML=html;for(const [i,a]of [...root.querySelectorAll('[data-order-list] a')].entries())a.addEventListener('click',e=>{e.preventDefault();adminDetail(data.orders[i].number).catch(showError);});}
   else root.innerHTML=html;
   root.querySelector('[data-order-filter]').addEventListener('change',e=>load(e.target.value).catch(showError));

@@ -537,5 +537,29 @@
     "title": "USDT支付信息：正式收款尚未开放",
     "description": "登录后核对自己的订单金额、支付服务状态及USDT网络说明。正式支付尚未开放，本页面不提供未经验证的收款地址或二维码，不自动开通课程。",
     "privatePage": true
+  },
+  {
+    "path": "purchases/",
+    "file": "purchases/index.html",
+    "url": "https://wuxufinance.github.io/wuxufinance/purchases/",
+    "title": "我的购买记录",
+    "description": "登录后查询本人的课程购买记录、价格快照、授权期限和对应权益状态。正式购买及付款尚未开放。",
+    "privatePage": true
+  },
+  {
+    "path": "notifications/",
+    "file": "notifications/index.html",
+    "url": "https://wuxufinance.github.io/wuxufinance/notifications/",
+    "title": "站内业务通知",
+    "description": "登录后读取本人的课程开通、会员期限及权益核对站内通知。邮件服务尚未配置，正式购买关闭。",
+    "privatePage": true
+  },
+  {
+    "path": "result/",
+    "file": "result/index.html",
+    "url": "https://wuxufinance.github.io/wuxufinance/result/",
+    "title": "购买与授权结果",
+    "description": "登录后核对本人的付款确认、课程授权及业务处理结果。正式付款关闭，请勿重复付款。",
+    "privatePage": true
   }
 ]

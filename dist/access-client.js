@@ -1,4 +1,4 @@
-import {config} from './config.js?v=20261202-stage5';
+import {config} from './config.js?v=20261202-stage6';
 let getToken=async()=>null;
 export function configureAccessToken(provider){getToken=provider;}
 export async function accessRequest(action,data={}){
@@ -19,4 +19,9 @@ export async function paymentRequest(action,data={}){
  const token=await getToken();if(!token){const e=Error('请先登录。');e.code='AUTH_REQUIRED';throw e;}
  let r;try{r=await fetch(config.supabaseUrl+'/functions/v1/payment-service',{method:'POST',headers:{'Content-Type':'application/json',apikey:config.publishableKey,Authorization:'Bearer '+token},cache:'no-store',signal:AbortSignal.timeout(15000),body:JSON.stringify({action,data})});}catch{throw Error('支付服务网络连接异常，请稍后重试。');}
  let result;try{result=await r.json();}catch{throw Error('支付服务暂不可用。');}if(!r.ok){const e=Error(result.error||'支付信息读取失败。');e.code=result.code;e.status=r.status;throw e;}return result;
+}
+export async function fulfillmentRequest(action,data={}){
+ const token=await getToken();if(!token)throw Object.assign(Error('请先登录。'),{code:'AUTH_REQUIRED'});
+ let r;try{r=await fetch(config.supabaseUrl+'/functions/v1/fulfillment-service',{method:'POST',headers:{'Content-Type':'application/json',apikey:config.publishableKey,Authorization:'Bearer '+token},cache:'no-store',signal:AbortSignal.timeout(15000),body:JSON.stringify({action,data})});}catch{throw Error('购买权益服务连接异常，请稍后重试。');}
+ let d;try{d=await r.json();}catch{throw Error('购买权益服务暂不可用。');}if(!r.ok)throw Object.assign(Error(d.error||'权益查询失败。'),{code:d.code,status:r.status});return d;
 }

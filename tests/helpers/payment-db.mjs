@@ -1,6 +1,6 @@
 import {readFile} from 'node:fs/promises';
 import {PGlite} from '@electric-sql/pglite';
-export async function paymentDatabase({production=false,real=false}={}){
+export async function paymentDatabase({production=false,real=false,fulfillment=false}={}){
  let db,embedded,client;const connections=[];
  if(real){
   const {default:EmbeddedPostgres}=await import('embedded-postgres'),{mkdtemp}=await import('node:fs/promises'),{tmpdir}=await import('node:os'),{join}=await import('node:path'),{createServer}=await import('node:net');
@@ -15,9 +15,13 @@ export async function paymentDatabase({production=false,real=false}={}){
   // Test-environment identity is seeded only here BEFORE stage5's immutable environment guard.
   if(!production)await db.exec("insert into public.zb_settings(key,value) values('payments_stage5','{\"version\":5,\"deployment_environment\":\"isolated_test\",\"mode\":\"isolated_test\",\"provider\":\"isolated_mock\",\"finality\":{\"TRC20\":\"tron_solidified\",\"ERC20\":\"ethereum_finalized\"},\"allow_partial_aggregation\":false}')");
   await db.exec(await readFile(new URL('../../server/payments-stage5.sql',import.meta.url),'utf8'));
+  if(fulfillment){
+   if(!production)await db.exec("insert into public.zb_settings(key,value) values('fulfillment_stage6','{\"version\":6,\"deployment_environment\":\"isolated_test\",\"mode\":\"isolated_test\"}')");
+   await db.exec(await readFile(new URL('../../server/fulfillment-stage6.sql',import.meta.url),'utf8'));
+  }
   const people={};for(const name of ['admin','alice','bob']){const id=crypto.randomUUID(),sid=crypto.randomUUID();people[name]={id,sid};await db.query('insert into auth.users(id,email) values($1,$2)',[id,name+'@example.invalid']);await db.query("insert into public.zb_profiles(id,email,role,status) values($1,$2,$3,'active')",[id,name+'@example.invalid',name==='admin'?'admin':'student']);await db.query("insert into auth.sessions(id,user_id,not_after) values($1,$2,now()+interval '1 day')",[sid,id]);}
   for(const [id,series,lesson]of [[1,'foundations',1],[1001,'personal-wealth',1],[1002,'personal-wealth',2]])await db.query('insert into public.zb_courses(id,title,payload,published) values($1,$2,$3,true)',[id,'Isolated synthetic lesson',JSON.stringify({id,series,lesson})]);await scalar('select public.zb_sync_pricing_lessons()');
-  const rpc=(name,data)=>{if(name==='zb_payment5_command')return scalar('select public.zb_payment5_command($1,$2,$3,$4)',[data.p_actor,data.p_session,data.p_action,JSON.stringify(data.p_data)]);if(name==='zb_payment5_worker')return scalar('select public.zb_payment5_worker($1,$2)',[data.p_action,JSON.stringify(data.p_data)]);throw Error('UNEXPECTED_RPC');};
+  const rpc=(name,data)=>{if(name==='zb_payment5_command')return scalar('select public.zb_payment5_command($1,$2,$3,$4)',[data.p_actor,data.p_session,data.p_action,JSON.stringify(data.p_data)]);if(name==='zb_payment5_worker')return scalar('select public.zb_payment5_worker($1,$2)',[data.p_action,JSON.stringify(data.p_data)]);if(/^zb_fulfill6_[a-z_]+$/.test(name)){const keys=Object.keys(data);return scalar('select public.'+name+'('+keys.map((k,i)=>k+'=> $'+(i+1)).join(',')+')',Object.values(data).map(v=>v&&typeof v==='object'?JSON.stringify(v):v));}throw Error('UNEXPECTED_RPC');};
   const order=(who,sku='lesson:1002')=>scalar('select public.zb_order4_command($1,$2,$3,$4)',[people[who].id,people[who].sid,'create',JSON.stringify({sku,request_key:crypto.randomUUID()})]);
   return {db,people,scalar,rpc,order,connections,async connect(){const c=embedded.getPgClient();await c.connect();connections.push(c);return c;}};
  }catch(e){await db.close();throw e;}
