@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';import {createHmac} from 'node:crypto';import {createNowpaymentsDiagnostic,diagnosticCanonical} from '../server/nowpayments-diagnostic.mjs';import {canonicalJSON} from '../server/nowpayments.mjs';
+let checks=0;const ok=(v,m)=>{assert.ok(v,m);checks++;};const secret=crypto.randomUUID(),events=[],handler=createNowpaymentsDiagnostic({secret,logger:e=>events.push(e)}),sample={payment_id:'123456789',payment_status:'waiting',pay_currency:'usdttrc20',price_currency:'usdt',price_amount:9.9,actually_paid:0,fee:{serviceFee:0,currency:'usdttrc20'}};
+const request=(body,sign=true)=>{const raw=JSON.stringify(body);return new Request('https://example.invalid',{method:'POST',headers:{'Content-Type':'application/json',...(sign?{'x-nowpayments-sig':createHmac('sha512',secret).update(diagnosticCanonical(body)).digest('hex')}:{})},body:raw});};
+let r=await handler(new Request('https://example.invalid')),d=await r.json();ok(d.signature_configured&&d.diagnostic_only&&!d.payment_processing&&!d.course_authorization,'health never activates collection');
+ok((await handler(request(sample,false))).status===401,'missing signature denied');ok((await handler(new Request('https://example.invalid',{method:'POST',headers:{'x-nowpayments-sig':'0'.repeat(128)},body:JSON.stringify(sample)}))).status===401,'forged signature denied');
+r=await handler(request(sample));d=await r.json();ok(r.status===200&&d.signature_verified&&!d.financial_validation,'signed initial callback only acknowledges diagnostics');const again=await (await handler(request(sample))).json();ok(again.fingerprint===d.fingerprint,'replay stable with zero business effects');
+ok(diagnosticCanonical(sample)===canonicalJSON(sample),'canonical sorting matches existing provider verifier');
+for(const status of ['confirming','confirmed','sending','finished','partially_paid','refunded'])ok((await handler(request({...sample,payment_status:status}))).status===409,status+' cannot authorize or settle');
+for(const field of ['actually_paid','outcome_amount','actually_paid_at_fiat'])ok((await handler(request({...sample,[field]:'0.000001'}))).status===409,field+' positive value rejected');
+ok((await handler(request({...sample,pay_currency:'btc'}))).status===422,'unsupported coin denied');ok((await handler(request({...sample,payment_status:'expired',pay_currency:'usdterc20'}))).status===200,'expired unpaid ERC20 initial diagnostic');
+ok((await createNowpaymentsDiagnostic() (request(sample))).status===503,'missing secret fails closed');
+ok((await createNowpaymentsDiagnostic({secret,maxBytes:5})(request(sample))).status===413,'stream size bounded');
+ok((await createNowpaymentsDiagnostic({secret,logger:()=>{throw Error('log down');}})(request(sample))).status===503,'logging failure never false acknowledgement');
+ok(events.every(e=>Object.keys(e).sort().join(',')==='event,fingerprint,signature_verified,status'),'only redacted diagnostic fields logged');
+ok(!JSON.stringify(events).includes(secret)&&!JSON.stringify(events).includes(sample.payment_id),'no credential or provider identifier logs');
+console.log(JSON.stringify({nowpaymentsDiagnosticChecks:checks,realProviderCallbacks:0,ordersWritten:0,grantsWritten:0}));
