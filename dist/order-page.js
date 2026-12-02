@@ -1,7 +1,7 @@
-import {orderRequest} from './access-client.js?v=20261130-stage4';
-import {rememberLearningTarget} from './auth-ui.js?v=20261130-stage4';
-import {api,platform} from './platform.js?v=20261130-stage4';
-import {orderListHTML,orderDetailHTML,remainingClock,escapeOrder as esc,orderPolicy} from './order-model.js?v=20261130-stage4';
+import {orderRequest} from './access-client.js?v=20261202-stage5';
+import {rememberLearningTarget} from './auth-ui.js?v=20261202-stage5';
+import {api,platform} from './platform.js?v=20261202-stage5';
+import {orderListHTML,orderDetailHTML,remainingClock,escapeOrder as esc,orderPolicy} from './order-model.js?v=20261202-stage5';
 const base=new URL('./',import.meta.url);
 export async function mountOrders(root,{detail=false,admin=false,request=orderRequest}={}){
  if(!root)return;

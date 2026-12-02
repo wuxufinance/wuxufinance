@@ -529,5 +529,13 @@
     "title": "订单详情",
     "description": "登录后核对所属订单的商品及价格快照、创建时间、到期时间和状态。付款尚未开放，订单不会自动授予课程权限。",
     "privatePage": true
+  },
+  {
+    "path": "payment/",
+    "file": "payment/index.html",
+    "url": "https://wuxufinance.github.io/wuxufinance/payment/",
+    "title": "USDT支付信息：正式收款尚未开放",
+    "description": "登录后核对自己的订单金额、支付服务状态及USDT网络说明。正式支付尚未开放，本页面不提供未经验证的收款地址或二维码，不自动开通课程。",
+    "privatePage": true
   }
 ]

@@ -1,7 +1,7 @@
-import {orderRequest} from './access-client.js?v=20261130-stage4';
-import {getLivePricing,getViewer,loginForPurchase} from './commerce-data.js?v=20261130-stage4';
-import {membershipHTML,membershipStatusHTML,confirmationHTML,offersHTML,paymentClosed} from './commerce-ui.js?v=20261130-stage4';
-import {escapeHTML as esc,validSKU,membershipState,scopeCovers,sourceLabel,selectionFor} from './commerce-model.js?v=20261130-stage4';
+import {orderRequest} from './access-client.js?v=20261202-stage5';
+import {getLivePricing,getViewer,loginForPurchase} from './commerce-data.js?v=20261202-stage5';
+import {membershipHTML,membershipStatusHTML,confirmationHTML,offersHTML,paymentClosed} from './commerce-ui.js?v=20261202-stage5';
+import {escapeHTML as esc,validSKU,membershipState,scopeCovers,sourceLabel,selectionFor} from './commerce-model.js?v=20261202-stage5';
 const purchase=document.querySelector('[data-purchase-confirmation]'),member=document.querySelector('[data-membership-center]');
 if(purchase){
  const sku=new URLSearchParams(location.search).get('sku');

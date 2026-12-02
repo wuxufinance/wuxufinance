@@ -22,4 +22,5 @@ jobs:
           node --check dist/public-tools.js
           npm test
           npm run test:orders:concurrency
+          npm run test:payments:concurrency
           git diff --exit-code -- dist content/generated-pages.json

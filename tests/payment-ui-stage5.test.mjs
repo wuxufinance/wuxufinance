@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';import {parseHTML} from 'linkedom';import {paymentHTML,paymentQRPayload,paymentClosed,paymentState} from '../dist/payment-model.js';
+let checks=0;const ok=(v,m)=>{assert.ok(v,m);checks++;};
+const cfg={mode:'isolated_test',deployment_environment:'isolated_test'},p={id:crypto.randomUUID(),environment:'isolated_test',network:'TRC20',order_number:'WX-'+'A'.repeat(24),product_name:'<script>private()</script>',amount_atomic:'19900000',confirmed_atomic:'0',state:'pending',created_at:'2026-12-02T10:00:00Z',expires_at:'2026-12-02T10:30:00Z'};p.address='TEST_ONLY_TRC20_'+p.id;
+const payload=paymentQRPayload(p,cfg);ok(payload==='WUXU_TEST_ONLY|TRC20|'+p.address+'|19900000','QR payload contains consistent environment/network/address/amount');
+assert.throws(()=>paymentQRPayload(p,{mode:'off',deployment_environment:'production'}));checks++;
+const d=parseHTML('<html><body>'+paymentHTML(p,cfg)+'</body></html>').document;ok(!d.querySelector('script'),'payment strings escaped against XSS');ok(d.body.textContent.includes('19.9 USDT')&&d.body.textContent.includes('禁止实际转账'),'clear test mode and amount');
+for(const config of [{mode:'off',deployment_environment:'production'},{mode:'isolated_test',deployment_environment:'production'},{mode:'live',deployment_environment:'production'}]){const h=paymentHTML(p,config);ok(h===paymentClosed&&!h.includes(p.address)&&!h.includes('data-payment-qr'),'no address or QR exposed in production under any config');}
+const html=await readFile(new URL('../dist/payment/index.html',import.meta.url),'utf8'),sitemap=await readFile(new URL('../dist/sitemap.xml',import.meta.url),'utf8');ok(html.includes('noindex,nofollow')&&!sitemap.includes('/wuxufinance/payment/'),'private payment page excluded from index/sitemap');
+const entry=await readFile(new URL('../server/payment5-index.ts',import.meta.url),'utf8');ok(!entry.includes('payment-mock')&&entry.includes("environment:'production'"),'production entrypoint cannot import test adapter');
+const schema=await readFile(new URL('../server/payments-stage5.sql',import.meta.url),'utf8');ok(!/insert into public\.zb_(entitlements|memberships|wallets|wallet_journals)/i.test(schema),'no authorization/wallet writes');
+const engine=await readFile(new URL('../server/payment-service.mjs',import.meta.url),'utf8');ok(!/zb_finance_(settle|fulfill)|zb_wallet_post/.test(engine),'no old fulfillment or wallet calls');
+ok(paymentState('confirmed').includes('等待课程授权')&&paymentState('overpaid').includes('核对'),'payment state clearly separate from course access');
+console.log(JSON.stringify({stage5PaymentUIChecks:checks,productionQR:false}));
