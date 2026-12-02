@@ -32,9 +32,9 @@
 | 24 | 与授权隔离 | 支付代码不调用旧结算、钱包或自动履约；仅产生隔离唯一证据事件供未来验收。课程、商品和既有授权哈希前后一致，测试无课程/会员新增授权。 |
 | 25 | 测试范围 | 全套npm test通过；新支付103项、链辅助23项、UI12项；真实12连接支付107项、订单91项通过。服务商沙盒调用0、区块链测试网转账0、真实主网转账0、实际商户费用0。手机350px、平板768px、桌面页面检查；表格/多行公式/预算输入错误与恢复实测。 |
 | 26 | 文件清单 | 见本报告末尾完整清单；生成HTML仅更新共同资源版本。无课程正文变更。 |
-| 27 | Git提交 | 待部署后记录。基线main 98daf5a889d88f360dc4da0c54ff627443d12bb7，原部署源码82ea5249cb3563caa210f5c88d5d0c247eb7c861。 |
-| 28 | 正式部署 | 数据库迁移已应用；payment-service v1、stage5-payment-webhook v1、order-management v2已部署。静态网站发布与逐文件校验待记录。 |
-| 29 | 网站回归 | 完整私有课程审计43讲/818单元/1106表格/1394公式/186工具，问题0；公开SEO75页/71站点地图/3751内部链接，问题0，私人支付/订单不入地图；正式课程访问复核见下。 |
+| 27 | Git提交 | 应用提交5f565e8151a0676e7b50b44a831acfb498e68084；Pages提交3614a4999d235bef95454ed4a6b9dc436450ac2d。基线main 98daf5a889d88f360dc4da0c54ff627443d12bb7，原部署源码82ea5249cb3563caa210f5c88d5d0c247eb7c861。 |
+| 28 | 正式部署 | 数据库迁移已应用；payment-service v1、stage5-payment-webhook v1、order-management v2已部署。GitHub Pages已发布，构建/部署全部成功；136个公开文件SHA256逐一一致，source-commit.txt指向5f565e8151a0676e7b50b44a831acfb498e68084。 |
+| 29 | 网站回归 | 完整私有课程审计43讲/818单元/1106表格/1394公式/186工具，问题0；公开SEO75页/71站点地图/3751内部链接，问题0，私人支付/订单不入地图；正式匿名访问复核通过：42免费/1付费锁定，付费工具/实验/下载403，匿名管理401；3个公开计算器结果匹配、免费Excel返回ZIP、测验评分正常。 |
 | 30 | 未完成与原因 | NOWPayments实际商户、沙盒、直接USDT价格/最低金额、真实地址分配、真实回调和双链主网到账均待配置验证；生产调度未配置，生产模式明确不处理。缺凭证和主体信息不会冒充接通。 |
 | 31 | 需提供/配置 | 实际经营主体注册地区、NOWPayments资格/KYB及数字教育业务许可确认；后续通过可信服务端配置沙盒API/IPN密钥、商户标识、节点及费率/最低金额规则。不要在聊天或GitHub提交密钥。 |
 | 32 | 风险限制 | 只完成隔离支付验证，不能对真实资金作到账保证。历史确认事件不等于持续有效，阶段6消费前须重查规范链/当前状态。既有认证邮件及泄露密码保护配置限制未因本阶段改变。 |
@@ -182,3 +182,24 @@
 - `tests/payment-chain-stage5.test.mjs`
 - `tests/payment-ui-stage5.test.mjs`
 - `tests/payments-stage5.test.mjs`
+
+## 最终部署证据
+
+- 应用提交：`5f565e8151a0676e7b50b44a831acfb498e68084`；Pages提交：`3614a4999d235bef95454ed4a6b9dc436450ac2d`。
+- [应用CI检查通过](https://github.com/wuxufinance/wuxufinance/actions/runs/46832178005)，包括npm ci、build、全部测试、真实订单及支付并发测试与生成文件一致性。
+- [GitHub Pages部署成功](https://github.com/wuxufinance/wuxufinance/actions/runs/46832492215)。
+- 136个正式公开文件逐一SHA256匹配，问题0；四套单讲/整套及月度会员价格与后端一致，checkout_enabled=false。
+- [正式支付信息页](https://wuxufinance.github.io/wuxufinance/payment/)浏览器验收：noindex,nofollow、付款禁用、无二维码/地址；桌面无横向溢出。手机/平板已在相同源码的隔离界面验收。
+- 安全顾问38条后端表RLS默认拒绝INFO，1条开发前已有泄露密码保护WARN，无新增WARN/ERROR。
+- 生产7张支付表均0记录，真实转账/商户沙盒调用/新付费授权均0。没有启动第六阶段或正式收款。
+
+前端紧急回滚可在有推送权限的干净工作区执行（保留审计）：
+
+```bash
+git fetch origin gh-pages
+git switch --create rollback-stage5-pages origin/gh-pages
+git revert --no-edit 3614a4999d235bef95454ed4a6b9dc436450ac2d
+git push origin HEAD:gh-pages
+```
+
+随后确认Pages部署成功与source标记恢复原版本。数据库与Edge可保留关闭状态；需要恢复订单函数时按运行说明使用私有快照，先确认没有支付凭证，禁止删除历史。
