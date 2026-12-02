@@ -1,5 +1,5 @@
-import {escapeOrder as esc,orderDate} from './order-model.js?v=20261202-stage6';
-import {usdtPrice} from './pricing-model.js?v=20261202-stage6';
+import {escapeOrder as esc,orderDate} from './order-model.js?v=20261202-stage7';
+import {usdtPrice} from './pricing-model.js?v=20261202-stage7';
 export const fulfillmentLabel=s=>({queued:'等待授权',processing:'授权处理中',failed:'授权暂未完成',held:'等待人工核对',succeeded:'授权成功'}[s]||'尚未授权');
 const title=p=>p.snapshot?.name||'所选课程';
 export const isolatedLabel=e=>e==='isolated_test'?'<p class="notice">隔离模拟业务记录，不代表真实付款或正式购买。</p>':'';

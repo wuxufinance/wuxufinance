@@ -1,8 +1,8 @@
-import {mountFulfillment} from './fulfillment-page.js?v=20261202-stage6';
-import {orderRequest} from './access-client.js?v=20261202-stage6';
-import {getLivePricing,getViewer,loginForPurchase} from './commerce-data.js?v=20261202-stage6';
-import {membershipHTML,membershipStatusHTML,confirmationHTML,offersHTML,paymentClosed} from './commerce-ui.js?v=20261202-stage6';
-import {escapeHTML as esc,validSKU,membershipState,scopeCovers,sourceLabel,selectionFor} from './commerce-model.js?v=20261202-stage6';
+import {mountFulfillment} from './fulfillment-page.js?v=20261202-stage7';
+import {orderRequest} from './access-client.js?v=20261202-stage7';
+import {getLivePricing,getViewer,loginForPurchase} from './commerce-data.js?v=20261202-stage7';
+import {membershipHTML,membershipStatusHTML,confirmationHTML,offersHTML,paymentClosed} from './commerce-ui.js?v=20261202-stage7';
+import {escapeHTML as esc,validSKU,membershipState,scopeCovers,sourceLabel,selectionFor} from './commerce-model.js?v=20261202-stage7';
 const purchase=document.querySelector('[data-purchase-confirmation]'),member=document.querySelector('[data-membership-center]');
 if(purchase){
  const sku=new URLSearchParams(location.search).get('sku');

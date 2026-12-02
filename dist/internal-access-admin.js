@@ -1,4 +1,4 @@
-import {accessRequest} from './access-client.js?v=20261202-stage6';
+import {accessRequest} from './access-client.js?v=20261202-stage7';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function mountInternalAccessAdmin(panel,courses){
  const box=document.createElement('section');box.className='white-card account-section';box.innerHTML='<h2>内部身份与免费授权</h2><p>内部身份本身不开放课程。按真实用户ID建立独立授权；不生成商业购买记录。</p><form data-internal-lookup class="auth-form"><label>注册用户ID<input name="user_id" required></label><button class="button secondary">查询账户及授权</button></form><div data-internal-result aria-live="polite"></div>';panel.prepend(box);

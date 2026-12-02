@@ -1,7 +1,7 @@
-import {publicHouseholdTools} from './public-household-tools.js?v=20261202-stage6';
-import {wealthLabs} from './wealth-labs.js?v=20261202-stage6';
-import {macroLabs} from './macro-labs.js?v=20261202-stage6';
-import {bondMetrics} from './math.js?v=20261202-stage6';
+import {publicHouseholdTools} from './public-household-tools.js?v=20261202-stage7';
+import {wealthLabs} from './wealth-labs.js?v=20261202-stage7';
+import {macroLabs} from './macro-labs.js?v=20261202-stage7';
+import {bondMetrics} from './math.js?v=20261202-stage7';
 const n=x=>Number(Math.abs(x)<1e-9?0:x).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});
 const percent=x=>n(x*100)+'%';
 const field=(label,key,value,min,max,unit,options)=>({label,key,value,min,max,unit,options});
@@ -18,4 +18,4 @@ export const publicToolModels={
 };
 export function runPublicTool(key,data){const lab=publicToolModels[key];if(!lab)throw Error('计算工具不存在。');for(const f of lab.fields){const v=data[f.key];if(!Number.isFinite(v)||v<f.min||v>f.max)throw Error('请填写范围内的有效数字：'+f.label+'。');if(f.key==='years'&&!Number.isInteger(v))throw Error('年数须为整数。');if(f.options&&!f.options.some(([x])=>x===v))throw Error('请选择有效选项：'+f.label+'。');}if(lab.remote){if(lab.fields.every(f=>data[f.key]===f.value))return structuredClone(lab.example);throw Error('此公开工具需要服务器计算，请在工具页面提交参数。');}const stats=lab.run(data);if(stats.some(([,v])=>/NaN|Infinity/.test(v)))throw Error('当前输入无法计算，请检查分母与范围。');return {stats,table:lab.table?.(data)};}
 
-export async function runPublicToolOnline(key,data){if(!publicToolModels[key]?.remote)return runPublicTool(key,data);const {accessRequest}=await import('./access-client.js?v=20261202-stage6');return accessRequest('public_tool',{tool_id:key,inputs:data});}
+export async function runPublicToolOnline(key,data){if(!publicToolModels[key]?.remote)return runPublicTool(key,data);const {accessRequest}=await import('./access-client.js?v=20261202-stage7');return accessRequest('public_tool',{tool_id:key,inputs:data});}

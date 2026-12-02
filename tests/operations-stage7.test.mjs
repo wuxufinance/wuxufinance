@@ -1,0 +1,47 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {paymentDatabase} from './helpers/payment-db.mjs';
+let c,checks=0;const ok=(v,m)=>{assert.ok(v,m);checks++;},fails=async(fn,re)=>{await assert.rejects(fn,re);checks++;};
+try{
+ c=await paymentDatabase({production:true,fulfillment:true});const {db,scalar,people}=c;
+ await db.exec(await readFile(new URL('../server/flagship-personal-wealth.sql',import.meta.url),'utf8'));
+ await db.exec(await readFile(new URL('../server/operations-stage7.sql',import.meta.url),'utf8'));
+ await db.exec("update zb_settings set value=jsonb_set(value,'{enforced}','true') where key='access_stage2'");
+ await db.exec(await readFile(new URL('../server/operations-stage7-cutover.sql',import.meta.url),'utf8'));
+ const cmd=(who,action,data={},reauth=false)=>scalar('select zb_ops7_command($1,$2,$3,$4,$5)',[people[who].id,people[who].sid,action,JSON.stringify(data),reauth]);
+ const write=(action,data={})=>cmd('admin',action,{...data,reason:'Isolated reviewed test',confirm:'CONFIRM',request_id:crypto.randomUUID()},true);
+ ok((await cmd('admin','session')).capabilities.includes('security'),'existing admin bootstrapped');
+ await fails(()=>cmd('alice','session'),/ADMIN_REQUIRED/);await db.query('update zb_profiles set internal_account=true where id=$1',[people.alice.id]);await fails(()=>cmd('alice','dashboard'),/ADMIN_REQUIRED/);
+ for(const mod of ['users','internal','courses','lessons','products','prices','memberships','periods','orders','payments','chain','exceptions','rights','jobs','purchases','refunds','rights_cases','notifications','notices','notes','audit','login_logs','callbacks','drafts','permissions'])ok(Array.isArray((await cmd('admin','list',{module:mod})).rows),'safe dataset '+mod);
+ ok((await cmd('admin','list',{module:'courses'})).rows.find(c=>c.flagship)?.id==='personal-wealth','owner confirmed flagship');
+ await db.exec("update zb_courses set payload=payload-'series'-'lesson' where id=1");ok((await cmd('admin','list',{module:'courses'})).rows.find(c=>c.id==='foundations').published_lessons===1,'legacy foundation metadata normalized');
+ const stats=await cmd('admin','dashboard');ok(stats.money.sales_atomic==='0'&&stats.money.fees_atomic===null&&stats.money.net_atomic===null,'real zero sales and unknown fees');ok(stats.courses.free===2,'legacy foundations count as free');ok(stats.courses.planned===160,'planned counts');
+ await fails(()=>cmd('admin','statistics',{start:'2020-01-01',end:'2026-01-01'}),/INVALID_DATE_RANGE/);
+ await fails(()=>cmd('admin','user_set',{user_id:people.bob.id,status:'blocked'}),/REAUTH_REQUIRED/);
+ ok((await write('internal_set',{user_id:people.bob.id,enabled:true})).ok,'internal identity');
+ const grant=await write('grant',{user_id:people.bob.id,scope:{type:'series',course_ids:[],series_ids:['personal-wealth'],include_future:true}});ok(grant.result.source==='internal','internal grant source');
+ ok(await scalar('select zb_can_learn($1,1002)',[people.bob.id]),'grant really permits course');
+ await write('internal_set',{user_id:people.bob.id,enabled:false});ok(await scalar('select zb_can_learn($1,1002)',[people.bob.id]),'identity removal preserves grant');
+ await write('revoke_internal',{id:grant.result.id});ok(!await scalar('select zb_can_learn($1,1002)',[people.bob.id]),'explicit internal revocation');
+ const prod=await scalar("select to_jsonb(p) from zb_products p where catalog_sku='series:personal-wealth'");
+ await fails(()=>write('price_set',{sku:prod.catalog_sku,revision:prod.revision,amount_atomic:'-1'}),/INVALID_PRICE/);
+ await fails(()=>write('price_set',{sku:prod.catalog_sku,revision:prod.revision,amount_atomic:'2.1'}),/INVALID_PRICE/);
+ await write('price_set',{sku:prod.catalog_sku,revision:prod.revision,amount_atomic:'200000000'});ok(await scalar('select price_minor::text from zb_products where id=$1',[prod.id])==='200000000','price changed in isolated database');
+ await fails(()=>write('price_set',{sku:prod.catalog_sku,revision:prod.revision,amount_atomic:'210000000'}),/REVISION_CONFLICT/);ok((await cmd('admin','list',{module:'prices'})).rows.length===1,'immutable price history');
+ await write('product_set',{sku:prod.catalog_sku,revision:prod.revision+1,enabled:false});ok(!(await scalar('select catalog_enabled from zb_products where id=$1',[prod.id])),'product disabled');
+ await fails(()=>db.query('update zb_profiles set status=\'blocked\' where id=$1',[people.admin.id]),/KEEP_LAST_ADMIN/);
+ await fails(()=>write('role_set',{user_id:people.admin.id,role:'student'}),/KEEP_OWN_ACCESS/);
+ await write('draft',{series_id:'personal-wealth',lesson:3,title:'Isolated draft',description:'No private content'});ok((await cmd('admin','list',{module:'drafts'})).rows.length===1,'draft registration');
+ const a=await write('announce',{title:'Maintenance',body:'Transactions stay closed',audience:'all',published:false});ok(a.result.email_sent===false,'no false email');
+ await fails(()=>write('config_set',{key:'payments_stage5',value:'live'}),/CORE_CONFIGURATION_LOCKED/);await write('config_set',{key:'maintenance_notice',value:'Closed for review'});await write('emergency_stop');ok((await cmd('admin','config')).payments==='off','cannot activate payments');
+ await fails(()=>write('refund_request',{order_id:crypto.randomUUID(),amount_atomic:'1',kind:'full'}),/INVALID_REFUND/);
+ await fails(()=>scalar('select zb_command($1,$2,$3,$4,$5)',[people.admin.id,people.admin.sid,'', 'user_role_set','{}']),/USE_OPERATIONS_CONSOLE/);
+ await fails(()=>scalar('select zb_order4_command($1,$2,$3,$4)',[people.admin.id,people.admin.sid,'admin_cancel','{}']),/USE_OPERATIONS_CONSOLE/);
+ const exp=await write('export',{module:'users'});ok(exp.rows.length===3,'bounded export');
+ await db.query("delete from zb_ops7_permissions where user_id=$1 and capability='export_pii'",[people.admin.id]);await fails(()=>write('export',{module:'users'}),/CAPABILITY_REQUIRED/);
+ await db.query("delete from zb_ops7_permissions where user_id=$1 and capability='catalog'",[people.admin.id]);await fails(()=>cmd('admin','list',{module:'products'}),/CAPABILITY_REQUIRED/);
+ await write('role_set',{user_id:people.bob.id,role:'admin'});await fails(()=>cmd('bob','session'),/SESSION_EXPIRED|CAPABILITY_REQUIRED/);
+ for(const role of ['anon','authenticated']){await db.exec('set role '+role);for(const table of ['zb_ops7_permissions','zb_ops7_audit','zb_ops7_prices','zb_ops7_notes','zb_ops7_refunds','zb_ops7_announcements','zb_ops7_drafts']){await fails(()=>db.query('select * from '+table),/permission denied/);await fails(()=>db.query('insert into '+table+' default values'),/permission denied/);}await fails(()=>cmd('admin','session'),/permission denied/);await db.exec('reset role');}
+ await fails(()=>db.exec('delete from zb_ops7_audit'),/OPERATIONS_HISTORY_IMMUTABLE/);ok(await scalar('select count(*)::int from zb_orders')===0,'no orders generated');ok(await scalar('select count(*)::int from zb_purchases6')===0,'no purchases granted');
+ console.log(JSON.stringify({operations7Checks:checks,isolatedDatabase:true,productionMutations:0}));
+}catch(e){console.error({checks,message:e.message,where:e.where,position:e.position,stack:e.stack?.split('\n').slice(0,5)});process.exitCode=1;}finally{await c?.db.close();}

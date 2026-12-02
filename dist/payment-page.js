@@ -1,9 +1,9 @@
-import {paymentRequest,orderRequest} from './access-client.js?v=20261202-stage6';
-import {api,platform} from './platform.js?v=20261202-stage6';
-import {rememberLearningTarget} from './auth-ui.js?v=20261202-stage6';
-import {paymentClosed,paymentHTML,paymentQRPayload,paymentState,paymentWarning,remainingClock} from './payment-model.js?v=20261202-stage6';
-import {escapeOrder as esc} from './order-model.js?v=20261202-stage6';
-import {usdtPrice} from './pricing-model.js?v=20261202-stage6';
+import {paymentRequest,orderRequest} from './access-client.js?v=20261202-stage7';
+import {api,platform} from './platform.js?v=20261202-stage7';
+import {rememberLearningTarget} from './auth-ui.js?v=20261202-stage7';
+import {paymentClosed,paymentHTML,paymentQRPayload,paymentState,paymentWarning,remainingClock} from './payment-model.js?v=20261202-stage7';
+import {escapeOrder as esc} from './order-model.js?v=20261202-stage7';
+import {usdtPrice} from './pricing-model.js?v=20261202-stage7';
 const date=v=>v?new Date(v).toLocaleString('zh-CN'):'—';
 async function drawQR(root,p,cfg){const target=root.querySelector('[data-payment-qr]');if(!target)return;const {default:qrcode}=await import('./vendor/qrcode.mjs');const qr=qrcode(0,'M');qr.addData(paymentQRPayload(p,cfg));qr.make();target.innerHTML=qr.createSvgTag({cellSize:4,margin:4});target.querySelector('svg')?.setAttribute('aria-label','仅隔离测试的不可转账二维码');}
 export async function mountPaymentPage(root,{request=paymentRequest,getOrder=orderRequest,session=()=>platform.sessionAvailable,identify=()=>api('status')}={}){
