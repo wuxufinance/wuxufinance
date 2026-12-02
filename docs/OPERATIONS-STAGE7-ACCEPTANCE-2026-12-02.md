@@ -11,36 +11,36 @@
 |3. 后台地址|现有 https://wuxufinance.github.io/wuxufinance/admin.html 保留。新界面目标 operations.html 已写入源代码，尚未部署至gh-pages，不能宣称该新地址已可用。API为项目functions/v1/operations-service，已ACTIVE v2。|
 |4. 管理员认证权限|Auth服务核验token的真实用户，绑定sub及session_id，数据库实时检查会话、账户状态、admin角色和逐项权限。普通/内部身份不自动获得管理权限。新权限仅作用新接口；旧接口统一权限切换在待验收脚本，未应用，不能宣称旧后台已全部完成分权。高风险新操作需要密码重新认证、原因、确认、UUID请求及版本校验；临时会话局部退出。|
 |5. 仪表盘|真实数据库聚合用户、课程、会员、订单、付款、任务、零销售、未知费用等；源代码已实现，SQL已在正式库只读验证。新前端浏览器实测未通过。|
-|6. 用户管理|分页、搜索、状态及日期/结构化筛选接口；UI基本搜索/状态/用户ID、详情和关联记录。账户限制/恢复及角色操作隔离测试通过，生产新写操作关闭。高级筛选UI仍待补齐，真实管理员登录查询未实测。|
+|6. 用户管理|分页、搜索、状态及日期/结构化筛选接口；UI基本搜索/状态/用户ID、详情和关联记录。账户限制/恢复及角色操作隔离测试通过，生产新写操作关闭。新增用户角色、邮箱验证、内部身份、商业购买、会员状态与UTC日期筛选UI；完整跨模块关联筛选仍待补齐，真实管理员登录查询未实测。|
 |7. 内部账户|身份独立于授权，单讲/整套/全站、起止时间、长期、显式撤销；取消身份不会暗中撤销授权，必须逐条确认。测试未计入商业销售，生产未改动真实用户。|
 |8. 课程讲次|五体系、真实发布数、核心标记、讲次元数据、单元与题数、草稿登记。基础旧数据缺少series时归一为foundations，正式SQL复查40基础+2试听+1付费=43。完整课程发布校验、资源关联编辑及新旧课程编辑流程接续尚未完成，不允许执行待验收切换脚本。原富文本编辑器保留。|
 |9. 商品管理|查询、启用/停用、名称简介、合法讲次商品同步命令；正式写关闭。三个商品类型沿用真实数据，无购物车或其他会员。新建任意商品入口未提供，合法讲次复用同步函数。|
 |10. 价格管理|精确整数六位USDT、版本检查、历史追加、操作人原因、免费边界；隔离库测试负数/小数原子值/旧版本被拒绝。旧订单199保持不变，新订单使用测试新价201，真实价格未变。修改整套商品的单讲参考价联动及未来讲次定价工作流尚待专门验收，不能开放该能力。|
-|11. 会员|商业会员、到期、7日内到期及开通/续费历史查询；不提供直接延长商业期限的命令。内部授权分开。正式续费关闭。完整续费率、流失队列统计尚未实现，不编造结果。|
+|11. 会员|商业会员、到期、7日内到期及开通/续费历史查询；不提供直接延长商业期限的命令。内部授权分开。正式续费关闭。已补充“到期且未撤销商业周期、无间断续接”口径的续费率及会员日趋势SQL；分母为零时不显示比率。补充迁移被自动审批拦截，尚未生产发布；非零会员队列样本仍待专项验证。|
 |12. 订单|正式订单查询、快照及状态；合法待付取消命令复用第四阶段。有效期仍30分钟。新UI关联链路与全部高级筛选未完成实测；不能修改金额或伪造付款。|
 |13. 支付|仅TRC20/ERC20；只读请求、金额、费用、地址、交易事件和最终性。生产没有请求，不展示虚假记录。服务商未通过真实到账验收。|
 |14. 支付异常|真实异常表查询、内部备注、重新核验待核对说明。生产重新核验不执行、不改到账结果；真实服务商补偿查询连接尚未完成。|
 |15. 权限|商业/内部/手工来源区分；商业权益撤销通过新内部撤销命令被拒绝。第六阶段权益表保护继续有效；实际用户权益未变。|
 |16. 授权补偿|隔离模式可调用第六阶段受控排队逻辑；生产工作器仍off，只记录待核对说明，不授予权益。第六阶段完整重试/事务/幂等测试保留；本阶段没有生产补偿验收。|
-|17. 退款审核|登记、pending→reviewing→approved→awaiting_execution或拒绝，非法completed被拒绝。隔离测试审批不移动资金、不撤销已购权限。真实退款执行/完成状态不存在管理员普通编辑入口。退款累计额度、超额款专项退款工作流仍须完善后才能生产开放。|
-|18. 经营统计|UTC日期范围、用户增长、销售结构、课程金额、网络、订单状态、异常、任务。仅live购买/支付；模拟购买不计收款。完整经营指标、全量图表与会计统计尚未完成。|
+|17. 退款审核|登记、pending→reviewing→approved→awaiting_execution或拒绝，非法completed被拒绝。隔离测试审批不移动资金、不撤销已购权限。真实退款执行/完成状态不存在管理员普通编辑入口。已补上订单级串行累计审核额度检查，重复申请超出原购买金额被隔离测试拒绝；超额款退款明确拒绝，需服务商核实流程。补充命令迁移未获生产批准，因此不能声称此限制已在生产更新。|
+|18. 经营统计|UTC日期范围、用户增长、销售结构、课程金额、网络、订单状态、异常、任务。仅live购买/支付；模拟购买不计收款。补充趋势/网络/课程图表已编码；会计统计及未分配资金完整总账仍未实现。补充SQL未生产发布。|
 |19. 财务口径|正式销售收款使用已产生商业购买的订单快照金额；退款仅有核实依据的应用记录；商户费用缺失返回null，净收款null。超额独立统计。不能将此窄口径等同于完整到账总账、会计收入或利润；未匹配资金总账和全部退款会计口径待完善。未提供USDT法币估值。|
-|20. 图表|订单、商品结构、会员类型、支付异常、任务状态的真实值条形展示；增长/销售趋势、课程/网络比较提供表格。其余要求图表尚未实现，不能宣称全部图表完成。|
+|20. 图表|订单、商品结构、会员类型、支付异常、任务状态条形图；新增增长/销售收款、会员开通/续费、每日有效会员/到期周期趋势SVG及网络/课程比较。几何计算仅供显示，后台金额仍为整数；DOM测试不替代真实浏览器图表验收。补充数据源SQL待批准。|
 |21. 导出|受控500行、筛选/偏移、重新认证、审计，个人信息额外export_pii权限；防CSV公式注入和引号/换行破坏。模拟测试通过。正式合法管理员实际下载未验证。无完整业务大批量导出。|
-|22. 通知|公告登记、适用范围、发布标志、现有真实业务通知查询。公告到用户端投递、定时提醒调度尚未整合；不能将published字段等同于已投递。SMTP未配置、没有发送邮件。|
+|22. 通知|公告登记、适用范围、发布标志、现有真实业务通知查询。已补充绑定真实用户会话、按all/internal/有效商业会员过滤的公告读取函数及独立用户端通知组件，测试普通/内部受众边界且不返回管理员信息。生产补充迁移与API v3待批准，用户端组件未发布，不能将published字段等同于已投递。定时提醒调度未整合；SMTP未配置、没有发送邮件。|
 |23. 任务日志|现有授权任务、回调处理结果、登录日志和新处理说明的安全投影；没有导出原始回调或密钥。所有任务类型的统一关联运行日志尚未完整实现。|
 |24. 审计|新管理成功操作记录前后状态、原因、actor/session/request、结果及时间；失败写入既有脱敏安全日志；导出记录行数/范围。审计/价格/备注禁止更新删除。声明365天最少保留策略，未建立自动清除任务。旧操作继续其原审计，统一历史关联尚待整合。|
 |25. 配置|只读展示订单/支付/授权真实开关及固定规则；品牌/维护说明登记命令和紧急停止命令已编码，生产管理写关闭。没有开启正式收款命令，也不能提交任意settings键或密钥。配置与公开站点展示联动未完成。|
 |26. 正式关闭验证|orders_stage4.enabled=false；payments_stage5.mode=off；fulfillment_stage6.mode=off；operations_stage7.mode=read_only。正式订单、支付、购买、退款审核记录均0。|
-|27. 迁移|20261202180020_operations_stage7_read_only；20261202180200_operations_stage7_foundation_metadata。后者修正旧基础课series缺省的统计归属，没有改变正文。operations-stage7-cutover.sql未执行；它会退休旧管理命令，因此必须先完成课程编辑接续及浏览器验收。|
+|27. 迁移|20261202180020_operations_stage7_read_only；20261202180200_operations_stage7_foundation_metadata。后者修正旧基础课series缺省的统计归属，没有改变正文。operations-stage7-reports-notices.sql补充迁移被自动审批拒绝，尚未应用，API v3也未部署。operations-stage7-cutover.sql未执行；它会退休旧管理命令，因此必须先完成课程编辑接续及浏览器验收。|
 |28. RLS与服务端|7个新增表均RLS开启，anon/authenticated无直接表权限；新RPC无浏览器执行权限。函数SECURITY INVOKER、search_path空、安全投影及绑定查询参数。Edge verify_jwt=false由函数自行调用Auth验证，未登录线上401。生产真实管理员成功会话未验证。|
 |29. 环境隔离|PGlite和本地独立PostgreSQL测试，合成用户/交易，不在生产造单。真实PG8连接测试价格版本和相同请求并发各仅一次提交。生产read_only从数据库拒绝管理写，不是仅隐藏按钮。|
 |30. 文件清单|见本文件下方完整清单。旧用户端改动主要为一致的缓存版本标识；新增MFA会话接收只影响认证流程，不提供客户端角色依据。|
-|31. Git|开发前main cc991c618bf8033eedbf0bcece394f85738d9979；代码提交编号待提交后补充至发布说明。|
+|31. Git|开发前main cc991c618bf8033eedbf0bcece394f85738d9979；首版实现提交9f12af01157c16a56302c02b7e99c1f13c1d11af。最终补充提交为承载本报告当前版本的Git提交，可用git log -1 -- docs/OPERATIONS-STAGE7-ACCEPTANCE-2026-12-02.md核对；回复会给出最终编号。|
 |32. 部署|数据库只读增量和operations-service v2已发布；新界面及cutover未部署。gh-pages仍00abe76ef14ca791824329ce5959d54d138d8de3（第六阶段），不能宣称第七阶段前端已上线。|
 |33. 用户端回归|线上43目录、42免费、付费正文锁定，付费实验/工具/下载403，匿名个人/管理员接口401，三个公开工具、免费Excel ZIP和评分4/12正常；本地完整既有测试及课程审计复跑。真实注册登录、管理员会话和移动浏览器本轮未实测。|
-|34. 后台测试|92项数据库边界、16项业务隔离（另8真实连接版本18项）、30项模型/API安全、10项DOM集成测试。DOM不等于浏览器；MFA真实绑定/验证、桌面平板手机与弹窗实测均未通过验收。完整npm test及CI状态以随后的提交验证记录为准。|
-|35. 未完成原因|浏览器先报预览连接拒绝，继而URL安全策略禁止继续控制，停止该路径；因此不能验证界面、真实管理员MFA或完整发布。另有真实服务商未验收、经营指标/图表、公告投递、课程编辑接续、退款累计限额及高级筛选等实现缺口，不能仅归因于浏览器。|
+|34. 后台测试|97项数据库边界、22项业务/财务隔离（8真实连接版本24项）、30项模型/API安全、10项DOM集成测试。非零财务统计专门在一次性本地库中临时关闭写入触发器构造LIVE标签聚合样本，测试超额款不计销售、费用扣除、审核不等于真实退款；该样本不是任何真实链上付款，未连接生产库。DOM不等于浏览器；MFA真实绑定/验证、桌面平板手机与弹窗实测均未通过验收。完整npm test本地通过。GitHub API查询首版提交没有返回CI运行，不能宣称云端CI通过；最终提交状态另行核查。|
+|35. 未完成原因|浏览器先报预览连接拒绝，继而URL安全策略禁止继续控制，停止该路径；因此不能验证界面、真实管理员MFA或完整发布。另有真实服务商未验收、课程编辑接续、完整跨模块筛选/关联、任务统一关联日志、非零会员队列和未分配资金总账等实现/验证缺口，不能仅归因于浏览器。统计/公告/退款限额补充代码本地通过但生产迁移被自动审批拒绝，需要用户对该具体后端增量发布明确确认。|
 |36. 仍需用户信息|确认之前截图暴露的NOWPayments API Key已撤销更换；切勿在聊天提供新密钥或管理员密码。之后在受保护界面由本人完成MFA绑定和实际管理员验收。商户经营主体/KYB与适用业务地区仍需在未来合规验收中确认。无需转账、无需现在开放交易。|
 |37. 风险限制|本阶段整体不通过；新API只读可用不等于新后台运营可用。泄漏密码保护仍关闭（Supabase既有warning），未擅自变更收费或安全套餐。IPN409未解决、密钥轮换未验证、MFA生产未验证、旧接口分权未切换，均阻止正式商业化。|
 |38. 回滚|本次未切换前端/旧管理RPC，无需回退用户网站。执行server/operations-stage7-rollback.sql撤销service_role新命令执行权限并保持read_only；保留全部审计和历史表，不删除用户/商品/课程/财务记录。新增API可在Supabase控制台停用；保留原函数快照。若未来执行cutover，需另做完整恢复演练，不能直接用此只读回滚脚本假装覆盖。|
@@ -56,27 +56,13 @@
 
 ## 新增及修改文件
 
-- `dist/operations-entry.js`
-- `dist/operations-model.js`
-- `dist/operations-page.js`
-- `dist/operations.css`
-- `dist/operations.html`
-- `server/operations-api.mjs`
-- `server/operations-index.ts`
-- `server/operations-stage7-cutover.sql`
-- `server/operations-stage7-foundations-fix.sql`
-- `server/operations-stage7-rollback.sql`
-- `server/operations-stage7.sql`
-- `tests/operations-business-stage7.test.mjs`
-- `tests/operations-dom-stage7.test.mjs`
-- `tests/operations-stage7.test.mjs`
-- `tests/operations-ui-stage7.test.mjs`
 - `.github/workflows/pages.yml`
 - `dist/access-client.js`
 - `dist/account-admin.js`
 - `dist/account-center.js`
 - `dist/admin.html`
 - `dist/admin.js`
+- `dist/announcements.js`
 - `dist/app.js`
 - `dist/auth-nav.js`
 - `dist/auth-ui.js`
@@ -145,6 +131,11 @@
 - `dist/inline-labs.js`
 - `dist/internal-access-admin.js`
 - `dist/notifications/index.html`
+- `dist/operations-entry.js`
+- `dist/operations-model.js`
+- `dist/operations-page.js`
+- `dist/operations.css`
+- `dist/operations.html`
 - `dist/order-model.js`
 - `dist/order-page.js`
 - `dist/order/index.html`
@@ -161,6 +152,22 @@
 - `dist/public-tools.js`
 - `dist/purchases/index.html`
 - `dist/result/index.html`
+- `docs/OPERATIONS-STAGE7-ACCEPTANCE-2026-12-02.md`
 - `package.json`
 - `scripts/build-public.mjs`
 - `scripts/verify-public.mjs`
+- `server/operations-api.mjs`
+- `server/operations-index.ts`
+- `server/operations-stage7-cutover.sql`
+- `server/operations-stage7-foundations-fix.sql`
+- `server/operations-stage7-reports-notices.sql`
+- `server/operations-stage7-rollback.sql`
+- `server/operations-stage7.sql`
+- `tests/operations-business-stage7.test.mjs`
+- `tests/operations-dom-stage7.test.mjs`
+- `tests/operations-stage7.test.mjs`
+- `tests/operations-ui-stage7.test.mjs`
+
+## 生产补充发布待确认
+
+自动审批拒绝了 `server/operations-stage7-reports-notices.sql`，理由是它持久替换生产管理员命令/统计函数，而审批认为当前授权只覆盖只读部分。没有通过execute_sql、改名迁移或其他方式绕过。该文件以及对应operations-api.mjs v3只保存在Git，待用户明确批准该增量后再应用。即使批准，这次增量也不应用operations-stage7-cutover.sql，不修改read_only、不开放交易、不执行任何资金转移。

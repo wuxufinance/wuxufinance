@@ -33,6 +33,9 @@ try{
  await fails(()=>write('role_set',{user_id:people.admin.id,role:'student'}),/KEEP_OWN_ACCESS/);
  await write('draft',{series_id:'personal-wealth',lesson:3,title:'Isolated draft',description:'No private content'});ok((await cmd('admin','list',{module:'drafts'})).rows.length===1,'draft registration');
  const a=await write('announce',{title:'Maintenance',body:'Transactions stay closed',audience:'all',published:false});ok(a.result.email_sent===false,'no false email');
+ await write('announce',{title:'Public bulletin',body:'No payment requested',audience:'all',published:true});await write('announce',{title:'Internal bulletin',body:'Internal only',audience:'internal',published:true});
+ const bulletins=who=>scalar('select zb_ops7_announcements_for_user($1,$2)',[people[who].id,people[who].sid]);ok((await bulletins('bob')).announcements.length===1,'ordinary user sees all-audience notice only');ok((await bulletins('alice')).announcements.length===2,'internal user sees intended scope');ok(!(await bulletins('bob')).announcements.some(n=>n.actor||n.email),'bulletins expose no admin identity or PII');
+ ok((await cmd('admin','list',{module:'users',filters:{internal_account:true}})).rows.length===1,'structured filters executed in server');await fails(()=>cmd('admin','list',{module:'users',filters:{password:'x'}}),/INVALID_OPERATIONS_REQUEST/);
  await fails(()=>write('config_set',{key:'payments_stage5',value:'live'}),/CORE_CONFIGURATION_LOCKED/);await write('config_set',{key:'maintenance_notice',value:'Closed for review'});await write('emergency_stop');ok((await cmd('admin','config')).payments==='off','cannot activate payments');
  await fails(()=>write('refund_request',{order_id:crypto.randomUUID(),amount_atomic:'1',kind:'full'}),/INVALID_REFUND/);
  await fails(()=>scalar('select zb_command($1,$2,$3,$4,$5)',[people.admin.id,people.admin.sid,'', 'user_role_set','{}']),/USE_OPERATIONS_CONSOLE/);

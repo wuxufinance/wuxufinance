@@ -29,7 +29,7 @@ create function public.zb_ops7_authorize(p_actor uuid,p_session uuid,p_cap text)
 end $$;
 create function public.zb_ops7_source(p_module text) returns text language plpgsql security invoker set search_path='' as $$ begin
  return case p_module
- when 'users' then $q$select id,email,display_name,role,status,internal_account,email_state,created_at,last_login_at from public.zb_profiles$q$
+ when 'users' then $q$select u.id,u.email,u.display_name,u.role,u.status,u.internal_account,u.email_state,u.created_at,u.last_login_at,exists(select 1 from public.zb_purchases6 p where p.user_id=u.id and p.environment='live') commercial_user,case when exists(select 1 from public.zb_membership_periods6 m join public.zb_purchases6 p on p.id=m.purchase_id and p.environment='live' where m.user_id=u.id and m.revoked_at is null and m.starts_at<=clock_timestamp() and m.ends_at>clock_timestamp()) then 'active' when exists(select 1 from public.zb_membership_periods6 m join public.zb_purchases6 p on p.id=m.purchase_id and p.environment='live' where m.user_id=u.id and m.ends_at<=clock_timestamp()) then 'expired' else 'none' end membership_status from public.zb_profiles u$q$
  when 'internal' then $q$select id,email,display_name,status,internal_account,created_at from public.zb_profiles where internal_account$q$
  when 'courses' then $q$select x->>'id' id,x->>'name' name,(x->>'planned_lessons')::int planned_lessons,(x->>'flagship')::boolean flagship,(select count(*) from public.zb_courses c where coalesce(c.payload->>'series','foundations')=x->>'id' and c.published) published_lessons from public.zb_settings s cross join jsonb_array_elements(s.value->'series') x where s.key='pricing_catalog_v1'$q$
  when 'lessons' then $q$select id,title,published,revision,updated_at created_at,coalesce(payload->>'series','foundations') series_id,coalesce(payload->>'lesson',id::text) lesson,coalesce(payload->>'description','') description,jsonb_array_length(coalesce(payload->'sections','[]')) units,jsonb_array_length(coalesce(payload->'quiz','[]')) questions from public.zb_courses$q$
@@ -83,6 +83,11 @@ create function public.zb_ops7_cap(p_module text) returns text language sql immu
  when 'permissions' then 'security'
  else null end $$;
 
+create index if not exists zb_ops7_purchases_paid on public.zb_purchases6(paid_at) where environment='live';
+create index if not exists zb_ops7_payments_verified on public.zb_payment_requests(verified_at) where environment='live';
+create index if not exists zb_ops7_profiles_created on public.zb_profiles(created_at,id);
+create index if not exists zb_ops7_periods_granted on public.zb_membership_periods6(granted_at);
+create index if not exists zb_ops7_periods_end on public.zb_membership_periods6(ends_at,user_id);
 create function public.zb_ops7_statistics(p_start timestamptz,p_end timestamptz) returns jsonb language sql stable security invoker set search_path='' as $$
  with sales as (select * from public.zb_purchases6 where environment='live' and paid_at>=p_start and paid_at<p_end),
  payments as (select * from public.zb_payment_requests where environment='live' and verified_at>=p_start and verified_at<p_end),
@@ -100,6 +105,8 @@ create function public.zb_ops7_statistics(p_start timestamptz,p_end timestamptz)
  'exceptions',(select coalesce(jsonb_object_agg(kind,n),'{}') from (select kind,count(*) n from public.zb_payment_exceptions where environment='live' and created_at>=p_start and created_at<p_end group by kind) x),
  'trends',(select coalesce(jsonb_agg(to_jsonb(x) order by date),'[]') from (select d::date as date,(select count(*) from public.zb_profiles where created_at>=d and created_at<d+interval '1 day') new_users,(select coalesce(sum(amount_atomic),0)::text from sales where paid_at>=d and paid_at<d+interval '1 day') sales_atomic from generate_series(date_trunc('day',p_start),p_end-interval '1 microsecond',interval '1 day') d) x),
  'payment_completion_rate',case when (select count(*) from public.zb_payment_requests where environment='live' and created_at>=p_start and created_at<p_end)>0 then (select count(*)::numeric from public.zb_payment_requests where environment='live' and created_at>=p_start and created_at<p_end and verified_at is not null)/(select count(*) from public.zb_payment_requests where environment='live' and created_at>=p_start and created_at<p_end) end,
+ 'membership_retention',(select jsonb_build_object('eligible_periods',count(*),'renewed_periods',count(*) filter(where exists(select 1 from public.zb_membership_periods6 n join public.zb_purchases6 np on np.id=n.purchase_id and np.environment='live' where n.user_id=m.user_id and n.starts_at=m.ends_at and n.revoked_at is null and n.business_type='renewal')),'definition','UTC筛选期内已到期且未撤销的商业会员周期；无间断续接下一商业周期计作续费；分母为零时比率不展示') from public.zb_membership_periods6 m join public.zb_purchases6 p on p.id=m.purchase_id and p.environment='live' where m.revoked_at is null and m.ends_at>=p_start and m.ends_at<least(p_end,clock_timestamp())),
+ 'membership_trends',(select coalesce(jsonb_agg(to_jsonb(q) order by date),'[]') from (select d::date as date,(select count(*) from public.zb_membership_periods6 m join public.zb_purchases6 p on p.id=m.purchase_id and p.environment='live' where m.granted_at>=d and m.granted_at<d+interval '1 day' and m.business_type='first') first,(select count(*) from public.zb_membership_periods6 m join public.zb_purchases6 p on p.id=m.purchase_id and p.environment='live' where m.granted_at>=d and m.granted_at<d+interval '1 day' and m.business_type='renewal') renewals,(select count(distinct m.user_id) from public.zb_membership_periods6 m join public.zb_purchases6 p on p.id=m.purchase_id and p.environment='live' where m.starts_at<d+interval '1 day' and m.ends_at>=d+interval '1 day' and m.revoked_at is null) active_at_day_end,(select count(*) from public.zb_membership_periods6 m join public.zb_purchases6 p on p.id=m.purchase_id and p.environment='live' where m.ends_at>=d and m.ends_at<d+interval '1 day' and m.revoked_at is null) expiring_periods from generate_series(date_trunc('day',p_start),p_end-interval '1 microsecond',interval '1 day') d)q),
  'unallocated_excess_atomic',(select coalesce(sum(greatest(confirmed_atomic-expected_atomic,0)),0)::text from public.zb_payment_requests where environment='live'),
  'jobs',(select coalesce(jsonb_object_agg(state,n),'{}') from (select state,count(*) n from public.zb_fulfillment_jobs where environment='live' group by state) x)) from totals
 $$;
@@ -127,7 +134,7 @@ begin
  if p_action in ('list','detail','export') then
   src:=public.zb_ops7_source(mod);if src is null then raise exception 'INVALID_OPERATIONS_REQUEST';end if;
   if length(coalesce(p_data->>'search',''))>200 or coalesce(p_data->>'offset','0') !~ '^\d{1,5}$' then raise exception 'INVALID_OPERATIONS_REQUEST';end if;
-  if p_data ? 'filters' and (jsonb_typeof(p_data->'filters')<>'object' or exists(select 1 from jsonb_object_keys(p_data->'filters') k where k not in ('role','email_state','internal_account','network','kind','published','enabled','flagship','source','access_kind'))) then raise exception 'INVALID_OPERATIONS_REQUEST';end if;
+  if p_data ? 'filters' and (jsonb_typeof(p_data->'filters')<>'object' or exists(select 1 from jsonb_object_keys(p_data->'filters') k where k not in ('role','email_state','internal_account','network','kind','published','enabled','flagship','source','access_kind','commercial_user','membership_status','payment_status','grant_status'))) then raise exception 'INVALID_OPERATIONS_REQUEST';end if;
   offset_n:=coalesce((p_data->>'offset')::int,0);
   if p_action='export' then
    if not p_reauthenticated or p_data->>'confirm'<>'CONFIRM' then raise exception 'REAUTH_REQUIRED';end if;
@@ -221,8 +228,12 @@ begin
   insert into public.zb_ops7_notes(module,target,note,actor) values(case when p_action='retry' then 'jobs' else 'payments' end,p_data->>'id',reason_n,p_actor);
   after_n:=after_n||jsonb_build_object('requested',true,'executed',false,'reason','Production verification and fulfillment workers remain closed; no authorization created.');
  elsif p_action='refund_request' then
+  perform pg_advisory_xact_lock(hashtextextended('ops7:refund:'||coalesce(p_data->>'order_id',''),0));
   select p.amount_atomic into amount_n from public.zb_purchases6 p where p.order_id=(p_data->>'order_id')::uuid;
   if amount_n is null or coalesce(p_data->>'amount_atomic','') !~ '^[1-9][0-9]{0,11}$' or (p_data->>'amount_atomic')::bigint>amount_n then raise exception 'INVALID_REFUND';end if;
+  if p_data->>'kind'='full' and (p_data->>'amount_atomic')::bigint<>amount_n then raise exception 'INVALID_REFUND';end if;
+  if p_data->>'kind'='excess' then raise exception 'EXCESS_REFUND_REQUIRES_VERIFIED_PROVIDER';end if;
+  if coalesce((select sum(amount_atomic) from public.zb_ops7_refunds where order_id=(p_data->>'order_id')::uuid and state<>'rejected'),0)+(p_data->>'amount_atomic')::bigint>amount_n then raise exception 'INVALID_REFUND';end if;
   insert into public.zb_ops7_refunds(order_id,amount_atomic,kind,reason,actor) values((p_data->>'order_id')::uuid,(p_data->>'amount_atomic')::bigint,p_data->>'kind',reason_n,p_actor) returning jsonb_build_object('id',id,'status',state,'funds_moved',false) into after_n;
  elsif p_action='refund_review' then
   select * into ref from public.zb_ops7_refunds where id=(p_data->>'id')::uuid for update;if not found then raise exception 'NOT_FOUND';end if;
@@ -245,6 +256,10 @@ begin
  else raise exception 'INVALID_OPERATIONS_REQUEST';end if;
  insert into public.zb_ops7_audit(actor,session_id,request_id,action,target,reason,before_state,after_state,result) values(p_actor,p_session,key_n,p_action,coalesce(p_data->>'id',p_data->>'user_id',p_data->>'sku',p_data->>'number',mod),reason_n,before_n,after_n,'success');
  return jsonb_build_object('ok',true,'result',after_n,'server_time',clock_timestamp(),'live_transactions',false);
+end $$;
+create function public.zb_ops7_announcements_for_user(p_actor uuid,p_session uuid) returns jsonb language plpgsql security invoker set search_path='' as $$ begin
+ perform public.zb_auth_session(p_actor,p_session,'check',false);
+ return jsonb_build_object('announcements',coalesce((select jsonb_agg(v) from (select jsonb_build_object('id',a.id,'title',a.title,'body',a.body,'created_at',a.created_at) v from public.zb_ops7_announcements a where a.published and (a.audience='all' or (a.audience='internal' and exists(select 1 from public.zb_profiles p where p.id=p_actor and p.internal_account)) or (a.audience='members' and exists(select 1 from public.zb_membership_periods6 m join public.zb_purchases6 p on p.id=m.purchase_id and p.environment='live' where m.user_id=p_actor and m.revoked_at is null and m.starts_at<=clock_timestamp() and m.ends_at>clock_timestamp()))) order by a.created_at desc,a.id limit 50)q),'[]'),'email_sent',false);
 end $$;
 do $$ declare t text;f record;begin
  foreach t in array array['zb_ops7_permissions','zb_ops7_audit','zb_ops7_prices','zb_ops7_notes','zb_ops7_refunds','zb_ops7_announcements','zb_ops7_drafts'] loop
