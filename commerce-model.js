@@ -1,4 +1,4 @@
-import {usdtPrice} from './pricing-model.js?v=20261202-stage6';
+import {usdtPrice} from './pricing-model.js?v=20261203-live8';
 export const escapeHTML=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const longTerm='网站运营期间长期有效';
 export const validSKU=s=>typeof s==='string'&&/^(?:lesson:[1-9]\d{0,5}|series:(?:fund-management|valuation-modeling|global-macro|personal-wealth)|membership:site-monthly)$/.test(s);
