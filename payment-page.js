@@ -1,7 +1,7 @@
 import {paymentRequest,orderRequest} from './access-client.js?v=20261203-live8';
 import {api,platform} from './platform.js?v=20261203-live8';
 import {rememberLearningTarget} from './auth-ui.js?v=20261203-live8';
-import {livePaymentConfiguration,paymentClosed,paymentHTML,paymentQRPayload,paymentState,paymentWarning,remainingClock} from './payment-model.js?v=20261203-payment-fix1';
+import {livePaymentConfiguration,paymentClosed,paymentHTML,paymentQRPayload,paymentState,paymentWarning,remainingClock} from './payment-model.js?v=20261203-payment-fix2';
 import {escapeOrder as esc} from './order-model.js?v=20261203-live8';
 import {usdtPrice} from './pricing-model.js?v=20261203-live8';
 const date=v=>v?new Date(v).toLocaleString('zh-CN'):'—';
