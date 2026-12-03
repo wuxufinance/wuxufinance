@@ -1,0 +1,10 @@
+begin;
+alter function public.zb_ops7_source(text) rename to zb_ops7_source_before_repair9;
+create function public.zb_ops7_source(p_module text) returns text language plpgsql security invoker set search_path='' as $$begin
+ if p_module='callbacks' then return $q$select id,request_id,provider,event_key,signature_valid,state status,received_at created_at,error_code from public.zb_payment_callbacks where environment='live' union all select id,request_id,'nowpayments'::text provider,event_key,signature_valid,state status,received_at created_at,error_code from public.zb_payment9_inbox$q$;end if;
+ if p_module='payments' then return $q$select p.id,p.order_id,p.user_id,p.provider,p.provider_payment_id,p.network,p.expected_atomic::text amount_atomic,p.confirmed_atomic::text confirmed_atomic,p.merchant_fee_atomic::text fee_atomic,p.settlement_net_atomic::text settlement_atomic,p.state status,p.recipient_address,p.created_at,p.expires_at,p.verified_at,(select jsonb_agg(jsonb_build_object('provider_payment_id',a.provider_payment_id,'recipient_address',a.recipient_address,'amount_atomic',a.amount_atomic::text,'currency',a.pay_currency,'matches_order_amount',a.amount_atomic=p.expected_atomic,'received_at',a.received_at)) from public.zb_payment8_allocations a where a.request_id=p.id) provider_allocations from public.zb_payment_requests p where p.environment='live'$q$;end if;
+ return public.zb_ops7_source_before_repair9(p_module);end $$;
+revoke all on function public.zb_ops7_source(text),public.zb_ops7_source_before_repair9(text) from public,anon,authenticated;
+grant execute on function public.zb_ops7_source(text),public.zb_ops7_source_before_repair9(text) to service_role;
+do $$ declare d text;begin d:=pg_get_functiondef('public.zb_ops7_command_before_repair9(uuid,uuid,text,jsonb,boolean)'::regprocedure);d:=replace(d,'Production verification and fulfillment workers remain closed; no authorization created.','Request recorded for trusted server verification; this is not proof of payment or successful authorization.');execute d;end $$;
+commit;

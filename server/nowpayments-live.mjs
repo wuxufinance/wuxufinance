@@ -18,7 +18,9 @@ export function createNowpaymentsLiveAdapter({key,ipnSecret,reader,fetcher=fetch
   if(!r.ok)paymentError('PROVIDER_REQUEST_FAILED');try{return await r.json();}catch{paymentError('INVALID_PROVIDER_RESPONSE');}
  }
  async function normalize(p,expected,{allowExpired=false}={}){
-  if(!p||!/^\d{1,30}$/.test(String(p.payment_id))||p.order_id!==expected.id||String(p.pay_currency).toLowerCase()!==currencies[expected.network])paymentError('PROVIDER_IDENTITY_MISMATCH');
+  if(!p||!/^\d{1,30}$/.test(String(p.payment_id).trim())||(typeof p.payment_id==='number'&&!Number.isSafeInteger(p.payment_id)))paymentError('PROVIDER_PAYMENT_ID_INVALID');
+  const orderRef=String(p.order_id??'').trim();if(orderRef.toLowerCase()!==expected.id.toLowerCase()&&orderRef!==expected.order_number)paymentError('PROVIDER_ORDER_MISMATCH');
+  if(String(p.pay_currency).trim().toLowerCase()!==currencies[expected.network])paymentError('PROVIDER_NETWORK_MISMATCH');
   if(decimalUnits(p.pay_amount)!==BigInt(expected.amount_atomic))paymentError('PROVIDER_AMOUNT_MISMATCH');
   const address=(await addressFor(expected.network,p.pay_address)).address;
   const suppliedExpiry=p.expiration_estimate_date||p.valid_until;
@@ -37,6 +39,11 @@ export function createNowpaymentsLiveAdapter({key,ipnSecret,reader,fetcher=fetch
   // Record a possibly mismatched remote allocation before validation, for reconciliation.
   await recordAllocation(expected.id,{provider_payment_id:String(p.payment_id||''),order_id:p.order_id,pay_currency:String(p.pay_currency||'').toLowerCase(),pay_amount:String(p.pay_amount??''),pay_address:p.pay_address,expiration_estimate_date:p.expiration_estimate_date||p.valid_until,price_currency:p.price_currency,price_amount:String(p.price_amount??'')});
   return normalize(p,expected);
+ },async restore(expected,providerId){
+  if(!/^\d{1,30}$/.test(String(providerId)))paymentError('PROVIDER_PAYMENT_ID_INVALID');
+  const p=await request('/payment/'+providerId);
+  await recordAllocation(expected.id,{provider_payment_id:String(p.payment_id||''),order_id:p.order_id,pay_currency:String(p.pay_currency||'').trim().toLowerCase(),pay_amount:String(p.pay_amount??''),pay_address:p.pay_address,expiration_estimate_date:p.expiration_estimate_date||p.valid_until});
+  return normalize(p,expected,{allowExpired:true});
  },async query(expected){
   if(!/^\d{1,30}$/.test(String(expected.provider_payment_id)))paymentError('PROVIDER_IDENTITY_MISMATCH');
   const p=await request('/payment/'+expected.provider_payment_id);const identity=await normalize(p,expected,{allowExpired:true});
@@ -44,9 +51,9 @@ export function createNowpaymentsLiveAdapter({key,ipnSecret,reader,fetcher=fetch
   return {...identity,state:p.payment_status,gross_atomic:decimalUnits(p.actually_paid||'0').toString(),fee_atomic:null,settled_atomic:null,tx_hash:p.payin_hash||p.payment_hash||null,raw_status:p.payment_status};
  },async verifyCallback(raw,headers){
   let p;try{p=JSON.parse(raw);}catch{return null;}
-  if(!await verifyIPN(ipnSecret,p,headers.get('x-nowpayments-sig'))||!uuid.test(p.order_id)||!/^\d{1,30}$/.test(String(p.payment_id))||!Object.values(currencies).includes(String(p.pay_currency).toLowerCase()))return null;
+  if(!await verifyIPN(ipnSecret,p,headers.get('x-nowpayments-sig'))||!(uuid.test(String(p.order_id))||/^WX-[A-F0-9]{24}$/.test(String(p.order_id)))||!/^\d{1,30}$/.test(String(p.payment_id))||!Object.values(currencies).includes(String(p.pay_currency).toLowerCase()))return null;
   const payload_hash=await paymentDigest(canonicalJSON(p));
-  return {request_id:p.order_id,provider_payment_id:String(p.payment_id),event_key:'np:'+String(p.payment_id)+':'+payload_hash,payload_hash};
+  return {request_id:p.order_id,order_ref:p.order_id,pay_currency:String(p.pay_currency).trim().toLowerCase(),provider_state:p.payment_status,provider_payment_id:String(p.payment_id),event_key:'np:'+String(p.payment_id)+':'+payload_hash,payload_hash};
  },async chainEvents(p){
   if(!p.tx_hash)return [];
   if(!reader)paymentError('CHAIN_RPC_NOT_CONFIGURED');

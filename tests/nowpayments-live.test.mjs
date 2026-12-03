@@ -7,8 +7,8 @@ assert.equal(decimalUnits('19.9'),19900000n);assert.equal(decimalUnits('0.000001
 let f=fixture(),p=await f.adapter.create(expected);assert.equal(p.amount_atomic,'19900000');assert.equal(Date.parse(p.expires_at),Date.parse(expected.expires_at));assert.equal(String(f.requests[0].body.pay_amount),'19.9');assert.equal(String(f.requests[0].body.price_amount),'19.9');assert.equal(f.requests[0].body.price_currency,'usdterc20');assert.equal(f.requests[0].body.pay_currency,'usdterc20');assert.equal(f.requests[0].body.order_id,id);assert.equal(f.allocations.length,1);assert.equal(f.requests[0].body.is_fixed_rate,false);
 f=fixture({expiration_estimate_date:undefined});p=await f.adapter.create(expected);assert.equal(p.provider_expires_at,null);assert.equal(Date.parse(p.expires_at),Date.parse(expected.expires_at));
 f=fixture({pay_amount:'19.900001'});await assert.rejects(f.adapter.create(expected),/PROVIDER_AMOUNT_MISMATCH/);assert.equal(f.allocations.length,1);
-f=fixture({order_id:crypto.randomUUID()});await assert.rejects(f.adapter.create(expected),/PROVIDER_IDENTITY_MISMATCH/);
-f=fixture({pay_currency:'usdttrc20'});await assert.rejects(f.adapter.create(expected),/PROVIDER_IDENTITY_MISMATCH/);
+f=fixture({order_id:crypto.randomUUID()});await assert.rejects(f.adapter.create(expected),/PROVIDER_ORDER_MISMATCH/);
+f=fixture({pay_currency:'usdttrc20'});await assert.rejects(f.adapter.create(expected),/PROVIDER_NETWORK_MISMATCH/);
 f=fixture({expiration_estimate_date:'2026-12-03T11:59:00Z'});await assert.rejects(f.adapter.create(expected),/PROVIDER_EXPIRY_UNVERIFIED/);
 f=fixture({expiration_estimate_date:'2026-12-03T11:59:00Z'});p=await f.adapter.query({...expected,provider_payment_id:'123456'});assert.equal(p.gross_atomic,'19900000');assert.equal(p.fee_atomic,null);
 assert.equal(await f.adapter.verifyCallback('{}',new Headers()),null);

@@ -50,6 +50,7 @@ export function createPaymentService({rpc,adapter=new UnconfiguredPaymentAdapter
  async function callback(raw,headers){
   requireTest();const event=await adapter.verifyCallback(raw,headers);if(!event)paymentError('INVALID_PAYMENT_SIGNATURE');
   // Verified callback is only a wake-up signal; all financial data is re-queried.
+  if(live)return rpc('zb_payment9_inbox_command',{p_action:'receive',p_data:{...event,order_ref:event.order_ref||event.request_id,source:'signed_ipn',signature_valid:true}});
   return work('enqueue',{request_id:event.request_id,provider_payment_id:event.provider_payment_id,event_key:event.event_key,payload_hash:event.payload_hash||await paymentDigest(raw),signature_valid:true});
  }
  async function drain(){

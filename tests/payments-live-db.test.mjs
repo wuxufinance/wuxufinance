@@ -6,6 +6,7 @@ try{
  await db.exec(await readFile(new URL('../server/payments-live-consent8.sql',import.meta.url),'utf8'));
  await db.exec(await readFile(new URL('../server/payments-live-expiry8.sql',import.meta.url),'utf8'));
  await db.exec(await readFile(new URL('../server/payments-live-inflight8.sql',import.meta.url),'utf8'));
+ await db.exec(await readFile(new URL('../server/payment-repair9.sql',import.meta.url),'utf8'));
  assert.equal(await scalar('select public.zb_payment8_enabled()'),false);
  await db.exec("update public.zb_settings set value=value||'{\"mode\":\"live\",\"provider\":\"nowpayments\",\"live_authorized\":true,\"merchant_verified\":true}' where key='payments_stage5';update public.zb_settings set value=value||'{\"mode\":\"live\"}' where key='fulfillment_stage6';update public.zb_settings set value=value||'{\"enabled\":true}' where key='orders_stage4';");
  assert.equal(await scalar('select public.zb_payment8_enabled()'),true);

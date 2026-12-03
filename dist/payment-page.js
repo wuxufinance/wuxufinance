@@ -1,16 +1,19 @@
+import {getLivePricing,getViewer,loginForPurchase} from './commerce-data.js?v=20261203-repair9';
+import {confirmationHTML} from './commerce-ui.js?v=20261203-repair9';
+import {selectionFor,validSKU} from './commerce-model.js?v=20261203-live8';
 import {paymentRequest,orderRequest} from './access-client.js?v=20261203-live8';
 import {api,platform} from './platform.js?v=20261203-live8';
 import {rememberLearningTarget} from './auth-ui.js?v=20261203-live8';
-import {livePaymentConfiguration,paymentClosed,paymentHTML,paymentQRPayload,paymentState,paymentWarning,remainingClock} from './payment-model.js?v=20261203-payment-fix2';
+import {livePaymentConfiguration,paymentClosed,paymentHTML,paymentQRPayload,paymentState,paymentWarning,remainingClock} from './payment-model.js?v=20261203-repair9';
 import {escapeOrder as esc} from './order-model.js?v=20261203-live8';
 import {usdtPrice} from './pricing-model.js?v=20261203-live8';
 const date=v=>v?new Date(v).toLocaleString('zh-CN'):'—';
 async function drawQR(root,p,cfg){const target=root.querySelector('[data-payment-qr]');if(!target)return;const {default:qrcode}=await import('./vendor/qrcode.mjs');const qr=qrcode(0,'M');qr.addData(paymentQRPayload(p,cfg));qr.make();target.innerHTML=qr.createSvgTag({cellSize:4,margin:4});target.querySelector('svg')?.setAttribute('aria-label',p.environment==='live'?'订单收款地址二维码（请手动核对网络及金额）':'仅隔离测试的不可转账二维码');}
-export async function mountPaymentPage(root,{request=paymentRequest,getOrder=orderRequest,session=()=>platform.sessionAvailable,identify=()=>api('status')}={}){
- let timer,number=new URLSearchParams(location.search).get('number'),currentId=new URLSearchParams(location.search).get('request'),key,autoStarted=false,chosenNetwork=null;
+export async function mountPaymentPage(root,{request=paymentRequest,getOrder=orderRequest,session=()=>platform.sessionAvailable,identify=()=>api('status'),initialNetwork='TRC20'}={}){
+ let timer,poller,number=new URLSearchParams(location.search).get('number'),currentId=new URLSearchParams(location.search).get('request'),key,autoStarted=false,chosenNetwork=initialNetwork;
  const message=e=>{const t=root.querySelector('[data-payment-message]');if(t)t.textContent=e.message;else root.innerHTML='<p role="alert">'+esc(e.message)+'</p><a href="/wuxufinance/orders/">返回我的订单</a>';};
  async function load(){
-  clearInterval(timer);root.innerHTML='<p role="status">正在验证账户、订单快照与支付状态…</p>';
+  clearInterval(timer);clearTimeout(poller);root.innerHTML='<p role="status">正在验证账户、订单快照与支付状态…</p>';
   if(!session()){rememberLearningTarget('#/account/orders');root.innerHTML='<h2>请先登录查看支付信息</h2><a class="btn" href="/wuxufinance/learn/?return=orders#/auth/login">登录并返回我的订单</a>'+paymentClosed;return;}
   await identify();if(!/^WX-[A-F0-9]{24}$/.test(number||''))throw Error('订单编号无效，请从自己的订单详情进入。');
   const [order,cfg]=await Promise.all([getOrder('get',{number}),request('config')]);
@@ -25,8 +28,18 @@ export async function mountPaymentPage(root,{request=paymentRequest,getOrder=ord
    root.querySelector('[data-payment-check]')?.addEventListener('click',async e=>{e.target.disabled=true;try{await request('check',{id:selected.id});await load();}catch(err){message(err);setTimeout(()=>{if(e.target.isConnected)e.target.disabled=false;},15000);}});
    root.querySelectorAll('[data-payment-copy]').forEach(b=>b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(b.dataset.paymentCopy==='address'?selected.address:usdtPrice(selected.amount_atomic).replace(' USDT',''));root.querySelector('[data-payment-message]').textContent='已复制，请再次核对。';}catch{root.querySelector('[data-payment-message]').textContent='复制不可用，请手动选择文本。';}}));
   }
+  if(selected&&!['confirmed','cancelled','expired'].includes(selected.state)&&root.isConnected)poller=setTimeout(()=>load().catch(message),15000);
  }
  try{await load();}catch(e){message(e);}
+}
+export async function mountProductPayment(root,{request=orderRequest,pricing=getLivePricing,viewer=getViewer,mountPayment=mountPaymentPage}={}){
+ if(new URLSearchParams(location.search).has('number'))return mountPaymentPage(root);
+ const sku=new URLSearchParams(location.search).get('sku');root.innerHTML='<p role="status">正在核对商品与账户权益…</p>';
+ try{if(!validSKU(sku))throw Error('商品不存在，请返回课程页面选择。');const user=await viewer(true);if(!user){root.innerHTML='<h2>登录后购买</h2><p>登录后返回本商品付款页面。</p><a class="btn" href="'+loginForPurchase(sku)+'">登录并返回付款</a><a class="btn" href="'+loginForPurchase(sku,true)+'">注册</a>';return;}
+ const [catalog,config]=await Promise.all([pricing(true),request('config')]);const selection=selectionFor(catalog,sku,user.summary);const internallyCovered=selection.p.type==='monthly_membership'&&user.summary.entitlements.some(e=>e.active&&e.source==='internal'&&!e.expires_at&&!e.revoked_at&&e.scope.type==='all'&&e.scope.include_future);
+ root.innerHTML=confirmationHTML(catalog,sku,user.summary,user.profile,true)+'<label>付款网络<select data-product-network><option value="TRC20">USDT-TRC20（推荐）</option><option value="ERC20">USDT-ERC20</option></select></label><label><input type="checkbox" data-payment-terms>我已阅读<a href="/wuxufinance/terms/">用户协议</a>及<a href="/wuxufinance/payment-policy/">购买和退款政策</a>，请求付款后立即提供数字内容，并确认适用法律下取消权的影响；法定救济权利不受影响。</label><button class="btn primary" data-product-pay '+(config.creation_enabled&&config.payments_enabled&&!selection.owned&&!internallyCovered?'':'disabled')+'>确认并显示付款地址</button><p role="alert" data-product-error></p>';
+ let key;root.querySelector('[data-product-pay]').onclick=async e=>{if(!root.querySelector('[data-payment-terms]').checked){root.querySelector('[data-product-error]').textContent='请先主动确认购买条款。';return;}const network=root.querySelector('[data-product-network]').value;e.target.disabled=true;try{key??=crypto.randomUUID();const result=await request('create',{sku,request_key:key,terms_accepted:true});history.replaceState(null,'',location.pathname+'?number='+encodeURIComponent(result.order.number));await mountPayment(root,{initialNetwork:network});}catch(err){root.querySelector('[data-product-error]').textContent=err.message;e.target.disabled=false;}};
+ }catch(e){root.innerHTML='<p role="alert">'+esc(e.message)+'</p><a href="/wuxufinance/courses/">返回课程中心</a>';}
 }
 export async function mountPaymentAdmin(root,{request=paymentRequest}={}){
  root.innerHTML='<h2>支付查询与异常核对</h2>'+paymentClosed+'<form class="auth-form"><label>订单编号<input name="number" maxlength="27"></label><label>交易哈希<input name="tx_hash" maxlength="66"></label><button class="btn">查询支付记录</button></form><div data-payment-admin-list></div><div data-payment-admin-detail></div><div data-payment-unmatched></div><p role="alert" data-payment-admin-error></p>';
@@ -37,4 +50,4 @@ export async function mountPaymentAdmin(root,{request=paymentRequest}={}){
  };
  root.querySelector('form').addEventListener('submit',e=>{e.preventDefault();read().catch(error);});try{await read();}catch(e){error(e);}
 }
-const root=document.querySelector('[data-payment-center]');if(root)await mountPaymentPage(root);
+const root=document.querySelector('[data-payment-center]');if(root){if(new URLSearchParams(location.search).has('sku'))await mountProductPayment(root);else await mountPaymentPage(root);}

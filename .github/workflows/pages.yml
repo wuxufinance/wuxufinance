@@ -23,6 +23,7 @@ jobs:
           npm test
           npm run test:stage8
           npm run test:live-payments
+          npm run test:payment-repair
           npm run test:orders:concurrency
           npm run test:payments:concurrency
           npm run test:fulfillment:concurrency

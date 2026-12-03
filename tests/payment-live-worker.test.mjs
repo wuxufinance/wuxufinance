@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';import {createLiveRuntime}from'../server/payments-live-runtime.mjs';
-let calls=[],tasks=[],accept=false;const app=createLiveRuntime({url:'https://test.invalid',key:'synthetic-backend-key',apiKey:'synthetic-api-key',ipnSecret:'synthetic-ipn',ethereumUrl:'https://eth.invalid',tronUrl:'https://tron.invalid',waitUntil:p=>tasks.push(p),fetcher:async(url,o)=>{calls.push(url);if(url.endsWith('/zb_auth_rate'))return Response.json({allowed:true});if(url.endsWith('/zb_payment8_worker_authorize'))return Response.json(accept);const action=JSON.parse(o.body||'{}').p_action;if(url.endsWith('/zb_payment5_worker')&&action==='claim_callbacks')return Response.json([]);if(url.endsWith('/zb_payment8_due')||url.endsWith('/zb_fulfill6_due'))return Response.json([]);if(url.endsWith('/zb_fulfill6_notify'))return Response.json(null);throw Error('UNEXPECTED_ROUTE');}});
+let calls=[],tasks=[],accept=false;const app=createLiveRuntime({url:'https://test.invalid',key:'synthetic-backend-key',apiKey:'synthetic-api-key',ipnSecret:'synthetic-ipn',ethereumUrl:'https://eth.invalid',tronUrl:'https://tron.invalid',waitUntil:p=>tasks.push(p),fetcher:async(url,o)=>{calls.push(url);if(url.endsWith('/zb_auth_rate'))return Response.json({allowed:true});if(url.endsWith('/zb_payment8_worker_authorize'))return Response.json(accept);const action=JSON.parse(o.body||'{}').p_action;if(url.endsWith('/zb_payment5_worker')&&action==='claim_callbacks')return Response.json([]);if(url.endsWith('/zb_payment9_inbox_command')||url.endsWith('/zb_payment8_due')||url.endsWith('/zb_fulfill6_due'))return Response.json([]);if(url.endsWith('/zb_fulfill6_notify'))return Response.json(null);throw Error('UNEXPECTED_ROUTE');}});
 const req=(h={})=>new Request('https://test.invalid/worker',{method:'POST',headers:h,body:'{}'});
 assert.equal((await app.reconcile(req())).status,401);assert.equal(calls.length,0);assert.equal(tasks.length,0);
 const headers={'x-wuxu-timestamp':String(Math.floor(Date.now()/1000)),'x-wuxu-signature':'0'.repeat(64)};
@@ -18,7 +18,7 @@ const tasks2=[];const runtime=createLiveRuntime({url:'https://db.invalid',key:'s
  if(url==='https://api.nowpayments.io/v1/payment'){assert.equal(b.pay_amount,79.9);assert.equal(b.price_amount,79.9);assert.equal(b.price_currency,'usdterc20');return Response.json({payment_id:1234567890,order_id:id,pay_currency:'usdterc20',pay_amount:79.9,pay_address:address});}
  if(url.endsWith('/zb_payment8_allocate')){allocations++;return new Response(null,{status:200});}
  if(url.endsWith('/zb_payment5_worker')){if(b.p_action==='bind'){bound++;return Response.json({payment:{...payment,state:'pending',address}});}if(b.p_action==='claim_callbacks')return Response.json([]);}
- if(url.endsWith('/zb_payment8_due')||url.endsWith('/zb_fulfill6_due'))return Response.json([]);
+ if(url.endsWith('/zb_payment9_inbox_command')||url.endsWith('/zb_payment8_due')||url.endsWith('/zb_fulfill6_due'))return Response.json([]);
  throw Error('UNEXPECTED_ROUTE');
 }});
 const token='test.'+Buffer.from(JSON.stringify({sub:actor,session_id:session})).toString('base64url')+'.test';

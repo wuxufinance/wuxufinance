@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';import{parseHTML}from'linkedom';import{readFile}from'node:fs/promises';
+const{window,document}=parseHTML('<html><body><main id="test"></main></body></html>');const memory=()=>{const data=new Map();return {getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,String(v)),removeItem:k=>data.delete(k)}};let moved;
+Object.assign(globalThis,{window,document,location:new URL('https://wuxufinance.github.io/wuxufinance/purchase/?sku=membership%3Asite-monthly'),localStorage:memory(),sessionStorage:memory(),CustomEvent:window.CustomEvent,history:{replaceState:(a,b,url)=>{moved=url;}}});
+const {mountProductPayment}=await import('../dist/payment-page.js');const catalog=JSON.parse(await readFile(new URL('../content/pricing-catalog.json',import.meta.url),'utf8'));catalog.checkout_enabled=true;const root=document.querySelector('#test'),summary={server_time:new Date().toISOString(),entitlements:[]};let writes=[],mounted;
+const request=async(action,data)=>{if(action==='config')return{creation_enabled:true,payments_enabled:true};writes.push({action,data});return{order:{number:'WX-'+'A'.repeat(24)}};};
+await mountProductPayment(root,{request,pricing:async()=>catalog,viewer:async()=>({profile:{role:'student'},summary}),mountPayment:async(r,opts)=>{mounted=opts;}});
+assert(root.textContent.includes('79.9 USDT'));assert(root.querySelector('[data-payment-terms]'));assert.equal(root.querySelector('[data-payment-terms]').checked,undefined);
+root.querySelector('[data-product-pay]').click();assert.equal(writes.length,0);assert(root.textContent.includes('请先主动确认'));
+root.querySelector('[data-payment-terms]').checked=true;Object.defineProperty(root.querySelector('[data-product-network]'),'value',{value:'ERC20',configurable:true});root.querySelector('[data-product-pay]').click();await new Promise(r=>setTimeout(r,0));
+assert.equal(writes.length,1);assert.equal(writes[0].data.sku,'membership:site-monthly');assert.equal(writes[0].data.terms_accepted,true);assert.equal(mounted.initialNetwork,'ERC20');assert(moved.startsWith('/wuxufinance/purchase/?number='));
+console.log(JSON.stringify({singlePageCheckoutChecks:10,productionNetworkCalls:0}));
