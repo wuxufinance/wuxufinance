@@ -1,0 +1,21 @@
+name: Public website health
+on:
+  schedule:
+    - cron: '17,47 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check-public-services:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check public site, formal prices and closed payment services
+        run: node scripts/monitor-public.mjs --output=health-result.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: public-health-result
+          path: health-result.json
+          retention-days: 14

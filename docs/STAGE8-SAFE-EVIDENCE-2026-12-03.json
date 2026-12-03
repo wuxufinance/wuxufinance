@@ -1,0 +1,84 @@
+{
+  "health": {
+    "checked_at": "2026-12-03T12:04:48.506Z",
+    "scope": "public synthetic health checks; no proof of authenticated workflows or mail delivery",
+    "results": [
+      {
+        "name": "homepage",
+        "status": 200,
+        "ok": true,
+        "ms": 13770,
+        "reason": "ok"
+      },
+      {
+        "name": "pricing",
+        "status": 200,
+        "ok": true,
+        "ms": 9794,
+        "reason": "ok"
+      },
+      {
+        "name": "access",
+        "status": 200,
+        "ok": true,
+        "ms": 3246,
+        "reason": "ok"
+      },
+      {
+        "name": "orders",
+        "status": 401,
+        "ok": true,
+        "ms": 206,
+        "reason": "ok"
+      },
+      {
+        "name": "payment",
+        "status": 200,
+        "ok": true,
+        "ms": 200,
+        "reason": "ok"
+      },
+      {
+        "name": "fulfillment",
+        "status": 200,
+        "ok": true,
+        "ms": 196,
+        "reason": "ok"
+      },
+      {
+        "name": "readonly_admin",
+        "status": 200,
+        "ok": true,
+        "ms": 224,
+        "reason": "ok"
+      }
+    ],
+    "ok": true
+  },
+  "anonymous_table_probes": {
+    "checks": 50,
+    "allDenied": true
+  },
+  "dependency_audit": {
+    "vulnerabilities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "dependencies": {
+      "prod": 4,
+      "dev": 40,
+      "optional": 9,
+      "peer": 0,
+      "peerOptional": 0,
+      "total": 43
+    }
+  },
+  "notes": [
+    "No account tokens, personal records or private course payloads included.",
+    "Simulated tests do not prove mainnet funds, SMTP delivery, full production authorization or restoration."
+  ]
+}
