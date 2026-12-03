@@ -1,0 +1,8 @@
+import assert from 'node:assert/strict';import {createNowpaymentsConnection} from '../server/nowpayments-connection.mjs';
+const req=()=>new Request('https://test.invalid/connection');let calls=0;
+let h=createNowpaymentsConnection({fetcher:()=>{throw Error('must not fetch');}});assert.equal((await h(req())).status,503);
+h=createNowpaymentsConnection({apiKey:'synthetic',allow:async()=>false,fetcher:()=>{throw Error('must not fetch');}});assert.equal((await h(req())).status,429);
+h=createNowpaymentsConnection({apiKey:'synthetic',ipnSecret:'not-a-real-secret',allow:async()=>true,fetcher:async(url,o)=>{calls++;assert.equal(url,'https://api.nowpayments.io/v1/merchant/coins');assert.equal(o.method,'GET');return Response.json({selectedCurrencies:['usdttrc20'],private_field:'DO_NOT_EXPOSE'});}});
+const both=await Promise.all([h(req()),h(req())]);assert.equal(calls,1);let body=await both[0].json();assert.equal(body.connected,true);assert.equal(body.live_payments,false);assert(!JSON.stringify(body).includes('DO_NOT_EXPOSE'));assert(!JSON.stringify(body).includes('synthetic'));assert.equal((await h(new Request('https://test.invalid/connection',{method:'POST'}))).status,405);assert.equal((await h(new Request('https://test.invalid/connection?key=x'))).status,400);
+h=createNowpaymentsConnection({apiKey:'synthetic',allow:async()=>true,fetcher:async()=>Response.json({error:'SECRET_STACK'},{status:401})});body=await(await h(req())).json();assert.equal(body.code,'MERCHANT_API_AUTH_REJECTED');assert(!JSON.stringify(body).includes('SECRET_STACK'));
+console.log(JSON.stringify({connectionChecks:13,providerCallsMocked:true,paymentsCreated:0}));
