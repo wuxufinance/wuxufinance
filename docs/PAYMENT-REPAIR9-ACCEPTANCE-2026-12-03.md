@@ -51,7 +51,7 @@ active属于旧商品路径；catalog_enabled是当前目录及订单创建的�
 
 ## 验证与限制
 
-- 专项数据库隔离检查25项，单页购买DOM交互10项，合法签名收件箱链路10项；主网转账0。单次运行时空响应回归通过。
+- 专项数据库隔离检查、单页购买DOM交互、合法签名收件箱链路；主网转账0。单次运行时空响应回归通过。
 - 原全套测试、43讲课程内容审计与78个公开页面SEO检查通过。新专项测试纳入CI。
 - 生产新增收件箱RLS开启；anon/authenticated不能执行新增高权限命令。正式配置仍live，定时核对任务运行记录成功。
 - 自动审批拒绝了手动触发生产核对任务这一检查；改为只读查看既有cron运行记录，没有换路径强行触发。
@@ -61,7 +61,7 @@ active属于旧商品路径；catalog_enabled是当前目录及订单创建的�
 
 ## 发布与回滚
 
-代码和页面提交以本记录所在Git提交为准；发布后再记录实际版本。数据库增量：payment9_probe_control、payment_repair9_durable_inbox、operations_repair9_bounded_restore、operations_repair9_visibility、operations_repair9_real_status。数据库变更均不删除历史业务数据。
+代码和页面提交以本记录所在Git提交为准；发布后再记录实际版本。数据库增量：payment9_probe_control、payment_repair9_durable_inbox、operations_repair9_bounded_restore、operations_repair9_visibility、operations_repair9_real_status、payment_repair9_existing_allocation_recovery。数据库变更均不删除历史业务数据。
 
 回滚仅管理写功能：将operations_stage7.mode设为read_only；保留审计。代码以普通revert回退此次提交；回调收件箱及真实分配不能删除。正式支付状态依用户要求不关闭。若发生实际付款，不恢复旧整库快照而丢失新增资金和权益记录。
 
