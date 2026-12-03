@@ -28,7 +28,7 @@ export function createOperationsHandler({url,key,fetcher=fetch,allowedOrigins=['
    actor=user.id;session=claims.session_id;if(!uuid.test(actor)||user.is_anonymous||claims.sub!==actor||!uuid.test(session))throw Error('AUTH_REQUIRED');
    const params={p_actor:actor,p_session:session};
    if(b.action==='announcements'){const rate=await rpc('zb_auth_rate',{p_buckets:['ops7:bulletins:'+actor],p_limits:[30],p_seconds:[60]});if(!rate.allowed)throw Error('RATE_LIMIT');return reply(await rpc('zb_ops7_announcements_for_user',params));}
-   await rpc('zb_ops7_command',{...params,p_action:'session',p_data:{}});
+   await rpc('zb_ops7_read',{...params,p_action:'session',p_data:{}});
    if(!mfa&&user.factors?.some(f=>f.status==='verified')&&claims.aal!=='aal2')throw Error('MFA_REQUIRED');
    const rate=await rpc('zb_auth_rate',{p_buckets:['ops7:'+actor+':'+(write?'write':'read')],p_limits:[mfa?6:write?10:90],p_seconds:[60]});if(!rate.allowed)throw Error('RATE_LIMIT');
    if(mfa){
@@ -52,7 +52,7 @@ export function createOperationsHandler({url,key,fetcher=fetch,allowedOrigins=['
     try{return reply(await rpc('zb_ops7_command',{...params,p_action:b.action,p_data:b.data,p_reauthenticated:true}));}
     finally{if(fresh?.access_token)try{await remote('/auth/v1/logout?scope=local',undefined,'Bearer '+fresh.access_token,'POST');}catch{/* Never expose or retain the temporary token. */}}
    }
-   return reply(await rpc('zb_ops7_command',{...params,p_action:b.action,p_data:b.data,p_reauthenticated:false}));
+   return reply(await rpc('zb_ops7_read',{...params,p_action:b.action,p_data:b.data}));
   }catch(e){
    const code=known.find(k=>String(e.message).includes(k))||'SERVICE_UNAVAILABLE';
    if(actor&&session)try{await rpc('zb_auth_log',{p_user:actor,p_session:session,p_event:'operations7_denied',p_success:false,p_browser:'',p_device:'',p_network:'',p_reason:code});}catch{}

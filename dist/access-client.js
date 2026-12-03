@@ -28,6 +28,6 @@ export async function fulfillmentRequest(action,data={}){
 
 export async function operationsRequest(action,data={},current_password){
  const token=await getToken();if(!token)throw Error('请先登录。');
- let response;try{response=await fetch(config.supabaseUrl+'/functions/v1/operations-service',{method:'POST',headers:{'Content-Type':'application/json',apikey:config.publishableKey,Authorization:'Bearer '+token},cache:'no-store',signal:AbortSignal.timeout(20000),body:JSON.stringify({action,data,...(current_password?{current_password}:{})})});}catch{throw Error('管理服务连接异常，请稍后重试。');}
+ let response;try{const service=['session','statistics','dashboard','config','list','detail','announcements'].includes(action)?'operations-readonly-service':'operations-service';response=await fetch(config.supabaseUrl+'/functions/v1/'+service,{method:'POST',headers:{'Content-Type':'application/json',apikey:config.publishableKey,Authorization:'Bearer '+token},cache:'no-store',signal:AbortSignal.timeout(20000),body:JSON.stringify({action,data,...(current_password?{current_password}:{})})});}catch{throw Error('管理服务连接异常，请稍后重试。');}
  let value;try{value=await response.json();}catch{throw Error('管理服务返回异常，请稍后重试。');}if(!response.ok)throw Object.assign(Error(value.error||'操作未执行。'),{code:value.code});return value;
 }

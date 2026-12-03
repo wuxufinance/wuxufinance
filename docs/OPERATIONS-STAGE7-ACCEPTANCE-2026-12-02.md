@@ -1,5 +1,25 @@
 # 戊戌第七阶段开发及部分发布验收记录（2026-12-02）
 
+## 2026-12-03最新只读发布记录（优先于下方历史状态）
+
+本次用户确认“不影响使用就可以”后，保留现有网站页面、原operations-service v2和全部业务写命令。广泛替换zb_ops7_command的迁移以及替换完整原Edge服务仍被自动审批拒绝，均未强行发布。
+
+采取实质缩小范围的实现：
+
+- 已应用迁移 `20261203095503_operations_stage7_readonly_reports`（对应server/operations-stage7-readonly-reports.sql），仅更新查询投影、统计、索引并新增受保护只读查询/本账户公告查询函数；不替换业务写函数，不应用cutover。
+- 已新增独立 `operations-readonly-service` v1，ACTIVE，bundle SHA256 `6198443b1ff66b924dcac6512337f77d20841c96fc4e1c567cad1c0d3e13d87a`。仅支持session、config、statistics/dashboard、list/detail、announcements；没有密码、MFA绑定、价格、角色、授权、退款或系统开关写路由。保留现有operations-service v2。
+- 原生产管理命令 `zb_ops7_command` 发布前后定义MD5均为 `e2d29e9c609eb1420c05e458911bc3da`，确认未被替换。新增RPC仅service_role可执行，浏览器anon/authenticated无直接执行权限。
+- 新增44项只读数据库测试、21项只读HTTP边界测试通过；验证不支持的写操作在进入数据库前拒绝，角色由数据库实时核验，MFA要求和用户/会话绑定保持。2026-12-03完整npm test本地通过，43课课程审计issues=[]；线上课程、工具、下载与评分回归通过。云端CI运行仍未确认，不能将本地通过写作云端CI通过。
+- 正式模式保持operations=read_only，orders=false，payments=off，fulfillment=off；商品行哈希与升级前一致，正式订单/支付/购买记录仍0。
+- 前端gh-pages仍为第六阶段 `00abe76ef14ca791824329ce5959d54d138d8de3`。新版后台界面和用户端公告组件尚未发布；真实管理员浏览器/MFA/移动端验收未完成。不能将API及SQL发布写成新后台界面已上线，不能将本阶段整体标记通过。
+- 新增客户端代码对查询使用独立只读接口，既有管理/MFA调用仍指向原服务；该客户端路由调整仅保存于源代码，尚未部署前端。
+- 含退款累计额度等写命令改进的 `operations-stage7-reports-notices.sql` 仍为未批准的待发布文件。不得用该整包文件重放本次只读发布。原来的“补充后端整体未发布”状态仅为历史，现已有上述实质只读部分发布。
+- 回滚：现有operations-stage7-rollback.sql已补充撤销新只读RPC及本账户公告RPC的service_role执行权限，可停用独立只读Edge；保留数据与历史，不删除课程、用户或财务记录。该回滚用于关闭新增入口，不声称已还原全部索引或完成物理数据库恢复。
+
+线上独立接口GET=200，统计及本账户公告匿名查询=401，价格/角色/授权/退款/MFA写请求=400。Supabase安全审查仍只有既有的泄漏密码保护关闭warning，未擅自变更安全套餐。
+
+以下39项及“生产补充发布待确认”段保留2026-12-02历史背景；与本节冲突时，以本节实际只读发布记录为准。真实支付、真实退款、管理写操作切换仍不在本次发布范围。
+
 结论：部分完成，不能标记为第七阶段整体通过。新增只读数据库结构及受保护查询接口已发布；新版界面、管理写操作、旧接口权限切换尚未发布。正式下单、支付、自动授权、会员续费和资金退款继续关闭。未进入第八阶段。
 
 核心课程采用用户最后明确确认的“专业个人投资者与长期财富管理实战课程”；基金经理课程保留独立课程及19.9/399 USDT价格。本次没有重命名课程或更改既定价格。
@@ -171,3 +191,5 @@
 ## 生产补充发布待确认
 
 自动审批拒绝了 `server/operations-stage7-reports-notices.sql`，理由是它持久替换生产管理员命令/统计函数，而审批认为当前授权只覆盖只读部分。没有通过execute_sql、改名迁移或其他方式绕过。该文件以及对应operations-api.mjs v3只保存在Git，待用户明确批准该增量后再应用。即使批准，这次增量也不应用operations-stage7-cutover.sql，不修改read_only、不开放交易、不执行任何资金转移。
+
+新增只读发布文件：`server/operations-stage7-readonly-reports.sql`、`server/operations-readonly-api.mjs`、`server/operations-readonly-index.ts`、`tests/operations-readonly-stage7.test.mjs`、`tests/operations-readonly-api-stage7.test.mjs`。已更新客户端查询路由、全量测试命令、验收记录及回滚权限清单。
