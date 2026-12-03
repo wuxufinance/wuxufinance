@@ -71,3 +71,12 @@ active属于旧商品路径；catalog_enabled是当前目录及订单创建的�
 2. 如需核验原历史IPN，在NOWPayments原付款详情点击IPN Send重发一次；无需转账。历史仅留哈希的通知不能由网站自行恢复原始字段。
 
 没有要求重新注册商户、重配已经有效的密钥、配置陌生钱包或执行资金测试。
+
+## 实际发布补充（18:33 UTC之后核对）
+
+- 功能代码：`2e13b89d8eaefb832a35b9aa676a12620afe7f7f`，验证工作流`47175045857`成功。
+- Pages：`a2fa85048fea9fb2823ed77c398c05d24a1361ad`，部署工作流`47174225290`成功。付款、商品、运营模块和两个入口HTML线上200，内容逐字与发布文件一致。
+- 生产服务版本：payment-service v8、stage5-payment-webhook v7、fulfillment-service v7、payment8-reconcile v5、operations-service v5。
+- 公开健康7项通过；未登录调用管理、付款、支付回调均401。免费工具、免费Excel、评分仍可用，未授权付费工具/模型/下载403；未公开答案。
+- 现有分配记录的定时恢复实际运行：4条主动查询任务均进入held/PROVIDER_AMOUNT_MISMATCH。它们已找到原记录并完成金额核对，不是付款成功；商业购买及链上交易记录仍0。
+- 收件箱普通角色SELECT及高权限命令执行权限均false；RLS为true。正式支付仍live，管理员范围为admin_enabled。未改变正式价格或课程核心定位。
