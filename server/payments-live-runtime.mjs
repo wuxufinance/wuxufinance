@@ -5,7 +5,7 @@ import {createFulfillmentService} from './fulfillment-service.mjs';
 import {createStage5Handlers} from './payment-api.mjs';
 import {createFulfillmentHandler} from './fulfillment-api.mjs';
 export function createLiveRuntime({url,key,apiKey,ipnSecret,ethereumUrl,tronUrl,tronKey,fetcher=fetch,waitUntil=()=>{}}){
- const remote=async(path,body)=>{const r=await fetcher(url+path,{method:body===undefined?'GET':'POST',headers:{apikey:key,Authorization:'Bearer '+key,'Content-Type':'application/json'},...(body===undefined?{}:{body:JSON.stringify(body)}),signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('BACKEND_UNAVAILABLE');return r.json();};
+ const remote=async(path,body)=>{const r=await fetcher(url+path,{method:body===undefined?'GET':'POST',headers:{apikey:key,Authorization:'Bearer '+key,'Content-Type':'application/json'},...(body===undefined?{}:{body:JSON.stringify(body)}),signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('BACKEND_UNAVAILABLE');const raw=await r.text();return raw?JSON.parse(raw):null;};
  const rpc=(name,data)=>remote('/rest/v1/rpc/'+name,data);
  const reader=createTransferReader({ethereumUrl,tronUrl,tronKey,fetcher});
  const adapter=createNowpaymentsLiveAdapter({key:apiKey,ipnSecret,reader,fetcher,callbackUrl:'https://rplkepzclatvshvzjejz.supabase.co/functions/v1/stage5-payment-webhook',recordAllocation:(p_id,p_payment)=>rpc('zb_payment8_allocate',{p_id,p_payment})});

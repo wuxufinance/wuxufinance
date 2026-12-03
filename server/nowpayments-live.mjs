@@ -14,7 +14,7 @@ export function createNowpaymentsLiveAdapter({key,ipnSecret,reader,fetcher=fetch
  if(callbackUrl!=='https://rplkepzclatvshvzjejz.supabase.co/functions/v1/stage5-payment-webhook')paymentError('INVALID_CALLBACK_URL');
  async function request(path,body){
   if(!key?.trim())paymentError('PROVIDER_NOT_CONFIGURED');
-  const r=await fetcher('https://api.nowpayments.io/v1'+path,{method:body?'POST':'GET',redirect:'error',headers:{'x-api-key':key.trim(),'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(15000)});
+  const r=await fetcher('https://api.nowpayments.io/v1'+path,{method:body?'POST':'GET',redirect:'error',headers:{'x-api-key':key.trim(),'Content-Type':'application/json'},...(body?{body:JSON.stringify(body).replace(/"(price_amount|pay_amount)":"([0-9]+(?:\.[0-9]+)?)"/g,'"$1":$2')}:{}),signal:AbortSignal.timeout(15000)});
   if(!r.ok)paymentError('PROVIDER_REQUEST_FAILED');try{return await r.json();}catch{paymentError('INVALID_PROVIDER_RESPONSE');}
  }
  async function normalize(p,expected,{allowExpired=false}={}){
@@ -32,13 +32,8 @@ export function createNowpaymentsLiveAdapter({key,ipnSecret,reader,fetcher=fetch
   if(!ipnSecret?.trim())paymentError('PROVIDER_NOT_CONFIGURED');
   if(!reader)paymentError('CHAIN_RPC_NOT_CONFIGURED');
   await reader.metadata(expected.network);
-  // Fetch a current indicative USD conversion for provider metadata; never assume 1 USDT = 1 USD.
-  // Explicit pay_amount remains the authoritative amount, checked against the returned allocation.
-  const estimate=await request('/estimate?amount=1&currency_from=usd&currency_to='+currencies[expected.network]);
-  if(estimate.currency_from!=='usd'||estimate.currency_to!==currencies[expected.network])paymentError('PROVIDER_QUOTE_MISMATCH');
-  const perDollar=decimalUnits(estimate.estimated_amount,12);if(perDollar<=0n)paymentError('PROVIDER_QUOTE_MISMATCH');
-  const usdMicros=(BigInt(expected.amount_atomic)*1000000000000n+perDollar-1n)/perDollar;
-  const p=await request('/payment',{price_amount:atomicText(usdMicros.toString()),price_currency:'usd',pay_amount:atomicText(expected.amount_atomic),pay_currency:currencies[expected.network],order_id:expected.id,order_description:'WUXU FINANCE '+expected.order_number,ipn_callback_url:callbackUrl,is_fixed_rate:true,is_fee_paid_by_user:false});
+  // Same-token pricing avoids a USD conversion changing the fixed USDT order amount.
+  const p=await request('/payment',{price_amount:atomicText(expected.amount_atomic),price_currency:currencies[expected.network],pay_amount:atomicText(expected.amount_atomic),pay_currency:currencies[expected.network],order_id:expected.id,order_description:'WUXU FINANCE '+expected.order_number,ipn_callback_url:callbackUrl,is_fixed_rate:false,is_fee_paid_by_user:false});
   // Record a possibly mismatched remote allocation before validation, for reconciliation.
   await recordAllocation(expected.id,{provider_payment_id:String(p.payment_id||''),order_id:p.order_id,pay_currency:String(p.pay_currency||'').toLowerCase(),pay_amount:String(p.pay_amount??''),pay_address:p.pay_address,expiration_estimate_date:p.expiration_estimate_date||p.valid_until,price_currency:p.price_currency,price_amount:String(p.price_amount??'')});
   return normalize(p,expected);
