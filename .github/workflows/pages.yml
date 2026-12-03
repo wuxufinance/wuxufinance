@@ -22,6 +22,7 @@ jobs:
           node --check dist/public-tools.js
           npm test
           npm run test:stage8
+          npm run test:live-payments
           npm run test:orders:concurrency
           npm run test:payments:concurrency
           npm run test:fulfillment:concurrency

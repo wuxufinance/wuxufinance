@@ -9,6 +9,8 @@ jobs:
   check-public-services:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    env:
+      EXPECTED_PAYMENT_MODE: live
     steps:
       - uses: actions/checkout@v4
       - name: Check public site, formal prices and closed payment services

@@ -1,8 +1,8 @@
 // No payment, wallet or refund execution. All processing requires an isolated backend.
 export function createFulfillmentService({rpc,environment='production',revalidate}={}){
- const requireTest=()=>{if(environment!=='isolated_test'||typeof revalidate!=='function')throw Error('FULFILLMENT_CLOSED');};
+ const requireTest=()=>{if(!['isolated_test','live'].includes(environment)||typeof revalidate!=='function')throw Error('FULFILLMENT_CLOSED');};
  const command=async(actor,session,action,data={})=>{
-  if(action==='admin_retry'&&environment!=='isolated_test')throw Error('FULFILLMENT_CLOSED');
+  if(action==='admin_retry'&&!['isolated_test','live'].includes(environment))throw Error('FULFILLMENT_CLOSED');
   return rpc('zb_fulfill6_command',{p_actor:actor,p_session:session,p_action:action,p_data:data});
  };
  async function drain(){

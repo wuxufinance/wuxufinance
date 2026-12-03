@@ -15,7 +15,8 @@
     "test:orders:concurrency": "ORDERS_REAL_POSTGRES=1 node tests/orders-stage4.test.mjs",
     "test:payments:concurrency": "PAYMENT_REAL_POSTGRES=1 node tests/payments-stage5.test.mjs",
     "test:fulfillment:concurrency": "FULFILLMENT_REAL_POSTGRES=1 node tests/fulfillment-stage6.test.mjs",
-    "test:stage8": "node tests/stage8-safety.test.mjs && node tests/stage8-legacy-boundary.test.mjs && node tests/stage8-history.test.mjs && node tests/nowpayments-connection.test.mjs"
+    "test:stage8": "node tests/stage8-safety.test.mjs && node tests/stage8-legacy-boundary.test.mjs && node tests/stage8-history.test.mjs && node tests/nowpayments-connection.test.mjs",
+    "test:live-payments": "node tests/nowpayments-live.test.mjs && node tests/payments-live-db.test.mjs && node tests/payment-live-ui.test.mjs && node tests/payment-live-worker.test.mjs"
   },
   "dependencies": {
     "katex": "0.19.1",

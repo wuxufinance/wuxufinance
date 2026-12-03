@@ -1,7 +1,7 @@
-import {orderRequest} from './access-client.js?v=20261202-stage7';
-import {rememberLearningTarget} from './auth-ui.js?v=20261202-stage7';
-import {api,platform} from './platform.js?v=20261202-stage7';
-import {orderListHTML,orderDetailHTML,remainingClock,escapeOrder as esc,orderPolicy} from './order-model.js?v=20261202-stage7';
+import {orderRequest,paymentRequest} from './access-client.js?v=20261203-live8';
+import {rememberLearningTarget} from './auth-ui.js?v=20261203-live8';
+import {api,platform} from './platform.js?v=20261203-live8';
+import {orderListHTML,orderDetailHTML,remainingClock,escapeOrder as esc,orderPolicy} from './order-model.js?v=20261203-live8';
 const base=new URL('./',import.meta.url);
 export async function mountOrders(root,{detail=false,admin=false,request=orderRequest}={}){
  if(!root)return;
@@ -12,13 +12,17 @@ export async function mountOrders(root,{detail=false,admin=false,request=orderRe
   const filters=admin?Object.fromEntries(new FormData(root.querySelector('form')).entries()):{};
   if(detail){
    if(!/^WX-[A-F0-9]{24}$/.test(number||''))throw Error('订单编号无效，请从我的订单进入。');
-   const result=await request('get',{number});root.innerHTML=orderDetailHTML(result.order);
+   const result=await request('get',{number});root.innerHTML=orderDetailHTML(result.order,{payments_enabled:result.payments_enabled===true});
+   if(result.payments_enabled){
+    const form=document.createElement('form');form.className='auth-form';form.innerHTML='<h3>退款及异常款项核对</h3><p>只有已核实到账的款项才可进入退款审核。</p><label>说明申请原因<textarea name="reason" minlength="3" maxlength="1000" required></textarea></label><button class="btn" type="submit">提交退款审核申请</button><p role="status"></p><p>提交申请不代表已退款，不会直接撤销课程权益。实际退款须人工审核、验证退款网络及地址后执行。</p>';root.append(form);
+    form.addEventListener('submit',async e=>{e.preventDefault();const b=form.querySelector('button');b.disabled=true;try{await paymentRequest('refund_request',{number,reason:form.elements.reason.value});form.querySelector('[role="status"]').textContent='申请已记录，等待人工审核；资金尚未退回。';}catch(err){form.querySelector('[role="status"]').textContent=err.code==='PAYMENT_NOT_FOUND'?'当前尚无已核实到账款项，请先查询到账状态。':err.message;b.disabled=false;}});
+   }
    const el=root.querySelector('[data-order-countdown]');
    if(el){const seconds=remainingClock(result.order.remaining_seconds),tick=()=>{if(!root.isConnected){clearInterval(timer);return;}const n=seconds();el.textContent=Math.floor(n/60)+'分'+String(n%60).padStart(2,'0')+'秒';if(n===0){clearInterval(timer);const b=root.querySelector('[data-order-cancel]');if(b)b.disabled=true;el.textContent='有效期已到，正在向服务端核验…';load().catch(showError);}};tick();if(seconds()>0)timer=setInterval(tick,1000);}
    root.querySelector('[data-order-cancel]')?.addEventListener('click',async e=>{e.target.disabled=true;try{await request('cancel',{number});await load();}catch(err){showError(err);e.target.disabled=false;}});return;
   }
   const data=await request(admin?'admin_list':'list',{status,offset,...filters});
-  const html='<p>'+(!data.creation_enabled?'订单创建尚未开放。':'订单创建已由服务端开放；当前付款仍关闭。')+'</p>'+orderPolicy+'<label>订单状态 <select data-order-filter>'+[['all','全部订单'],['pending','待支付'],['cancelled','已取消'],['expired','已过期'],['payment_received','付款已核验'],['completed','购买与授权已完成'],['refunded','已退款'],['payment_review','待核对']].map(([v,t])=>'<option value="'+v+'" '+(status===v?'selected':'')+'>'+t+'</option>').join('')+'</select></label><div data-order-list>'+orderListHTML(data.orders)+'</div><div class="actions">'+(offset>0?'<button class="btn" data-page="'+Math.max(0,offset-50)+'">上一页</button>':'')+(data.orders.length===50?'<button class="btn" data-page="'+(offset+50)+'">下一页</button>':'')+'</div><p role="alert" data-order-error></p>';
+  const html='<p>'+(!data.creation_enabled?'订单创建尚未开放。':data.payments_enabled?'订单创建与USDT付款已开放。':'订单创建已由服务端开放；当前付款仍关闭。')+'</p>'+(data.payments_enabled?'<p>订单不代表到账，请在对应订单中选择网络并核对付款信息。</p>':orderPolicy)+'<label>订单状态 <select data-order-filter>'+[['all','全部订单'],['pending','待支付'],['cancelled','已取消'],['expired','已过期'],['payment_received','付款已核验'],['completed','购买与授权已完成'],['refunded','已退款'],['payment_review','待核对']].map(([v,t])=>'<option value="'+v+'" '+(status===v?'selected':'')+'>'+t+'</option>').join('')+'</select></label><div data-order-list>'+orderListHTML(data.orders)+'</div><div class="actions">'+(offset>0?'<button class="btn" data-page="'+Math.max(0,offset-50)+'">上一页</button>':'')+(data.orders.length===50?'<button class="btn" data-page="'+(offset+50)+'">下一页</button>':'')+'</div><p role="alert" data-order-error></p>';
   if(admin){root.querySelector('[data-admin-order-results]').innerHTML=html;for(const [i,a]of [...root.querySelectorAll('[data-order-list] a')].entries())a.addEventListener('click',e=>{e.preventDefault();adminDetail(data.orders[i].number).catch(showError);});}
   else root.innerHTML=html;
   root.querySelector('[data-order-filter]').addEventListener('change',e=>load(e.target.value).catch(showError));

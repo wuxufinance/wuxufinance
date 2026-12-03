@@ -53,7 +53,7 @@ try{
  check(markup.includes('disabled')&&markup.includes('购买服务尚未开放')&&!markup.includes('type=\"submit\"'),'no usable purchase control');
  check(lessonMarkup.includes('永久免费试听')&&lessonMarkup.includes('0 USDT'),'preview page pricing');
  check(renderPricing(data,'lesson','1002').includes('9.9 USDT'),'published paid lesson exact price');
- assert.throws(()=>validatePricingCatalog({...data,checkout_enabled:true}));checks++;
+ assert.throws(()=>validatePricingCatalog({...data,checkout_enabled:"true"}));checks++;
  let readCalls=0;const handler=createPricingHandler({url:'https://isolated.invalid',key:'isolated-not-a-real-key',fetcher:async(url,opts)=>{assert.equal(url,'https://isolated.invalid/rest/v1/rpc/zb_public_pricing_catalog');assert.equal(opts.body,'{}');readCalls++;return Response.json(await get());}});
  check((await handler(new Request('https://isolated.invalid/?price=1&action=buy'))).status===200,'public read-only endpoint does not dispatch query actions');
  check((await handler(new Request('https://isolated.invalid/',{method:'POST',body:'{\"price\":1}'}))).status===405&&readCalls===1,'write methods rejected before database request');

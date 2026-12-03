@@ -1,0 +1,2 @@
+import {createLiveRuntime} from './payments-live-runtime.mjs';
+export const liveRuntime=createLiveRuntime({url:Deno.env.get('SUPABASE_URL')!,key:Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,apiKey:Deno.env.get('NOWPAYMENTS_API_KEY'),ipnSecret:Deno.env.get('NOWPAYMENTS_IPN_SECRET'),ethereumUrl:Deno.env.get('ETHEREUM_RPC_URL')||'https://eth.drpc.org',tronUrl:Deno.env.get('TRON_RPC_URL')||'https://api.trongrid.io',tronKey:Deno.env.get('TRONGRID_API_KEY'),waitUntil:p=>EdgeRuntime.waitUntil(p)});

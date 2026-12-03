@@ -472,7 +472,7 @@
     "file": "terms/index.html",
     "url": "https://wuxufinance.github.io/wuxufinance/terms/",
     "title": "用户协议：账户、课程权限与学习服务规则",
-    "description": "戊戌金融学习网站的账户使用、课程授权、学习记录和安全规则。说明邮箱未经验证、暂不提供密码找回，以及当前没有在线付款或结算。",
+    "description": "戊戌金融学习网站的账户使用、课程授权、学习记录和安全规则。说明邮箱未经验证、暂不提供密码找回，以及订单、USDT付款与授权的实际开放状态。",
     "lastmod": "2026-11-29"
   },
   {
@@ -487,8 +487,8 @@
     "path": "payment-policy/",
     "file": "payment-policy/index.html",
     "url": "https://wuxufinance.github.io/wuxufinance/payment-policy/",
-    "title": "USDT购买说明：支付关闭、课程权益与月度会员规则",
-    "description": "戊戌当前只展示课程与月度会员的正式USDT价格和购买确认信息。支付服务尚未开放，不提供收款地址、订单、充值或自动扣款；会员有效期为30天。",
+    "title": "USDT课程购买、月度会员与退款说明",
+    "description": "课程统一USDT计价，说明单讲、整套及30天月度会员权益、TRC20/ERC20网络风险与人工退款流程。实际购买状态以服务端为准。",
     "lastmod": "2026-11-29"
   },
   {
@@ -510,8 +510,8 @@
     "path": "purchase/",
     "file": "purchase/index.html",
     "url": "https://wuxufinance.github.io/wuxufinance/purchase/",
-    "title": "课程与月度会员购买信息确认：支付尚未开放",
-    "description": "登录后核对所选单讲、整套课程或月度会员的后台正式价格与已有权益。本页面仅确认购买信息，不创建订单、不收款、不自动授予课程权限。",
+    "title": "课程与月度会员购买确认",
+    "description": "登录后核对所选单讲、整套课程或月度会员的后台正式价格与已有权益。核对商品与条款后创建订单；到账核验通过后处理课程权益。",
     "privatePage": true
   },
   {
@@ -519,7 +519,7 @@
     "file": "orders/index.html",
     "url": "https://wuxufinance.github.io/wuxufinance/orders/",
     "title": "我的订单",
-    "description": "登录后安全查询自己的订单列表，按待支付、已取消或已过期筛选。正式订单创建与付款尚未开放。",
+    "description": "登录后安全查询自己的订单列表，按待支付、已取消或已过期筛选。购买开放状态以可信后端为准。",
     "privatePage": true
   },
   {
@@ -527,15 +527,15 @@
     "file": "order/index.html",
     "url": "https://wuxufinance.github.io/wuxufinance/order/",
     "title": "订单详情",
-    "description": "登录后核对所属订单的商品及价格快照、创建时间、到期时间和状态。付款尚未开放，订单不会自动授予课程权限。",
+    "description": "登录后核对所属订单的商品及价格快照、创建时间、到期时间和状态。订单创建不等于到账，须经过支付核验和授权。",
     "privatePage": true
   },
   {
     "path": "payment/",
     "file": "payment/index.html",
     "url": "https://wuxufinance.github.io/wuxufinance/payment/",
-    "title": "USDT支付信息：正式收款尚未开放",
-    "description": "登录后核对自己的订单金额、支付服务状态及USDT网络说明。正式支付尚未开放，本页面不提供未经验证的收款地址或二维码，不自动开通课程。",
+    "title": "USDT订单支付信息",
+    "description": "登录后核对自己的订单金额、支付服务状态及USDT网络说明。仅展示服务端分配并核对的订单付款信息，到账须经可信服务端验证。",
     "privatePage": true
   },
   {

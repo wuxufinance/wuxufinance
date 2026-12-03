@@ -8,7 +8,7 @@ export function createPricingHandler({url,key,fetcher=fetch}){
    const r=await fetcher(url+'/rest/v1/rpc/zb_public_pricing_catalog',{method:'POST',headers:{apikey:key,Authorization:'Bearer '+key,'Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(5000)});
    if(!r.ok)throw Error('catalog unavailable');
    const data=await r.json();
-   if(data.version!==1||data.stage!==1||data.currency!=='USDT'||data.checkout_enabled!==false||!Array.isArray(data.products))throw Error('invalid catalog');
+   if(data.version!==1||data.stage!==1||data.currency!=='USDT'||typeof data.checkout_enabled!=='boolean'||!Array.isArray(data.products))throw Error('invalid catalog');
    return req.method==='HEAD'?new Response(null,{headers}):Response.json(data,{headers});
   }catch{return Response.json({code:'PRICING_UNAVAILABLE'},{status:503,headers});}
  };
