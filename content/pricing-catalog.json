@@ -16,27 +16,27 @@
       "series_price_atomic": "0"
     },
     {
+      "id": "personal-wealth",
+      "name": "专业个人投资者与长期财富管理实战课程",
+      "enabled": true,
+      "is_free": false,
+      "flagship": true,
+      "product_id": "19f5eed0-a6a3-42be-aa88-f0a9788cce57",
+      "purchasable": true,
+      "planned_lessons": 30,
+      "first_lesson_free": true,
+      "published_lessons": 2,
+      "lesson_price_atomic": "19900000",
+      "series_price_atomic": "399000000"
+    },
+    {
       "id": "fund-management",
       "name": "专业基金经理与资产管理实战课程",
       "enabled": true,
       "is_free": false,
       "flagship": false,
       "product_id": "568a89b2-3a34-40f3-8892-79a7bbf6d13a",
-      "purchasable": false,
-      "planned_lessons": 30,
-      "first_lesson_free": true,
-      "published_lessons": 0,
-      "lesson_price_atomic": "19900000",
-      "series_price_atomic": "399000000"
-    },
-    {
-      "id": "valuation-modeling",
-      "name": "企业估值与并购建模实战课程",
-      "enabled": true,
-      "is_free": false,
-      "flagship": false,
-      "product_id": "f14eb3c4-9634-4a3a-965e-6899b3675627",
-      "purchasable": false,
+      "purchasable": true,
       "planned_lessons": 30,
       "first_lesson_free": true,
       "published_lessons": 0,
@@ -50,7 +50,7 @@
       "is_free": false,
       "flagship": false,
       "product_id": "b4944af3-18d1-47d8-bae4-7154b5f5d584",
-      "purchasable": false,
+      "purchasable": true,
       "planned_lessons": 30,
       "first_lesson_free": true,
       "published_lessons": 1,
@@ -58,16 +58,16 @@
       "series_price_atomic": "259000000"
     },
     {
-      "id": "personal-wealth",
-      "name": "专业个人投资者与长期财富管理实战课程",
+      "id": "valuation-modeling",
+      "name": "企业估值与并购建模实战课程",
       "enabled": true,
       "is_free": false,
-      "flagship": true,
-      "product_id": "19f5eed0-a6a3-42be-aa88-f0a9788cce57",
-      "purchasable": false,
+      "flagship": false,
+      "product_id": "f14eb3c4-9634-4a3a-965e-6899b3675627",
+      "purchasable": true,
       "planned_lessons": 30,
       "first_lesson_free": true,
-      "published_lessons": 2,
+      "published_lessons": 0,
       "lesson_price_atomic": "9900000",
       "series_price_atomic": "199000000"
     }
@@ -573,8 +573,8 @@
       "published": true,
       "series_id": "personal-wealth",
       "product_id": "f73fda4f-007c-4ba2-b2bc-5ba90ee882cc",
-      "purchasable": false,
-      "price_atomic": "9900000",
+      "purchasable": true,
+      "price_atomic": "19900000",
       "pricing_class": "paid"
     },
     {
@@ -601,15 +601,15 @@
       "enabled": true,
       "is_free": false,
       "currency": "USDT",
-      "revision": 1,
+      "revision": 2,
       "course_id": 1002,
       "series_id": "personal-wealth",
       "created_at": "2026-11-29T19:13:35.550489+00:00",
-      "updated_at": "2026-11-29T19:13:35.550489+00:00",
+      "updated_at": "2026-12-04T08:28:05.700272+00:00",
       "amount_scale": 6,
-      "price_atomic": "9900000",
+      "price_atomic": "19900000",
       "membership_days": null,
-      "checkout_enabled": false
+      "checkout_enabled": true
     },
     {
       "id": "15afcbb7-b40e-49f5-9ef9-62f1359a5272",
@@ -627,7 +627,7 @@
       "amount_scale": 6,
       "price_atomic": "79900000",
       "membership_days": 30,
-      "checkout_enabled": false
+      "checkout_enabled": true
     },
     {
       "id": "568a89b2-3a34-40f3-8892-79a7bbf6d13a",
@@ -637,15 +637,15 @@
       "enabled": true,
       "is_free": false,
       "currency": "USDT",
-      "revision": 1,
+      "revision": 2,
       "course_id": null,
       "series_id": "fund-management",
       "created_at": "2026-11-29T19:13:35.550489+00:00",
-      "updated_at": "2026-11-29T19:13:35.550489+00:00",
+      "updated_at": "2026-12-04T08:28:05.700272+00:00",
       "amount_scale": 6,
-      "price_atomic": "399000000",
+      "price_atomic": "299000000",
       "membership_days": null,
-      "checkout_enabled": false
+      "checkout_enabled": true
     },
     {
       "id": "b4944af3-18d1-47d8-bae4-7154b5f5d584",
@@ -663,7 +663,7 @@
       "amount_scale": 6,
       "price_atomic": "259000000",
       "membership_days": null,
-      "checkout_enabled": false
+      "checkout_enabled": true
     },
     {
       "id": "19f5eed0-a6a3-42be-aa88-f0a9788cce57",
@@ -673,15 +673,15 @@
       "enabled": true,
       "is_free": false,
       "currency": "USDT",
-      "revision": 1,
+      "revision": 2,
       "course_id": null,
       "series_id": "personal-wealth",
       "created_at": "2026-11-29T19:13:35.550489+00:00",
-      "updated_at": "2026-11-29T19:13:35.550489+00:00",
+      "updated_at": "2026-12-04T08:28:05.700272+00:00",
       "amount_scale": 6,
-      "price_atomic": "199000000",
+      "price_atomic": "399000000",
       "membership_days": null,
-      "checkout_enabled": false
+      "checkout_enabled": true
     },
     {
       "id": "f14eb3c4-9634-4a3a-965e-6899b3675627",
@@ -691,15 +691,15 @@
       "enabled": true,
       "is_free": false,
       "currency": "USDT",
-      "revision": 1,
+      "revision": 2,
       "course_id": null,
       "series_id": "valuation-modeling",
       "created_at": "2026-11-29T19:13:35.550489+00:00",
-      "updated_at": "2026-11-29T19:13:35.550489+00:00",
+      "updated_at": "2026-12-04T08:28:05.700272+00:00",
       "amount_scale": 6,
-      "price_atomic": "299000000",
+      "price_atomic": "199000000",
       "membership_days": null,
-      "checkout_enabled": false
+      "checkout_enabled": true
     }
   ],
   "membership": {
@@ -708,10 +708,10 @@
     "name": "戊戌全站月度会员",
     "enabled": true,
     "currency": "USDT",
-    "purchasable": false,
+    "purchasable": true,
     "price_atomic": "79900000"
   },
-  "updated_at": "2026-11-29T19:13:35.550489+00:00",
+  "updated_at": "2026-12-04T08:28:05.736467+00:00",
   "amount_scale": 6,
-  "checkout_enabled": false
+  "checkout_enabled": true
 }

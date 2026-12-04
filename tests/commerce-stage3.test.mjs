@@ -4,6 +4,8 @@ import {parseHTML} from 'linkedom';
 import {validSKU,scopeCovers,membershipState,courseOwnership,selectionFor,courseProgress,entitlementCounts} from '../dist/commerce-model.js';
 import {confirmationHTML,myCoursesHTML,membershipHTML,offersHTML} from '../dist/commerce-ui.js';
 const catalog=JSON.parse(await readFile(new URL('../content/pricing-catalog.json',import.meta.url),'utf8'));
+// Stage 3 renderer assertions intentionally exercise closed checkout, independent of production switches.
+catalog.checkout_enabled=false;
 let checks=0;const ok=(v,m)=>{assert.ok(v,m);checks++;};
 const empty={server_time:'2026-11-30T12:00:00Z',entitlements:[]},course={id:1002,series:'personal-wealth',lesson:2,title:'Synthetic course',revision:1,section_count:2,question_count:1,sections:[{id:'a'},{id:'b'}],access:{full:true,class:'paid',reason:'entitlement'}};
 const grant=(scope,extra={})=>({id:crypto.randomUUID(),scope,source:'manual',access_kind:'lesson',active:true,starts_at:'2026-11-01T12:00:00Z',expires_at:null,revoked_at:null,...extra});
@@ -23,7 +25,7 @@ ok(!scopeCovers(single.scope,{...course,id:1003,lesson:3}),'single cannot cover 
 let info=selectionFor(catalog,'lesson:1002',{...empty,entitlements:[single]});ok(info.owned,'single ownership blocks duplicate');
 info=selectionFor(catalog,'lesson:1002',{...empty,entitlements:[series]});ok(info.owned,'series blocks contained single');
 const internal={...series,source:'internal',access_kind:'internal'};ok(selectionFor(catalog,'series:personal-wealth',{...empty,entitlements:[internal]}).owned,'long internal scope blocks duplicate');
-info=selectionFor(catalog,'series:personal-wealth',{...empty,entitlements:[single]});ok(info.partial&&!info.owned&&info.p.price_atomic==='199000000','partial single has no price deduction');
+info=selectionFor(catalog,'series:personal-wealth',{...empty,entitlements:[single]});ok(info.partial&&!info.owned&&info.p.price_atomic==='399000000','partial single has no price deduction');
 const retired=structuredClone(catalog);retired.products.find(p=>p.sku==='lesson:1002').enabled=false;assert.throws(()=>selectionFor(retired,'lesson:1002',empty),/停用/);checks++;
 const unpublished=structuredClone(catalog);unpublished.lessons.find(l=>l.course_id===1002).published=false;assert.throws(()=>selectionFor(unpublished,'lesson:1002',empty),/尚未发布/);checks++;
 const free=structuredClone(catalog);free.lessons.find(l=>l.course_id===1002).pricing_class='preview';assert.throws(()=>selectionFor(free,'lesson:1002',empty),/无需购买/);checks++;
