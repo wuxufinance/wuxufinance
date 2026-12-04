@@ -1,8 +1,8 @@
-import {mountFulfillment} from './fulfillment-page.js?v=20261204-membership-ui2';
-import {mountOrders} from './order-page.js?v=20261204-membership-ui2';
+import {mountFulfillment} from './fulfillment-page.js?v=20261204-status-ui3';
+import {mountOrders} from './order-page.js?v=20261204-status-ui3';
 import {accessRequest} from './access-client.js?v=20261203-live8';
-import {myCoursesHTML,wireCourseFilter,accountRightsHTML,membershipHTML} from './commerce-ui.js?v=20261204-membership-ui2';
-import {getLivePricing} from './commerce-data.js?v=20261204-membership-ui2';
+import {myCoursesHTML,wireCourseFilter,accountRightsHTML,membershipHTML} from './commerce-ui.js?v=20261204-status-ui3';
+import {getLivePricing} from './commerce-data.js?v=20261204-status-ui3';
 import {publicCourseUrl,seriesOf} from './course-series.js?v=20261203-live8';
 import {passwordField,wirePasswords,captchaHTML,bindCaptcha} from './auth-ui.js?v=20261203-live8';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

@@ -1,5 +1,5 @@
 import {config} from './config.js?v=20261203-live8';
-import {api,platform} from './platform.js?v=20261204-membership-ui2';
+import {api,platform} from './platform.js?v=20261204-status-ui3';
 import {accessRequest} from './access-client.js?v=20261203-live8';
 import {validatePricingCatalog} from './pricing-model.js?v=20261203-live8';
 import {validSKU} from './commerce-model.js?v=20261203-live8';
