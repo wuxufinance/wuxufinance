@@ -1,12 +1,12 @@
-import {mountFulfillmentAdmin} from './fulfillment-page.js?v=20261204-payment-ui1';
-import {mountPaymentAdmin} from './payment-page.js?v=20261204-payment-ui1';
-import {mountOrders} from './order-page.js?v=20261204-payment-ui1';
+import {mountFulfillmentAdmin} from './fulfillment-page.js?v=20261204-membership-ui2';
+import {mountPaymentAdmin} from './payment-page.js?v=20261204-membership-ui2';
+import {mountOrders} from './order-page.js?v=20261204-membership-ui2';
 import {mountFinanceAdmin} from './finance-admin.js?v=20261203-live8';
-import {accountAdminHTML,mountAccountAdmin} from './account-admin.js?v=20261204-payment-ui1';
+import {accountAdminHTML,mountAccountAdmin} from './account-admin.js?v=20261204-membership-ui2';
 import {courseSeries,seriesOf,lessonNumber,courseCaption} from './course-series.js?v=20261203-live8';
 import {contentIssues,renderBody,mountInlineLabs,normalizeBody} from './course-content.js?v=20261203-live8';
 import {topicLabs} from './topic-labs.js?v=20261203-live8';
-import {api,platform} from './platform.js?v=20261204-payment-ui1';
+import {api,platform} from './platform.js?v=20261204-membership-ui2';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const when=t=>t?new Intl.DateTimeFormat('zh-CN',{dateStyle:'medium',timeStyle:'short'}).format(new Date(t)):'尚无记录';

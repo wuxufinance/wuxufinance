@@ -1,8 +1,8 @@
-import {mountProductPayment} from './payment-page.js?v=20261204-payment-ui1';
-import {mountFulfillment} from './fulfillment-page.js?v=20261204-payment-ui1';
+import {mountProductPayment} from './payment-page.js?v=20261204-membership-ui2';
+import {mountFulfillment} from './fulfillment-page.js?v=20261204-membership-ui2';
 import {orderRequest} from './access-client.js?v=20261203-live8';
-import {getLivePricing,getViewer,loginForPurchase} from './commerce-data.js?v=20261204-payment-ui1';
-import {membershipHTML,membershipStatusHTML,confirmationHTML,offersHTML,paymentClosed} from './commerce-ui.js?v=20261204-payment-ui1';
+import {getLivePricing,getViewer,loginForPurchase} from './commerce-data.js?v=20261204-membership-ui2';
+import {membershipHTML,membershipStatusHTML,confirmationHTML,offersHTML,paymentClosed} from './commerce-ui.js?v=20261204-membership-ui2';
 import {escapeHTML as esc,validSKU,membershipState,scopeCovers,sourceLabel,selectionFor} from './commerce-model.js?v=20261203-live8';
 const purchase=document.querySelector('[data-purchase-confirmation]'),member=document.querySelector('[data-membership-center]');
 if(purchase)await mountProductPayment(purchase);
