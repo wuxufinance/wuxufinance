@@ -7,6 +7,7 @@ try{
  await db.exec(await readFile(new URL('../server/payments-live-expiry8.sql',import.meta.url),'utf8'));
  await db.exec(await readFile(new URL('../server/payments-live-inflight8.sql',import.meta.url),'utf8'));
  await db.exec(await readFile(new URL('../server/payment-repair9.sql',import.meta.url),'utf8'));
+ await db.exec(await readFile(new URL('../server/payment-exception-environment-fix.sql',import.meta.url),'utf8'));
  assert.equal(await scalar('select public.zb_payment8_enabled()'),false);
  await db.exec("update public.zb_settings set value=value||'{\"mode\":\"live\",\"provider\":\"nowpayments\",\"live_authorized\":true,\"merchant_verified\":true}' where key='payments_stage5';update public.zb_settings set value=value||'{\"mode\":\"live\"}' where key='fulfillment_stage6';update public.zb_settings set value=value||'{\"enabled\":true}' where key='orders_stage4';");
  assert.equal(await scalar('select public.zb_payment8_enabled()'),true);
@@ -37,6 +38,14 @@ try{
  await db.query('select public.zb_fulfill6_process($1)',[job]);
  assert.equal(await scalar('select count(*) from public.zb_purchases6'),1);
  assert.equal(await scalar('select merchant_fee_atomic from public.zb_payment_requests limit 1'),null);
+ await db.exec("select set_config('wuxu.payment5_write','on',false)");
+ await scalar('select public.zb_payment5_exception($1,$2,$3,$4)',[x.payment.id,'ENVIRONMENT_REGRESSION',null,'case']);
+ assert.equal(await scalar("select environment from public.zb_payment_exceptions where kind='ENVIRONMENT_REGRESSION'"),'live');
+ await assert.rejects(db.query("update public.zb_payment_exceptions set environment='isolated_test' where kind='ENVIRONMENT_REGRESSION'"),/EXCEPTION_ENVIRONMENT_MISMATCH/);
+ await assert.rejects(db.query("update public.zb_payment_exceptions set expected_atomic=1 where kind='ENVIRONMENT_REGRESSION'"),/EXCEPTION_EVIDENCE_IMMUTABLE/);
+ const missing=crypto.randomUUID(),provider='987654321';await scalar('select public.zb_payment5_worker($1,$2)',['enqueue',{request_id:missing,provider_payment_id:provider,event_key:'missing-environment',payload_hash:'e'.repeat(64),signature_valid:true}]);
+ const unmatched=await scalar("select jsonb_build_object('env',environment,'note',note) from public.zb_payment_exceptions where exception_key='unmatched:'||repeat('e',64)");assert.equal(unmatched.env,'live');assert.equal(JSON.parse(unmatched.note).provider_payment_id,provider);assert.equal(JSON.parse(unmatched.note).order_ref,missing);
+
  const refund=await scalar('select public.zb_payment8_refund_request($1,$2,$3)',[people.alice.id,people.alice.sid,{number:o.order.number,reason:'Isolated refund request'}]);assert.equal(refund.funds_moved,false);
  await assert.rejects(scalar('select public.zb_payment8_refund_request($1,$2,$3)',[people.bob.id,people.bob.sid,{number:o.order.number,reason:'Not my order'}]),/ORDER_NOT_FOUND/);
  assert.equal(await scalar('select count(*) from public.zb_entitlements where revoked_at is null'),1);
@@ -44,5 +53,5 @@ try{
  await db.exec("update public.zb_settings set value=value||'{\"mode\":\"off\"}' where key='payments_stage5'");
  await assert.rejects(command('bob','create',{number:o.order.number,network:'ERC20',request_key:crypto.randomUUID()}),/PAYMENTS_CLOSED/);
  const found=await scalar("select public.zb_payment5_worker('lookup',$1)",[{id:x.payment.id}]);assert.equal(found.provider_payment_id,'123456');
- console.log(JSON.stringify({productionPathIsolatedChecks:26,realPayments:0,productionWrites:0}));
+ console.log(JSON.stringify({productionPathIsolatedChecks:32,realPayments:0,productionWrites:0}));
 }finally{await db.close();}
