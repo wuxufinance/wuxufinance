@@ -1,5 +1,5 @@
-import {getLivePricing,getViewer} from './commerce-data.js?v=20261203-live8';
-import {offersHTML} from './commerce-ui.js?v=20261203-live8';
+import {getLivePricing,getViewer} from './commerce-data.js?v=20261204-payment-ui1';
+import {offersHTML} from './commerce-ui.js?v=20261204-payment-ui1';
 import {config} from './config.js';
 import {validatePricingCatalog,renderPricing} from './pricing-model.js?v=20261203-live8';
 const targets=[...document.querySelectorAll('[data-pricing-kind]')];
