@@ -1,6 +1,6 @@
 import {mountInternalAccessAdmin} from './internal-access-admin.js?v=20261203-live8';
 import {courseSeries} from './course-series.js?v=20261203-live8';
-import {scopeLabel,futureLabel} from './account-center.js?v=20261204-membership-ui2';
+import {scopeLabel,futureLabel} from './account-center.js?v=20261204-status-ui3';
 import {passwordField,wirePasswords} from './auth-ui.js?v=20261203-live8';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const when=t=>t?new Intl.DateTimeFormat('zh-CN',{dateStyle:'medium',timeStyle:'short'}).format(new Date(t)):'无记录';

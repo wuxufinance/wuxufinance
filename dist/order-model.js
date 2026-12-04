@@ -5,7 +5,7 @@ export const statusName=s=>({pending:'待支付',cancelled:'已取消',expired:'
 const kindName=s=>({lesson:'单讲课程',series:'整套课程',monthly_membership:'全站月度会员'}[s]||'商品');
 export const orderDate=v=>v?new Intl.DateTimeFormat('zh-CN',{dateStyle:'medium',timeStyle:'short'}).format(new Date(v)):'—';
 export const orderLink=n=>new URL('./order/?number='+encodeURIComponent(n),import.meta.url).href;
-export const orderPolicy='<p class="callout notice">支付服务尚未开放，暂不接受实际付款。创建订单不代表支付成功，也不会开通课程或会员权益。</p>';
+export const orderPolicy='<p class="callout notice">创建订单不代表支付成功。付款状态及课程权益以服务端核验结果为准，请勿重复付款。</p>';
 export function remainingClock(seconds,clock=()=>performance.now()){
  const start=clock(),initial=Math.max(0,Number(seconds)||0);return ()=>Math.max(0,Math.floor(initial-(clock()-start)/1000));
 }
