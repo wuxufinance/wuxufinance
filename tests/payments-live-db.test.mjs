@@ -46,6 +46,18 @@ try{
  const missing=crypto.randomUUID(),provider='987654321';await scalar('select public.zb_payment5_worker($1,$2)',['enqueue',{request_id:missing,provider_payment_id:provider,event_key:'missing-environment',payload_hash:'e'.repeat(64),signature_valid:true}]);
  const unmatched=await scalar("select jsonb_build_object('env',environment,'note',note) from public.zb_payment_exceptions where exception_key='unmatched:'||repeat('e',64)");assert.equal(unmatched.env,'live');assert.equal(JSON.parse(unmatched.note).provider_payment_id,provider);assert.equal(JSON.parse(unmatched.note).order_ref,missing);
 
+ await db.exec(await readFile(new URL('../server/payment-expiry-reconciliation-fix.sql',import.meta.url),'utf8'));
+ await db.exec("select set_config('wuxu.payment5_write','on',false)");
+ const expOrder=await scalar('select public.zb_order4_command($1,$2,$3,$4)',[people.bob.id,people.bob.sid,'create',{sku:'lesson:1002',request_key:crypto.randomUUID(),terms_accepted:true}]);
+ const expiredId=crypto.randomUUID();
+ await db.query(`insert into public.zb_payment_requests select (jsonb_populate_record(null::public.zb_payment_requests,to_jsonb(p)||jsonb_build_object('id',$1::text,'order_id',$4::text,'user_id',$5::text,'request_key',$2::text,'provider_payment_id','9988776655','recipient_address','0x2222222222222222222222222222222222222222','state','pending','created_at',clock_timestamp()-interval '2 days','expires_at',clock_timestamp()-interval '1 day','provider_expires_at',clock_timestamp()-interval '1 day','last_checked_at',null))).* from public.zb_payment_requests p where id=$3`,[expiredId,crypto.randomUUID(),x.payment.id,expOrder.order.id,people.bob.id]);
+ const due=await scalar('select public.zb_payment8_due()');
+ assert(due.includes(expiredId));
+ assert.equal(await scalar('select state from public.zb_payment_requests where id=$1',[expiredId]),'expired');
+ assert.equal(await scalar('select provider_payment_id from public.zb_payment_requests where id=$1',[expiredId]),'9988776655');
+ await scalar('select public.zb_payment8_due()');
+ assert.equal(await scalar('select state from public.zb_payment_requests where id=$1',[x.payment.id]),'confirmed');
+ assert.equal(await scalar('select count(*) from public.zb_purchases6'),1);
  const refund=await scalar('select public.zb_payment8_refund_request($1,$2,$3)',[people.alice.id,people.alice.sid,{number:o.order.number,reason:'Isolated refund request'}]);assert.equal(refund.funds_moved,false);
  await assert.rejects(scalar('select public.zb_payment8_refund_request($1,$2,$3)',[people.bob.id,people.bob.sid,{number:o.order.number,reason:'Not my order'}]),/ORDER_NOT_FOUND/);
  assert.equal(await scalar('select count(*) from public.zb_entitlements where revoked_at is null'),1);
@@ -53,5 +65,5 @@ try{
  await db.exec("update public.zb_settings set value=value||'{\"mode\":\"off\"}' where key='payments_stage5'");
  await assert.rejects(command('bob','create',{number:o.order.number,network:'ERC20',request_key:crypto.randomUUID()}),/PAYMENTS_CLOSED/);
  const found=await scalar("select public.zb_payment5_worker('lookup',$1)",[{id:x.payment.id}]);assert.equal(found.provider_payment_id,'123456');
- console.log(JSON.stringify({productionPathIsolatedChecks:32,realPayments:0,productionWrites:0}));
+ console.log(JSON.stringify({productionPathIsolatedChecks:37,realPayments:0,productionWrites:0}));
 }finally{await db.close();}
