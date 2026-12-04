@@ -1,5 +1,5 @@
 import {courseSeries,seriesOf} from './course-series.js?v=20261203-live8';
-import {money,scopeLabel,futureLabel} from './account-center.js?v=20261204-payment-ui1';
+import {money,scopeLabel,futureLabel} from './account-center.js?v=20261204-membership-ui2';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const when=t=>t?new Intl.DateTimeFormat('zh-CN',{dateStyle:'medium',timeStyle:'short'}).format(new Date(t)):'永久';
 const statuses={pending:'待支付',paid:'已支付',cancelled:'已取消',closed:'已关闭',refunded:'已退款'};
