@@ -1,4 +1,4 @@
-import {escapeOrder as esc,orderDate} from './order-model.js?v=20261203-live8';
+import {escapeOrder as esc,orderDate} from './order-model.js?v=20261204-payment-ui1';
 import {usdtPrice} from './pricing-model.js?v=20261203-live8';
 export const fulfillmentLabel=s=>({queued:'等待授权',processing:'授权处理中',failed:'授权暂未完成',held:'等待人工核对',succeeded:'授权成功'}[s]||'尚未授权');
 const title=p=>p.snapshot?.name||'所选课程';

@@ -1,7 +1,7 @@
 import {orderRequest,paymentRequest} from './access-client.js?v=20261203-live8';
 import {rememberLearningTarget} from './auth-ui.js?v=20261203-live8';
-import {api,platform} from './platform.js?v=20261203-live8';
-import {orderListHTML,orderDetailHTML,remainingClock,escapeOrder as esc,orderPolicy} from './order-model.js?v=20261203-live8';
+import {api,platform} from './platform.js?v=20261204-payment-ui1';
+import {orderListHTML,orderDetailHTML,remainingClock,escapeOrder as esc,orderPolicy} from './order-model.js?v=20261204-payment-ui1';
 const base=new URL('./',import.meta.url);
 export async function mountOrders(root,{detail=false,admin=false,request=orderRequest}={}){
  if(!root)return;

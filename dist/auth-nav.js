@@ -1,4 +1,4 @@
-import {api,platform} from './platform.js?v=20261203-live8';
+import {api,platform} from './platform.js?v=20261204-payment-ui1';
 import {accessRequest} from './access-client.js?v=20261203-live8';
 import {membershipState} from './commerce-model.js?v=20261203-live8';
 const nav=document.querySelector('[data-account-navigation]'),base=new URL('./',import.meta.url);
