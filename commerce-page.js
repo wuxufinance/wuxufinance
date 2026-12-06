@@ -1,9 +1,9 @@
-import {mountProductPayment} from './payment-page.js?v=20261206-wealth03';
-import {mountFulfillment} from './fulfillment-page.js?v=20261206-wealth03';
-import {orderRequest} from './access-client.js?v=20261206-wealth03';
-import {getLivePricing,getViewer,loginForPurchase} from './commerce-data.js?v=20261206-wealth03';
-import {membershipHTML,membershipStatusHTML,confirmationHTML,offersHTML,paymentClosed} from './commerce-ui.js?v=20261206-wealth03';
-import {escapeHTML as esc,validSKU,membershipState,scopeCovers,sourceLabel,selectionFor} from './commerce-model.js?v=20261206-wealth03';
+import {mountProductPayment} from './payment-page.js?v=20261206-opt1';
+import {mountFulfillment} from './fulfillment-page.js?v=20261206-opt1';
+import {orderRequest} from './access-client.js?v=20261206-opt1';
+import {getLivePricing,getViewer,loginForPurchase} from './commerce-data.js?v=20261206-opt1';
+import {membershipHTML,membershipStatusHTML,confirmationHTML,offersHTML,paymentClosed} from './commerce-ui.js?v=20261206-opt1';
+import {escapeHTML as esc,validSKU,membershipState,scopeCovers,sourceLabel,selectionFor} from './commerce-model.js?v=20261206-opt1';
 const purchase=document.querySelector('[data-purchase-confirmation]'),member=document.querySelector('[data-membership-center]');
 if(purchase)await mountProductPayment(purchase);
 if(member){try{const catalog=await getLivePricing();let viewer;try{viewer=await getViewer();}catch(e){member.innerHTML=membershipHTML(catalog,null)+'<p role="alert">个人会员信息读取失败：'+esc(e.message)+'</p>';}

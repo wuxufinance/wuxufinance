@@ -1,5 +1,5 @@
-import {usdtPrice} from './pricing-model.js?v=20261206-wealth03';
-import {escapeOrder as esc,orderDate,remainingClock} from './order-model.js?v=20261206-wealth03';
+import {usdtPrice} from './pricing-model.js?v=20261206-opt1';
+import {escapeOrder as esc,orderDate,remainingClock} from './order-model.js?v=20261206-opt1';
 export {remainingClock};
 export const paymentState=s=>({creating:'正在分配支付请求',pending:'待支付',confirming:'支付确认中',confirmed:'支付已核验，等待课程授权',insufficient:'支付不足，等待核对',overpaid:'超额支付，等待核对',exception:'支付异常，等待核对',expired:'支付请求已过期',cancelled:'支付请求已取消',superseded:'已切换支付网络，保留原请求记录'}[s]||'状态待核实');
 export const paymentWarning='<aside class="callout payment-risk" role="note"><h2>付款须知</h2><ul><li>仅支持本页指定网络的USDT，请核对收款地址与应付金额。</li><li>错误网络、币种或地址的转账可能无法追回。</li><li>发送端网络手续费由付款人承担，请确保实际转账金额满足应付金额。</li><li>链上提交成功不等于商户已确认到账，到账确认时间取决于网络状态。</li></ul><p class="small">超时到账进入异常核对，不自动恢复订单；这些说明不排除依法享有的消费者与退款权益。</p></aside>';

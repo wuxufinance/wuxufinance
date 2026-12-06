@@ -1,10 +1,10 @@
-import {accessRequest,configureAccessToken} from './access-client.js?v=20261206-wealth03';
-import {showAuthPage,rememberLearningTarget,learningTarget} from './auth-ui.js?v=20261206-wealth03';
-import {authRoute,publicAuthError} from './auth-utils.js?v=20261206-wealth03';
+import {accessRequest,configureAccessToken} from './access-client.js?v=20261206-opt1';
+import {showAuthPage,rememberLearningTarget,learningTarget} from './auth-ui.js?v=20261206-opt1';
+import {authRoute,publicAuthError} from './auth-utils.js?v=20261206-opt1';
 const publicHome=new URL('./',import.meta.url).href,learningHome=new URL('./learn/',import.meta.url).href;
-import {config} from './config.js?v=20261206-wealth03';
-import {setCurriculum} from './courses.js?v=20261206-wealth03';
-import {mergeState} from './state-merge.js?v=20261206-wealth03';
+import {config} from './config.js?v=20261206-opt1';
+import {setCurriculum} from './courses.js?v=20261206-opt1';
+import {mergeState} from './state-merge.js?v=20261206-opt1';
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sessionKey='zhiben-auth-v1',deviceStorageKey='zhiben-browser-v1';
 let current=null,refreshing,revision=0,baseState={},pendingState,queue=Promise.resolve(),timer,heartbeat;
@@ -12,8 +12,12 @@ try{current=JSON.parse(sessionStorage.getItem(sessionKey)||localStorage.getItem(
 const persistSession=value=>{current=value;sessionStorage.removeItem(sessionKey);localStorage.removeItem(sessionKey);if(value)(value.remember?localStorage:sessionStorage).setItem(sessionKey,JSON.stringify(value));};
 function clearPrivateSession(){const id=platform.profile?.id;if(id)for(const suffix of ['',':base',':pending'])localStorage.removeItem('zhiben-learning-'+id+suffix);persistSession(null);}
 const signal=(status)=>{window.dispatchEvent(new CustomEvent('learning-sync',{detail:status}));};
+async function fetchWithTimeout(url,options){
+ try{return await fetch(url,{...options,signal:AbortSignal.timeout(15000)});}
+ catch(error){if(['TimeoutError','AbortError'].includes(error.name))throw Error('连接超时，请重试。');throw Error('网络连接异常，请检查网络后重试。');}
+}
 async function auth(path,body){
-  const response=await fetch(config.supabaseUrl+'/auth/v1/'+path,{method:'POST',headers:{apikey:config.publishableKey,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const response=await fetchWithTimeout(config.supabaseUrl+'/auth/v1/'+path,{method:'POST',headers:{apikey:config.publishableKey,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(15000)});
   const result=await response.json();
   if(!response.ok)throw new Error(publicAuthError(result));
   if(result.access_token){result.expires_at=Date.now()+result.expires_in*1000;result.remember=current?.remember===true;result.session_expires_at=current?.session_expires_at;persistSession(result);}return result;
@@ -29,7 +33,7 @@ configureAccessToken(async()=>current?.access_token?token():null);
 export async function api(action,data={},publicCall=false){
   const headers={'Content-Type':'application/json',apikey:config.publishableKey};
   if(!publicCall)headers.Authorization='Bearer '+await token();
-  const response=await fetch(config.apiUrl,{method:'POST',headers,body:JSON.stringify({action,...data})});
+  const response=await fetchWithTimeout(config.apiUrl,{method:'POST',headers,body:JSON.stringify({action,...data}),signal:AbortSignal.timeout(15000)});
   let result;try{result=await response.json();}catch{throw new Error('服务暂时不可用，请稍后重试。');}
   if(!response.ok){const e=new Error(result.error||'操作未完成。');e.code=result.code;e.status=response.status;if(['SESSION_EXPIRED','AUTH_REQUIRED'].includes(e.code))persistSession(null);throw e;}return result;
 }
@@ -77,7 +81,7 @@ export async function showGate(admin=false){
   if(!current?.access_token){
     const match=location.hash.match(/^#\/course\/([1-9]\d{0,5})/);
     if(!admin&&match){try{const catalog=await api('public_catalog',{},true),entry=catalog.courses.find(c=>c.id===Number(match[1]));if(entry?.mode==='public_free'){location.replace(new URL('./courses/'+entry.series+'/lesson-'+String(entry.lesson).padStart(2,'0')+'/#public-reading',import.meta.url).href);return;}}catch{}}
-    await showAuthPage({gateShell,api,onSession:result=>{result.expires_at=Date.now()+result.expires_in*1000;persistSession(result);},onLogin:()=>{if(admin){location.reload();return;}let dest=learningHome+learningTarget();if(new URL(location.href).searchParams.get('return')==='purchase'){const sku=sessionStorage.getItem('wuxu-commerce-return');if(/^(?:lesson:[1-9]\d{0,5}|series:(?:fund-management|valuation-modeling|global-macro|personal-wealth)|membership:site-monthly)$/.test(sku||''))dest=new URL('./purchase/?sku='+encodeURIComponent(sku),import.meta.url).href;sessionStorage.removeItem('wuxu-commerce-return');}if(new URL(location.href).searchParams.get('return')==='orders'){const number=sessionStorage.getItem('wuxu-order-return');dest=new URL(number&&/^WX-[A-F0-9]{24}$/.test(number)?'./order/?number='+encodeURIComponent(number):'./orders/',import.meta.url).href;sessionStorage.removeItem('wuxu-order-return');}location.replace(dest);}});return;
+    await showAuthPage({gateShell,api,onSession:result=>{result.expires_at=Date.now()+result.expires_in*1000;persistSession(result);},onLogin:async()=>{if(admin){location.reload();return;}let dest=learningHome+learningTarget();if(new URL(location.href).searchParams.get('return')==='purchase'){const sku=sessionStorage.getItem('wuxu-commerce-return');if(/^(?:lesson:[1-9]\d{0,5}|series:(?:fund-management|valuation-modeling|global-macro|personal-wealth)|membership:site-monthly)$/.test(sku||''))dest=new URL('./purchase/?sku='+encodeURIComponent(sku),import.meta.url).href;sessionStorage.removeItem('wuxu-commerce-return');}if(new URL(location.href).searchParams.get('return')==='orders'){const number=sessionStorage.getItem('wuxu-order-return');dest=new URL(number&&/^WX-[A-F0-9]{24}$/.test(number)?'./order/?number='+encodeURIComponent(number):'./orders/',import.meta.url).href;sessionStorage.removeItem('wuxu-order-return');}const target=new URL(dest);if(target.pathname===location.pathname&&target.search===location.search){history.replaceState(null,'',dest);await showGate(admin);}else location.replace(dest);}});return;
   }
   gateShell('<div class="auth-box"><span class="eyebrow">正在准备你的学习空间</span><h2>正在确认账户与会话</h2><p class="muted">马上就好。</p></div>');
   try{
@@ -85,7 +89,7 @@ export async function showGate(admin=false){
     if(status.profile.status!=='active'||(admin&&status.profile.role!=='admin')){
       gateShell(`<div class="auth-box"><h2>${admin&&status.profile.role!=='admin'?'此页面仅供管理员使用':'账户暂不可用'}</h2><p>请联系管理员检查账户状态。</p><div class="button-row"><button class="button secondary" id="gate-logout">退出登录</button><a href="${learningHome}">返回学习</a></div></div>`);$('#gate-logout').onclick=()=>platform.logout();return;
     }
-    if(admin&&document.body.dataset.operations==='true'){$('#app').innerHTML='';await import('./operations-entry.js?v=20261206-wealth03');return;}
+    if(admin&&document.body.dataset.operations==='true'){$('#app').innerHTML='';await import('./operations-entry.js?v=20261206-opt1');return;}
     const [curriculum,saved]=await Promise.all([accessRequest('catalog'),api('state_get')]);
     if(!curriculum.courses.length)throw new Error('课程尚未发布，请稍后再来。');setCurriculum(curriculum);
     if(!curriculum.courses.some(c=>c.id===saved.state.last))saved.state.last=curriculum.courses.at(-1).id;
@@ -93,7 +97,7 @@ export async function showGate(admin=false){
     const pending=localStorage.getItem(platform.storageKey+':pending');if(pending){try{const local=JSON.parse(pending),old=JSON.parse(localStorage.getItem(platform.storageKey+':base')||'{}');platform.state=mergeState(old,local,saved.state);platform.saveState(platform.state);}catch{}}localStorage.setItem(platform.storageKey,JSON.stringify(platform.state));
     $('#app').innerHTML='';
     heartbeat=setInterval(async()=>{try{const s=await api('status',{label:browserLabel()});if(s.profile.status!=='active'||(admin&&s.profile.role!=='admin'))location.reload();const m=location.hash.match(/^#\/course\/([1-9]\d*)/);if(m){const fresh=await accessRequest('course',{course_id:Number(m[1])});if(fresh.locked){setCurriculum({courses:[fresh]});location.reload();}}}catch(e){if(e.status===401||e.status===403)location.reload();}},45000);
-    if(admin)await import('./admin.js?v=20261206-wealth03');else await import('./app.js?v=20261206-wealth03');
+    if(admin)await import('./admin.js?v=20261206-opt1');else await import('./app.js?v=20261206-opt1');
   }catch(err){gateShell(`<div class="auth-box"><h2>暂时无法进入学习空间</h2><p class="auth-error">${esc(err.message)}</p><div class="button-row"><button class="button primary" id="retry-entry">重新检查</button><button class="button secondary" id="gate-logout">退出登录</button></div></div>`);$('#retry-entry').onclick=()=>location.reload();$('#gate-logout').onclick=()=>platform.logout();}
 }
 window.addEventListener('online',()=>{const stored=platform.profile&&localStorage.getItem(platform.storageKey+':pending');if(stored){try{platform.saveState(JSON.parse(stored));}catch{}}});

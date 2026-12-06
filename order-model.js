@@ -1,4 +1,4 @@
-import {usdtPrice} from './pricing-model.js?v=20261206-wealth03';
+import {usdtPrice} from './pricing-model.js?v=20261206-opt1';
 export const escapeOrder=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const esc=escapeOrder;
 export const statusName=s=>({pending:'待支付',cancelled:'已取消',expired:'已过期',payment_received:'付款已核验，等待课程授权',payment_review:'付款或权益待复核',completed:'购买及授权已完成',refunded:'已退款并处理对应权益',rights_revoked:'对应购买权益已撤销'}[s]||'未知状态，请刷新');

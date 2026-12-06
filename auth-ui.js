@@ -1,4 +1,4 @@
-import {safeLearningHash,authRoute,passwordValid,emailValid} from './auth-utils.js?v=20261206-wealth03';
+import {safeLearningHash,authRoute,passwordValid,emailValid} from './auth-utils.js?v=20261206-opt1';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const returnKey='wuxu-learning-return-v1';
 export const POLICY_VERSION='2026-11-29-v2';
@@ -30,7 +30,7 @@ export async function showAuthPage({gateShell,api,onLogin,onSession}){
   if(form.website.value)return;submit.disabled=true;
   try{
    if(signup){await api('auth_register',{display_name:form.display_name.value.trim(),email,password:form.password.value,confirm_password:form.confirm_password.value,agreement:form.agreement.checked,terms_version:POLICY_VERSION,privacy_version:POLICY_VERSION,...challenge.proof()},true);form.reset();result.textContent='注册成功！邮箱记录为未经验证。请点击下方“登录”继续学习。';await challenge.refresh();}
-   else{const session=await api('auth_login',{email,password:form.password.value,remember:form.remember.checked,...challenge.proof()},true);form.password.value='';onSession(session);onLogin();}
+   else{const session=await api('auth_login',{email,password:form.password.value,remember:form.remember.checked,...challenge.proof()},true);form.password.value='';onSession(session);await onLogin();}
   }catch(err){error.textContent=err.message;await challenge.refresh();}finally{submit.disabled=false;}
  });
 }

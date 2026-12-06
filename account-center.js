@@ -1,10 +1,10 @@
-import {mountFulfillment} from './fulfillment-page.js?v=20261206-wealth03';
-import {mountOrders} from './order-page.js?v=20261206-wealth03';
-import {accessRequest} from './access-client.js?v=20261206-wealth03';
-import {myCoursesHTML,wireCourseFilter,accountRightsHTML,membershipHTML} from './commerce-ui.js?v=20261206-wealth03';
-import {getLivePricing} from './commerce-data.js?v=20261206-wealth03';
-import {publicCourseUrl,seriesOf} from './course-series.js?v=20261206-wealth03';
-import {passwordField,wirePasswords,captchaHTML,bindCaptcha} from './auth-ui.js?v=20261206-wealth03';
+import {mountFulfillment} from './fulfillment-page.js?v=20261206-opt1';
+import {mountOrders} from './order-page.js?v=20261206-opt1';
+import {accessRequest} from './access-client.js?v=20261206-opt1';
+import {myCoursesHTML,wireCourseFilter,accountRightsHTML,membershipHTML} from './commerce-ui.js?v=20261206-opt1';
+import {getLivePricing} from './commerce-data.js?v=20261206-opt1';
+import {publicCourseUrl,seriesOf} from './course-series.js?v=20261206-opt1';
+import {passwordField,wirePasswords,captchaHTML,bindCaptcha} from './auth-ui.js?v=20261206-opt1';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const date=v=>v?new Intl.DateTimeFormat('zh-CN',{dateStyle:'medium',timeStyle:'short'}).format(new Date(v)):'网站运营期间长期有效';
 export const money=(n,currency)=>new Intl.NumberFormat('zh-CN',{style:'currency',currency}).format(Number(n)/100);
@@ -22,13 +22,22 @@ export async function mountAccountCenter(root,{api,courses,progress,course,state
  const panel=root.querySelector('#account-center');if(!panel)return;
  const financeTab=location.hash.split('/')[2];if(financeTab==='orders'){await mountOrders(panel);return;}if(['purchases','notifications'].includes(financeTab)){await mountFulfillment(panel,{kind:financeTab});return;}if(financeTab==='wallet'){panel.innerHTML='<p>本阶段未开放余额、订单及付款记录功能。</p><a href="/wuxufinance/courses/">返回课程中心</a>';return;}
  try{
+  const activeTab=course?'courses':location.hash.split('/')[2]||'home';
+  root.querySelector('[data-account-tab="'+activeTab+'"]')?.setAttribute('aria-current','page');
+  if(activeTab==='courses'){
+   const [accessCatalog,summary,saved]=await Promise.all([accessRequest('catalog'),accessRequest('summary'),api('state_get')]);
+   if(!panel.isConnected)return;panel.innerHTML=myCoursesHTML(accessCatalog.courses,summary,saved.state);wireCourseFilter(panel);
+   const refresh=document.createElement('button');refresh.className='button secondary';refresh.textContent='刷新服务端课程权益';refresh.addEventListener('click',()=>mountAccountCenter(root,{api,courses,progress,course,state,platform}));panel.prepend(refresh);return;
+  }
+  if(activeTab==='memberships'){
+   const [summary,catalog]=await Promise.all([accessRequest('summary'),getLivePricing(true)]);if(!panel.isConnected)return;
+   panel.innerHTML=membershipHTML(catalog,summary)+accountRightsHTML(summary);const history=document.createElement('div');panel.append(history);await mountFulfillment(history,{kind:'membership'});return;
+  }
   const [model,details,summary,accessCatalog]=await Promise.all([api('my_account'),api('account_details'),accessRequest('summary'),accessRequest('catalog')]);
   const accessById=new Map(accessCatalog.courses.map(c=>[c.id,c.access]));
   model.entitlements=model.entitlements.map(e=>({...e,currently_valid:summary.entitlements.find(g=>g.id===e.id)?.active===true}));if(!panel.isConnected)return;
   const me=details.profile,tab=course?'courses':location.hash.split('/')[2]||'home',record=state.courses||{},available=new Set(model.access.filter(a=>a.full).map(a=>a.course_id));
   root.querySelector('[data-account-tab="'+tab+'"]')?.setAttribute('aria-current','page');
-  if(tab==='courses'){const saved=await api('state_get');if(!panel.isConnected)return;panel.innerHTML=myCoursesHTML(accessCatalog.courses,summary,saved.state);wireCourseFilter(panel);const refresh=document.createElement('button');refresh.className='button secondary';refresh.textContent='刷新服务端课程权益';refresh.addEventListener('click',()=>mountAccountCenter(root,{api,courses,progress,course,state,platform}));panel.prepend(refresh);return;}
-  if(tab==='memberships'){const catalog=await getLivePricing(true);if(!panel.isConnected)return;panel.innerHTML=membershipHTML(catalog,summary)+accountRightsHTML(summary);const history=document.createElement('div');panel.append(history);await mountFulfillment(history,{kind:'membership'});return;}
   const active=e=>e.currently_valid===true&&!e.revoked_at;
   const entitlements='<section class="white-card account-section"><h2>课程授权与有效期</h2>'+(model.entitlements.length?'<div class="account-cards">'+model.entitlements.map(e=>'<article class="entitlement-card"><span class="access-badge">'+(active(e)?'已获得授权':e.revoked_at?'已撤销':'授权已到期或尚未生效')+'</span><h3>'+sourceLabel(e.source)+' · '+scopeLabel(e.scope)+'</h3><p>'+futureLabel(e.scope)+'</p><p>有效期限：'+date(e.expires_at)+'</p><p class="small">授权时覆盖 '+e.scope.snapshot_ids.length+' 讲已发布课程</p></article>').join('')+'</div>':'<p>暂无单独授权记录，免费课程仍可正常学习。</p>')+'</section>';
   const courseStatus=c=>{const a=model.access.find(a=>a.course_id===c.id);if(a?.full)return a.mode==='public_free'?'免费学习':a.mode==='login_free'?'注册后免费':'已获得授权';const past=model.entitlements.filter(e=>e.scope.snapshot_ids.includes(c.id)||e.scope.include_future&&(e.scope.type==='all'||e.scope.series_ids.includes(c.series)));return accessById.get(c.id)?.reason==='expired'?'授权已到期':'暂未获得授权';};

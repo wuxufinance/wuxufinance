@@ -1,4 +1,4 @@
-import {config} from './config.js?v=20261206-wealth03';
+import {config} from './config.js?v=20261206-opt1';
 let getToken=async()=>null;
 export function configureAccessToken(provider){getToken=provider;}
 export async function accessRequest(action,data={}){
