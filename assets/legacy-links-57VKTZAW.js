@@ -1,0 +1,1 @@
+var e=location.hash;/^#\/(?:course|catalog|lab|review|progress|account|purchase|auth)(?:\/|$)|^#setup=/.test(e)&&location.replace(new URL("./learn/"+e,"https://wuxufinance.github.io/wuxufinance/legacy-links.js").href);

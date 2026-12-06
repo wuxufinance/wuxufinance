@@ -1,6 +1,6 @@
 import {activityHTML,parseActivity,mountActivities} from './course-activities.js?v=20261206-opt1';
 import katex from './vendor/katex.mjs';
-import {inlineLabs,legacyLabNames,runInlineLab,privateLabIds} from './inline-labs.js?v=20261206-opt1';
+import {inlineLabs,legacyLabNames,loadLab,runLoadedLab,privateLabIds} from './lab-catalog.js?v=20261206-opt1';
 import {renderSourceFigure} from './source-figures.js?v=20261206-opt1';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const formulaOptions={output:'mathml',displayMode:true,throwOnError:true,trust:false,strict:'ignore',maxExpand:1000,maxSize:30};
@@ -53,7 +53,7 @@ export function renderBody(source,document=globalThis.document){
 }
 function renderFreshBody(source,document){
   const root=document.createElement('div');root.innerHTML=normalizeBody(source,document);
-  for(const table of [...root.querySelectorAll('table')]){const wrap=document.createElement('div');wrap.className='table-scroll course-table';table.replaceWith(wrap);wrap.append(table);}
+  for(const table of [...root.querySelectorAll('table')]){const wrap=document.createElement('div');wrap.className='table-scroll course-table';wrap.tabIndex=0;wrap.setAttribute('role','region');wrap.setAttribute('aria-label','课程数据表，可横向滚动');table.replaceWith(wrap);wrap.append(table);}
   for(const p of [...root.querySelectorAll('p')]){
     const text=p.textContent.trim();const marker=text.match(/^互动工具：([a-z]+)$/);
     if(text.startsWith('课程练习：')){try{p.outerHTML=activityHTML(text.slice(5));}catch{p.className='activity-fallback';p.textContent='课程练习格式有误，请联系管理员。';}continue;}
@@ -71,7 +71,7 @@ export function mountInlineLabs(root,activityStorage){
   mountActivities(root,activityStorage);
   mountPrivateLabs(root,activityStorage);
   for(const node of root.querySelectorAll('[data-inline-lab]')){if(node.dataset.mounted)continue;node.dataset.mounted='true';const form=node.querySelector('form'),output=node.querySelector('.inline-lab-result');
-    const update=()=>{try{const data=Object.fromEntries([...form.querySelectorAll('input[name],select[name]')].filter(x=>x.name).map(x=>[x.name,x.value.trim()===''?NaN:Number(x.value)]));output.innerHTML=runInlineLab(node.dataset.inlineLab,data).map(([label,value])=>`<div><span>${esc(label)}</span><strong>${esc(value)}</strong></div>`).join('');const figure=inlineLabs[node.dataset.inlineLab].figure?.(data);if(figure)output.innerHTML+=renderSourceFigure(JSON.stringify({svg:figure}),root.ownerDocument,'lab-'+node.dataset.inlineLab).replace('原课图示（静态）','当前参数计算图示').replace('原课图示。图中参数与数据为教学设定；交互计算请使用本讲计算器。','图示随当前输入更新；参数为教学假设。');const table=inlineLabs[node.dataset.inlineLab].table?.(data);if(table)output.innerHTML+='<div class="table-scroll lab-data-table"><table><thead><tr>'+table.headers.map(v=>'<th>'+esc(v)+'</th>').join('')+'</tr></thead><tbody>'+table.rows.map(row=>'<tr>'+row.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';}catch(error){output.textContent=error.message;}};
+    let sequence=0;const update=async()=>{const run=++sequence;try{const implementation=await loadLab(node.dataset.inlineLab);if(run!==sequence||!node.isConnected)return;const data=Object.fromEntries([...form.querySelectorAll('input[name],select[name]')].filter(x=>x.name).map(x=>[x.name,x.value.trim()===''?NaN:Number(x.value)]));output.innerHTML=runLoadedLab(implementation,data).map(([label,value])=>`<div><span>${esc(label)}</span><strong>${esc(value)}</strong></div>`).join('');const figure=implementation.figure?.(data);if(figure)output.innerHTML+=renderSourceFigure(JSON.stringify({svg:figure}),root.ownerDocument,'lab-'+node.dataset.inlineLab).replace('原课图示（静态）','当前参数计算图示').replace('原课图示。图中参数与数据为教学设定；交互计算请使用本讲计算器。','图示随当前输入更新；参数为教学假设。');const table=implementation.table?.(data);if(table)output.innerHTML+='<div class="table-scroll lab-data-table"><table><thead><tr>'+table.headers.map(v=>'<th>'+esc(v)+'</th>').join('')+'</tr></thead><tbody>'+table.rows.map(row=>'<tr>'+row.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';}catch(error){if(run!==sequence)return;output.textContent=error.message;const retry=root.ownerDocument.createElement('button');retry.type='button';retry.className='button secondary';retry.textContent='重试此工具';retry.onclick=update;output.append(retry);}};
     form.addEventListener('submit',e=>e.preventDefault());form.addEventListener('input',update);form.addEventListener('reset',()=>queueMicrotask(update));update();
   }
 }
@@ -123,13 +123,13 @@ async function mountPrivateNodes(root,context,nodes){
   for(const node of nodes){if(!node.isConnected)continue;
    const lab=labs.find(l=>l.id===node.dataset.privateLab);if(!lab)throw Error('此课程没有配置该实验。');
    node.innerHTML=`<h4>${esc(lab.title)}</h4><form><div class="field-grid">${lab.fields.map(f=>`<label class="input-field"><span>${esc(f.label)}（${esc(f.unit||'')}）</span><input type="number" name="${esc(f.key)}" min="${f.min}" max="${f.max}" value="${f.value}" step="any" required></label>`).join('')}</div><button class="button secondary" type="submit">计算当前输入</button><button class="button secondary" type="reset">恢复示例参数</button></form><div class="inline-lab-result" aria-live="polite"></div><p class="small">${esc(lab.note)}</p>`;
-   const form=node.querySelector('form'),out=node.querySelector('.inline-lab-result');let seq=0;
+   context?.restoreInputs?.(root);const form=node.querySelector('form'),out=node.querySelector('.inline-lab-result');let seq=0;
    const update=async()=>{const run=++seq;out.textContent='正在校验权限并计算…';try{
     const inputs=Object.fromEntries([...form.querySelectorAll('input')].map(i=>[i.name,i.value.trim()===''?null:Number(i.value)]));
     const r=await accessRequest('tool',{course_id:courseId,tool_id:lab.id,inputs});if(run!==seq||!node.isConnected)return;
     out.innerHTML=r.stats.map(([label,value])=>`<div><span>${esc(label)}</span><strong>${esc(value)}</strong></div>`).join('')+privateChartHTML(r.chart)+(r.table?'<div class="table-scroll"><table><thead><tr>'+r.table.headers.map(v=>'<th>'+esc(v)+'</th>').join('')+'</tr></thead><tbody>'+r.table.rows.map(row=>'<tr>'+row.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'');
-   }catch(e){if(run===seq)out.textContent=e.message;}};
+   }catch(e){if(run===seq){out.textContent=e.message;const retry=root.ownerDocument.createElement('button');retry.type='button';retry.className='button secondary';retry.textContent='重试此工具';retry.onclick=update;out.append(retry);}}};
    form.addEventListener('submit',e=>{e.preventDefault();if(form.reportValidity())update();});form.addEventListener('reset',()=>queueMicrotask(update));update();
   }
- }catch(e){for(const n of nodes)if(n.isConnected)n.innerHTML='<h4>课程专属互动实验</h4><p role="alert">'+esc(e.message)+'</p>';}
+ }catch(e){for(const n of nodes)if(n.isConnected){n.innerHTML='<h4>课程专属互动实验</h4><p role="alert">'+esc(e.message)+'</p>';const retry=root.ownerDocument.createElement('button');retry.type='button';retry.className='button secondary';retry.textContent='重试此工具';retry.onclick=()=>{delete n.dataset.mounted;mountPrivateNodes(root,context,[n]);};n.append(retry);}}
 }
