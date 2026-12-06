@@ -1,8 +1,8 @@
-import {rememberLearningTarget} from './auth-ui.js?v=20261203-live8';
-import {fulfillmentRequest} from './access-client.js?v=20261203-live8';
-import {api,platform} from './platform.js?v=20261204-status-ui3';
-import {fulfillmentResultHTML,purchaseHistoryHTML,membershipHistoryHTML,notificationsHTML,fulfillmentLabel} from './fulfillment-model.js?v=20261204-status-ui3';
-import {escapeOrder as esc} from './order-model.js?v=20261204-status-ui3';
+import {rememberLearningTarget} from './auth-ui.js?v=20261206-wealth03';
+import {fulfillmentRequest} from './access-client.js?v=20261206-wealth03';
+import {api,platform} from './platform.js?v=20261206-wealth03';
+import {fulfillmentResultHTML,purchaseHistoryHTML,membershipHistoryHTML,notificationsHTML,fulfillmentLabel} from './fulfillment-model.js?v=20261206-wealth03';
+import {escapeOrder as esc} from './order-model.js?v=20261206-wealth03';
 export async function mountFulfillment(root,{kind='purchases',request=fulfillmentRequest,session=()=>platform.sessionAvailable,identify=()=>api('status')}={}){
  if(!session()){rememberLearningTarget('#/account/'+(kind==='result'?'orders':kind==='membership'?'memberships':kind));root.innerHTML='<h2>请先登录查看自己的业务记录</h2><a class="btn" href="/wuxufinance/learn/#/auth/login">登录账户</a><p>登录后查看购买、会员及课程权益记录。</p>';return;}
  async function load(){root.innerHTML='<p role="status">正在读取真实购买与权益记录…</p>';await identify();if(kind==='result'){const number=new URLSearchParams(location.search).get('number');if(!/^WX-[A-F0-9]{24}$/.test(number||''))throw Error('请从自己的订单详情进入权益结果页。');root.innerHTML=fulfillmentResultHTML((await request('result',{number})).order);}else if(kind==='membership'){root.innerHTML=membershipHistoryHTML(await request('summary'));}else if(kind==='notifications'){root.innerHTML=notificationsHTML((await request('notifications')).notifications);}else{root.innerHTML=purchaseHistoryHTML((await request('purchases')).purchases);}

@@ -1,10 +1,10 @@
-import {accessRequest,configureAccessToken} from './access-client.js?v=20261203-live8';
-import {showAuthPage,rememberLearningTarget,learningTarget} from './auth-ui.js?v=20261203-live8';
-import {authRoute,publicAuthError} from './auth-utils.js?v=20261203-live8';
+import {accessRequest,configureAccessToken} from './access-client.js?v=20261206-wealth03';
+import {showAuthPage,rememberLearningTarget,learningTarget} from './auth-ui.js?v=20261206-wealth03';
+import {authRoute,publicAuthError} from './auth-utils.js?v=20261206-wealth03';
 const publicHome=new URL('./',import.meta.url).href,learningHome=new URL('./learn/',import.meta.url).href;
-import {config} from './config.js?v=20261203-live8';
-import {setCurriculum} from './courses.js?v=20261203-live8';
-import {mergeState} from './state-merge.js?v=20261203-live8';
+import {config} from './config.js?v=20261206-wealth03';
+import {setCurriculum} from './courses.js?v=20261206-wealth03';
+import {mergeState} from './state-merge.js?v=20261206-wealth03';
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sessionKey='zhiben-auth-v1',deviceStorageKey='zhiben-browser-v1';
 let current=null,refreshing,revision=0,baseState={},pendingState,queue=Promise.resolve(),timer,heartbeat;
@@ -85,7 +85,7 @@ export async function showGate(admin=false){
     if(status.profile.status!=='active'||(admin&&status.profile.role!=='admin')){
       gateShell(`<div class="auth-box"><h2>${admin&&status.profile.role!=='admin'?'此页面仅供管理员使用':'账户暂不可用'}</h2><p>请联系管理员检查账户状态。</p><div class="button-row"><button class="button secondary" id="gate-logout">退出登录</button><a href="${learningHome}">返回学习</a></div></div>`);$('#gate-logout').onclick=()=>platform.logout();return;
     }
-    if(admin&&document.body.dataset.operations==='true'){$('#app').innerHTML='';await import('./operations-entry.js?v=20261204-status-ui3');return;}
+    if(admin&&document.body.dataset.operations==='true'){$('#app').innerHTML='';await import('./operations-entry.js?v=20261206-wealth03');return;}
     const [curriculum,saved]=await Promise.all([accessRequest('catalog'),api('state_get')]);
     if(!curriculum.courses.length)throw new Error('课程尚未发布，请稍后再来。');setCurriculum(curriculum);
     if(!curriculum.courses.some(c=>c.id===saved.state.last))saved.state.last=curriculum.courses.at(-1).id;
@@ -93,7 +93,7 @@ export async function showGate(admin=false){
     const pending=localStorage.getItem(platform.storageKey+':pending');if(pending){try{const local=JSON.parse(pending),old=JSON.parse(localStorage.getItem(platform.storageKey+':base')||'{}');platform.state=mergeState(old,local,saved.state);platform.saveState(platform.state);}catch{}}localStorage.setItem(platform.storageKey,JSON.stringify(platform.state));
     $('#app').innerHTML='';
     heartbeat=setInterval(async()=>{try{const s=await api('status',{label:browserLabel()});if(s.profile.status!=='active'||(admin&&s.profile.role!=='admin'))location.reload();const m=location.hash.match(/^#\/course\/([1-9]\d*)/);if(m){const fresh=await accessRequest('course',{course_id:Number(m[1])});if(fresh.locked){setCurriculum({courses:[fresh]});location.reload();}}}catch(e){if(e.status===401||e.status===403)location.reload();}},45000);
-    if(admin)await import('./admin.js?v=20261204-status-ui3');else await import('./app.js?v=20261204-status-ui3');
+    if(admin)await import('./admin.js?v=20261206-wealth03');else await import('./app.js?v=20261206-wealth03');
   }catch(err){gateShell(`<div class="auth-box"><h2>暂时无法进入学习空间</h2><p class="auth-error">${esc(err.message)}</p><div class="button-row"><button class="button primary" id="retry-entry">重新检查</button><button class="button secondary" id="gate-logout">退出登录</button></div></div>`);$('#retry-entry').onclick=()=>location.reload();$('#gate-logout').onclick=()=>platform.logout();}
 }
 window.addEventListener('online',()=>{const stored=platform.profile&&localStorage.getItem(platform.storageKey+':pending');if(stored){try{platform.saveState(JSON.parse(stored));}catch{}}});

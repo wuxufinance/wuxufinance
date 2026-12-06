@@ -1,7 +1,7 @@
-import {activityHTML,parseActivity,mountActivities} from './course-activities.js?v=20261203-live8';
+import {activityHTML,parseActivity,mountActivities} from './course-activities.js?v=20261206-wealth03';
 import katex from './vendor/katex.mjs';
-import {inlineLabs,legacyLabNames,runInlineLab,privateLabIds} from './inline-labs.js?v=20261203-live8';
-import {renderSourceFigure} from './source-figures.js?v=20261203-live8';
+import {inlineLabs,legacyLabNames,runInlineLab,privateLabIds} from './inline-labs.js?v=20261206-wealth03';
+import {renderSourceFigure} from './source-figures.js?v=20261206-wealth03';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const formulaOptions={output:'mathml',displayMode:true,throwOnError:true,trust:false,strict:'ignore',maxExpand:1000,maxSize:30};
 const decodeMath=s=>s.replace(/&(?:amp|lt|gt|quot|apos|#39|#34);/g,m=>({'&amp;':'&','&lt;':'<','&gt;':'>','&quot;':'"','&apos;':"'",'&#39;':"'",'&#34;':'"'}[m]));
@@ -86,11 +86,19 @@ export function contentIssues(course){
   return [...new Set(issues)];
 }
 
+export function privateChartHTML(chart){
+ if(!chart)return '';
+ const {labels,values}=chart;
+ if(!Array.isArray(labels)||!Array.isArray(values)||values.length<2||values.length>60||labels.length!==values.length||values.some(v=>!Number.isFinite(v))||labels.some(v=>typeof v!=='string'||v.length>40))throw Error('实验图表数据无效。');
+ const low=Math.min(0,...values),high=Math.max(1,...values),y=v=>180-(v-low)/(high-low)*150,x=i=>60+i/(values.length-1)*610;
+ const points=values.map((v,i)=>x(i)+','+y(v)).join(' '),step=Math.max(1,Math.ceil((values.length-1)/4));
+ return '<figure class="source-figure"><svg viewBox="0 0 720 230" role="img" aria-label="'+esc(chart.title||'资金变化')+'"><line x1="60" y1="'+y(0)+'" x2="670" y2="'+y(0)+'" stroke="#aa645a" stroke-dasharray="5 4"></line><polyline points="'+points+'" fill="none" stroke="#277768" stroke-width="3"></polyline>'+values.map((v,i)=>'<circle cx="'+x(i)+'" cy="'+y(v)+'" r="3" fill="#277768"><title>'+esc(labels[i]+': '+v.toLocaleString('zh-CN')+'元')+'</title></circle>').join('')+labels.map((v,i)=>i%step===0||i===labels.length-1?'<text x="'+x(i)+'" y="215" text-anchor="middle" font-size="12">'+esc(v)+'</text>':'').join('')+'<text x="8" y="30" font-size="12">'+esc(high.toLocaleString('zh-CN'))+'</text><text x="8" y="180" font-size="12">'+esc(low.toLocaleString('zh-CN'))+'</text></svg><figcaption>'+esc(chart.title||'资金变化')+'（元）；完整逐月数值见数据表。</figcaption></figure>';
+}
 async function mountPrivateLabs(root,context={}){
  const nodes=[...root.querySelectorAll('[data-private-lab]')].filter(n=>!n.dataset.mounted);
  if(!nodes.length)return;for(const n of nodes)n.dataset.mounted='true';
  try{
-  const {accessRequest}=await import('./access-client.js?v=20261203-live8');
+  const {accessRequest}=await import('./access-client.js?v=20261206-wealth03');
   const courseId=context?.courseId||Number(root.closest('[data-course-id]')?.dataset.courseId);
   if(!courseId)throw Error('请从对应课程页面打开实验。');
   const {labs}=await accessRequest('labs',{course_id:courseId});
@@ -101,7 +109,7 @@ async function mountPrivateLabs(root,context={}){
    const update=async()=>{const run=++seq;out.textContent='正在校验权限并计算…';try{
     const inputs=Object.fromEntries([...form.querySelectorAll('input')].map(i=>[i.name,i.value.trim()===''?null:Number(i.value)]));
     const r=await accessRequest('tool',{course_id:courseId,tool_id:lab.id,inputs});if(run!==seq||!node.isConnected)return;
-    out.innerHTML=r.stats.map(([label,value])=>`<div><span>${esc(label)}</span><strong>${esc(value)}</strong></div>`).join('')+(r.table?'<div class="table-scroll"><table><thead><tr>'+r.table.headers.map(v=>'<th>'+esc(v)+'</th>').join('')+'</tr></thead><tbody>'+r.table.rows.map(row=>'<tr>'+row.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'');
+    out.innerHTML=r.stats.map(([label,value])=>`<div><span>${esc(label)}</span><strong>${esc(value)}</strong></div>`).join('')+privateChartHTML(r.chart)+(r.table?'<div class="table-scroll"><table><thead><tr>'+r.table.headers.map(v=>'<th>'+esc(v)+'</th>').join('')+'</tr></thead><tbody>'+r.table.rows.map(row=>'<tr>'+row.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'');
    }catch(e){if(run===seq)out.textContent=e.message;}};
    form.addEventListener('submit',e=>{e.preventDefault();if(form.reportValidity())update();});form.addEventListener('reset',()=>queueMicrotask(update));update();
   }

@@ -1,12 +1,12 @@
-import {getLivePricing,getViewer,loginForPurchase} from './commerce-data.js?v=20261204-status-ui3';
-import {confirmationHTML} from './commerce-ui.js?v=20261204-status-ui3';
-import {selectionFor,validSKU} from './commerce-model.js?v=20261203-live8';
-import {paymentRequest,orderRequest} from './access-client.js?v=20261203-live8';
-import {api,platform} from './platform.js?v=20261204-status-ui3';
-import {rememberLearningTarget} from './auth-ui.js?v=20261203-live8';
-import {livePaymentConfiguration,paymentClosed,paymentHTML,paymentQRPayload,paymentState,paymentWarning,remainingClock} from './payment-model.js?v=20261204-status-ui3';
-import {escapeOrder as esc} from './order-model.js?v=20261204-status-ui3';
-import {usdtPrice} from './pricing-model.js?v=20261203-live8';
+import {getLivePricing,getViewer,loginForPurchase} from './commerce-data.js?v=20261206-wealth03';
+import {confirmationHTML} from './commerce-ui.js?v=20261206-wealth03';
+import {selectionFor,validSKU} from './commerce-model.js?v=20261206-wealth03';
+import {paymentRequest,orderRequest} from './access-client.js?v=20261206-wealth03';
+import {api,platform} from './platform.js?v=20261206-wealth03';
+import {rememberLearningTarget} from './auth-ui.js?v=20261206-wealth03';
+import {livePaymentConfiguration,paymentClosed,paymentHTML,paymentQRPayload,paymentState,paymentWarning,remainingClock} from './payment-model.js?v=20261206-wealth03';
+import {escapeOrder as esc} from './order-model.js?v=20261206-wealth03';
+import {usdtPrice} from './pricing-model.js?v=20261206-wealth03';
 const date=v=>v?new Date(v).toLocaleString('zh-CN'):'—';
 async function drawQR(root,p,cfg){const target=root.querySelector('[data-payment-qr]');if(!target)return;const {default:qrcode}=await import('./vendor/qrcode.mjs');const qr=qrcode(0,'M');qr.addData(paymentQRPayload(p,cfg));qr.make();target.innerHTML=qr.createSvgTag({cellSize:4,margin:4});target.querySelector('svg')?.setAttribute('aria-label',p.environment==='live'?'订单收款地址二维码（请手动核对网络及金额）':'仅隔离测试的不可转账二维码');}
 export async function mountPaymentPage(root,{request=paymentRequest,getOrder=orderRequest,session=()=>platform.sessionAvailable,identify=()=>api('status'),initialNetwork='TRC20'}={}){

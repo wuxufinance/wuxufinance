@@ -1,4 +1,4 @@
-import {config} from './config.js?v=20261203-live8';
+import {config} from './config.js?v=20261206-wealth03';
 let getToken=async()=>null;
 export function configureAccessToken(provider){getToken=provider;}
 export async function accessRequest(action,data={}){

@@ -1,4 +1,4 @@
-import {operationsRequest} from './access-client.js?v=20261203-live8';
-import {platform} from './platform.js?v=20261204-status-ui3';
+import {operationsRequest} from './access-client.js?v=20261206-wealth03';
+import {platform} from './platform.js?v=20261206-wealth03';
 const root=document.querySelector('[data-operations-announcements]');
 if(root){root.replaceChildren();const h=document.createElement('h2');h.textContent='站内公告';root.append(h);const state=document.createElement('p');state.setAttribute('role','status');root.append(state);if(!platform.sessionAvailable)state.textContent='登录后查看适用于本账户的站内公告。';else{state.textContent='正在读取站内公告…';try{const data=await operationsRequest('announcements');state.textContent=data.announcements.length?'':'暂无适用于本账户的已发布公告。';for(const n of data.announcements){const article=document.createElement('article'),title=document.createElement('h3'),body=document.createElement('p'),time=document.createElement('time');title.textContent=n.title;body.textContent=n.body;body.style.whiteSpace='pre-wrap';time.dateTime=n.created_at;time.textContent=new Date(n.created_at).toLocaleString();article.append(title,body,time);root.append(article);}}catch{state.textContent='站内公告暂不可用，原有业务通知和课程权益不受影响。';}}}
