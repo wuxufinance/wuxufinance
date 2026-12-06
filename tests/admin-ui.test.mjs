@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {parseHTML} from 'linkedom';
+import {readFile} from 'node:fs/promises';
+import {adminTableHTML,mountAdminTable} from '../dist/admin-table.js';
+const {document,Event}=parseHTML('<html><body><main>'+adminTableHTML(['课程'],Array.from({length:31},(_,i)=>'<tr><td>课程 '+String(i+1).padStart(2,'0')+'</td></tr>'))+'</main></body></html>');
+globalThis.document=document;const root=document.querySelector('main');mountAdminTable(root);
+const visible=()=>[...root.querySelectorAll('tbody tr')].filter(r=>!r.hidden);
+assert.equal(visible().length,10);root.querySelector('[data-record-next]').click();assert.equal(visible()[0].textContent,'课程 11');
+root.querySelector('[data-record-next]').click();root.querySelector('[data-record-next]').click();assert.equal(visible().length,1);assert(root.querySelector('[data-record-next]').disabled);
+const search=root.querySelector('input');search.value='课程 02';search.dispatchEvent(new Event('input'));assert.equal(visible().length,1);assert.equal(visible()[0].textContent,'课程 02');assert(root.querySelector('[data-record-prev]').disabled);
+search.value='不存在';search.dispatchEvent(new Event('input'));assert.equal(visible().length,0);assert(!root.querySelector('.empty-state').hidden);
+search.value='';search.dispatchEvent(new Event('input'));const size=root.querySelector('select');size.options[1].selected=true;size.dispatchEvent(new Event('change'));assert.equal(visible().length,25);assert.equal(root.querySelectorAll('tbody tr').length,31);
+const admin=await readFile(new URL('../dist/admin.js',import.meta.url),'utf8'),payment=await readFile(new URL('../dist/payment-page.js',import.meta.url),'utf8');
+assert(!admin.includes('mountFinanceAdmin'));assert(!admin.includes("['finance','支付与会员']"));
+const paymentAdmin=payment.slice(payment.indexOf('export async function mountPaymentAdmin'));
+assert(paymentAdmin.includes("request('config')"));assert(!paymentAdmin.includes("'+paymentClosed+'"));assert(paymentAdmin.includes('支付状态读取失败'));assert(paymentAdmin.includes('livePaymentConfiguration(cfg)'));
+console.log('PASS administrator pagination, search, empty states, record preservation and server-derived payment status wiring');

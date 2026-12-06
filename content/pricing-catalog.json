@@ -25,7 +25,7 @@
       "purchasable": true,
       "planned_lessons": 30,
       "first_lesson_free": true,
-      "published_lessons": 2,
+      "published_lessons": 3,
       "lesson_price_atomic": "19900000",
       "series_price_atomic": "399000000"
     },
@@ -578,6 +578,18 @@
       "pricing_class": "paid"
     },
     {
+      "name": "应急储备、流动性与家庭财务安全",
+      "lesson": 3,
+      "enabled": true,
+      "course_id": 1003,
+      "published": true,
+      "series_id": "personal-wealth",
+      "product_id": "6f78b00e-8501-483f-8adb-e493d1ca6043",
+      "purchasable": true,
+      "price_atomic": "19900000",
+      "pricing_class": "paid"
+    },
+    {
       "name": "建立专业宏观研究框架与全球经济数据库",
       "lesson": 1,
       "enabled": true,
@@ -606,6 +618,24 @@
       "series_id": "personal-wealth",
       "created_at": "2026-11-29T19:13:35.550489+00:00",
       "updated_at": "2026-12-04T08:28:05.700272+00:00",
+      "amount_scale": 6,
+      "price_atomic": "19900000",
+      "membership_days": null,
+      "checkout_enabled": true
+    },
+    {
+      "id": "6f78b00e-8501-483f-8adb-e493d1ca6043",
+      "sku": "lesson:1003",
+      "name": "应急储备、流动性与家庭财务安全",
+      "type": "lesson",
+      "enabled": true,
+      "is_free": false,
+      "currency": "USDT",
+      "revision": 1,
+      "course_id": 1003,
+      "series_id": "personal-wealth",
+      "created_at": "2026-12-06T10:08:28.230284+00:00",
+      "updated_at": "2026-12-06T10:08:28.230284+00:00",
       "amount_scale": 6,
       "price_atomic": "19900000",
       "membership_days": null,
@@ -711,7 +741,7 @@
     "purchasable": true,
     "price_atomic": "79900000"
   },
-  "updated_at": "2026-12-04T08:28:05.736467+00:00",
+  "updated_at": "2026-12-06T10:08:28.230284+00:00",
   "amount_scale": 6,
   "checkout_enabled": true
 }
