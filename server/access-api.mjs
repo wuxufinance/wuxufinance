@@ -42,7 +42,18 @@ export function createAccessHandler({url,key,fetcher=fetch,privateModels={},allo
     const freeTools={'household-budget':'wealthbudget','household-cashflow':'wealthcashflow','annual-cashflow':'wealthannual'};
     const publicId=action==='public_tool'&&Object.hasOwn(freeTools,body.tool_id)?freeTools[body.tool_id]:null;
     if(action==='public_tool'&&!publicId)return reply({error:'公开工具不存在。'},404);
-    if(action!=='public_tool')await call('labs',{course_id:body.course_id});
+    if(action!=='public_tool'){
+     try{await call('labs',{course_id:body.course_id});}
+     catch(error){
+      // Editors can validate an unpublished lesson without exposing it to learners.
+      // Both RPC calls independently verify the live session; `user` requires admin.
+      if(!actor||!String(error.message).includes('COURSE_NOT_FOUND')||!Object.hasOwn(privateModels,body.course_id))throw error;
+      const preview=await call('user',{user_id:actor});
+      if(preview.profile?.role!=='admin'||preview.profile?.status!=='active')throw Error('ADMIN_REQUIRED');
+      const drafts=await remote('/rest/v1/zb_courses?id=eq.'+body.course_id+'&published=eq.false&select=id');
+      if(drafts.length!==1)throw Error('COURSE_NOT_FOUND');
+     }
+    }
     const models=privateModels[action==='public_tool'?1002:body.course_id]||{};
     if(action==='labs')return reply({labs:Object.entries(models).map(([id,m])=>({id,title:m.title,fields:m.fields,note:m.note,private:true}))});
     const id=publicId||body.tool_id;const model=typeof id==='string'&&Object.hasOwn(models,id)?models[id]:null;if(!model)return reply({error:'该课程不包含此工具。'},404);
