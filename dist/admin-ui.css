@@ -11,7 +11,8 @@ body[data-page=admin] .admin-main{max-width:1400px}
 .admin-query-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;align-items:end;gap:16px;margin:24px 0}
 .admin-query-form label,.admin-list-controls label,.admin-student-select{display:flex;flex-direction:column;gap:8px;font-size:14px;color:#435b4f}
 .admin-main select{max-width:100%;padding:10px 12px;border:1px solid #d8e2d0;border-radius:7px;background:#fbfcf9;min-height:44px;font:inherit}
-.admin-query-form .button{min-height:46px;white-space:normal}
+.admin-query-form .button{min-height:46px;white-space:normal;justify-self:start}
+.admin-query-form:has(>label:only-of-type){grid-template-columns:minmax(0,1fr) auto}
 .admin-main #orders4-admin,.admin-main #payments5-admin,.admin-main #fulfillment6-admin{padding:26px;background:#fff;border:1px solid var(--line);border-radius:12px}
 .admin-main .auth-form{max-width:780px}
 .admin-main #fulfillment6-admin form{margin:20px 0}
@@ -25,4 +26,4 @@ body[data-page=admin] .admin-main{max-width:1400px}
 .admin-student-select{max-width:620px;margin:20px 0}
 .admin-main .account-metric-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
 @media(max-width:1000px){.admin-nav{grid-template-columns:1fr 1fr}.admin-main .account-metric-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:600px){.admin-nav{grid-template-columns:1fr;gap:14px}.admin-nav-group{display:grid;grid-template-columns:85px 1fr;gap:8px}.admin-nav-group>span{padding-top:10px}.admin-query-form{grid-template-columns:1fr}.admin-query-form .button{justify-self:start}.admin-main #orders4-admin,.admin-main #payments5-admin,.admin-main #fulfillment6-admin{padding:20px 16px}.admin-pagination{align-items:flex-start;flex-direction:column}.admin-main .account-metric-grid{grid-template-columns:1fr 1fr}.admin-header nav{gap:10px}.admin-header nav a{font-size:12px}.admin-main .table-scroll{max-height:60vh}}
+@media(max-width:600px){.admin-nav{grid-template-columns:1fr;gap:14px}.admin-nav-group{display:grid;grid-template-columns:85px 1fr;gap:8px}.admin-nav-group>span{padding-top:10px}.admin-query-form,.admin-query-form:has(>label:only-of-type){grid-template-columns:1fr}.admin-query-form .button{justify-self:start}.admin-main #orders4-admin,.admin-main #payments5-admin,.admin-main #fulfillment6-admin{padding:20px 16px}.admin-pagination{align-items:flex-start;flex-direction:column}.admin-main .account-metric-grid{grid-template-columns:1fr 1fr}.admin-header nav{gap:10px}.admin-header nav a{font-size:12px}.admin-main .table-scroll{max-height:60vh}}
