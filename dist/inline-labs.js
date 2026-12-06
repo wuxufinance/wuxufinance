@@ -1,7 +1,7 @@
-import {macroLabs} from './macro-labs.js?v=20261206-wealth03';
-import {advancedLabs} from './advanced-labs.js?v=20261206-wealth03';
-import {professionalLabs} from './professional-labs.js?v=20261206-wealth03';
-import {wealthLabs} from './wealth-labs.js?v=20261206-wealth03';
+import {macroLabs} from './macro-labs.js?v=20261206-opt1';
+import {advancedLabs} from './advanced-labs.js?v=20261206-opt1';
+import {professionalLabs} from './professional-labs.js?v=20261206-opt1';
+import {wealthLabs} from './wealth-labs.js?v=20261206-opt1';
 // All money inputs use 万元; rates use percentages. These are teaching models.
 const n=x=>Number(x).toLocaleString('zh-CN',{maximumFractionDigits:2});
 const p=x=>n(x*100)+'%';

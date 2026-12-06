@@ -1,6 +1,6 @@
-import {operationsRequest} from './access-client.js?v=20261206-wealth03';
-import {platform} from './platform.js?v=20261206-wealth03';
-import {escapeOps as esc,usdtAtomic,priceAtomic,operationsCSV,opsLabels,valueHTML,tableHTML,barsHTML,trendHTML} from './operations-model.js?v=20261206-wealth03';
+import {operationsRequest} from './access-client.js?v=20261206-opt1';
+import {platform} from './platform.js?v=20261206-opt1';
+import {escapeOps as esc,usdtAtomic,priceAtomic,operationsCSV,opsLabels,valueHTML,tableHTML,barsHTML,trendHTML} from './operations-model.js?v=20261206-opt1';
 const modules=[['dashboard','运营仪表盘','reports'],['users','用户管理','users'],['internal','内部账户','internal'],['courses','五大课程','courses'],['lessons','讲次与资源','courses'],['drafts','课程登记草稿','courses'],['products','商品与价格','catalog'],['prices','价格变更历史','catalog'],['memberships','月度会员','rights'],['periods','会员历史','rights'],['orders','订单管理','finance'],['payments','USDT支付','finance'],['chain','链上交易','finance'],['exceptions','支付异常','finance'],['rights','课程访问权限','rights'],['jobs','授权异常','rights'],['rights_cases','权益核对','rights'],['refunds','退款审核','refunds'],['purchases','商业购买','finance'],['statistics','经营统计','reports'],['notifications','站内公告','notifications'],['notices','业务通知','notifications'],['callbacks','支付回调','finance'],['login_logs','认证与安全日志','audit'],['notes','内部处理说明','audit'],['audit','管理员审计','audit'],['permissions','管理员权限','security'],['config','配置与运行状态','security']];
 const series=[['foundations','金融经济学基础总课程'],['personal-wealth','个人投资者与长期财富管理（核心）'],['fund-management','基金经理与资产管理'],['valuation-modeling','企业估值与并购建模'],['global-macro','全球宏观投资研究']];
 const specs={

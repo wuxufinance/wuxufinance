@@ -1,6 +1,6 @@
-import {accessRequest} from './access-client.js?v=20261206-wealth03';
-import {mountPublicReader} from './public-reader.js?v=20261206-wealth03';
-import {config} from './config.js?v=20261206-wealth03';
+import {accessRequest} from './access-client.js?v=20261206-opt1';
+import {mountPublicReader} from './public-reader.js?v=20261206-opt1';
+import {config} from './config.js?v=20261206-opt1';
 const block=document.querySelector('[data-public-course]');
 if(block){
  try{

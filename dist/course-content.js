@@ -1,11 +1,13 @@
-import {activityHTML,parseActivity,mountActivities} from './course-activities.js?v=20261206-wealth03';
+import {activityHTML,parseActivity,mountActivities} from './course-activities.js?v=20261206-opt1';
 import katex from './vendor/katex.mjs';
-import {inlineLabs,legacyLabNames,runInlineLab,privateLabIds} from './inline-labs.js?v=20261206-wealth03';
-import {renderSourceFigure} from './source-figures.js?v=20261206-wealth03';
+import {inlineLabs,legacyLabNames,runInlineLab,privateLabIds} from './inline-labs.js?v=20261206-opt1';
+import {renderSourceFigure} from './source-figures.js?v=20261206-opt1';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const formulaOptions={output:'mathml',displayMode:true,throwOnError:true,trust:false,strict:'ignore',maxExpand:1000,maxSize:30};
 const decodeMath=s=>s.replace(/&(?:amp|lt|gt|quot|apos|#39|#34);/g,m=>({'&amp;':'&','&lt;':'<','&gt;':'>','&quot;':'"','&apos;':"'",'&#39;':"'",'&#34;':'"'}[m]));
-export function mathHTML(source){return katex.renderToString(decodeMath(source).trim().replace(/^公式[：:]\s*/,''),formulaOptions);}
+const formulaCache=new Map(),bodyCaches=new WeakMap();
+function remember(cache,key,value,limit){if(cache.size>=limit)cache.delete(cache.keys().next().value);cache.set(key,value);return value;}
+export function mathHTML(source){const key=decodeMath(source).trim().replace(/^公式[：:]\s*/,'');if(formulaCache.has(key))return formulaCache.get(key);return remember(formulaCache,key,katex.renderToString(key,formulaOptions),200);}
 export function renderFormulaLines(source){return String(source).split(/\n/).filter(x=>x.trim()).map(line=>{try{return '<div class="readable-formula">'+mathHTML(line)+'</div>';}catch{return '<div class="formula-fallback">'+esc(line)+'</div>';}}).join('');}
 function importedParagraphs(value){
   const chunks=[];let pending='';
@@ -45,6 +47,11 @@ export function normalizeBody(source,document){
 }
 function labHTML(key){const lab=inlineLabs[key];if(!lab)return '';if(lab.private)return `<section class="inline-lab" data-private-lab="${key}"><h4>课程专属互动实验</h4><p role="status">正在核验实验权限…</p></section>`;return `<section class="inline-lab" data-inline-lab="${key}"><h4>${esc(lab.title)}</h4><form class="inline-lab-form"><div class="field-grid">${lab.fields.map(f=>`<label class="input-field"><span>${esc(f.label)}${f.unit?'（'+esc(f.unit)+'）':''}</span>${f.options?`<select name="${f.key}">${f.options.map(([v,l])=>`<option value="${v}" ${v===f.value?'selected':''}>${esc(l)}</option>`).join('')}</select>`:`<input type="number" name="${f.key}" value="${f.value}" min="${f.min}" max="${f.max}" step="any" required>`}</label>`).join('')}</div><button class="button secondary compact" type="reset">恢复示例参数</button></form><div class="inline-lab-result" aria-live="polite"></div><p class="small">${esc(lab.note)}</p></section>`;}
 export function renderBody(source,document=globalThis.document){
+ let cache=bodyCaches.get(document);if(!cache){cache=new Map();bodyCaches.set(document,cache);}
+ if(cache.has(source))return cache.get(source);
+ const html=renderFreshBody(source,document);return remember(cache,source,html,100);
+}
+function renderFreshBody(source,document){
   const root=document.createElement('div');root.innerHTML=normalizeBody(source,document);
   for(const table of [...root.querySelectorAll('table')]){const wrap=document.createElement('div');wrap.className='table-scroll course-table';table.replaceWith(wrap);wrap.append(table);}
   for(const p of [...root.querySelectorAll('p')]){
@@ -94,14 +101,25 @@ export function privateChartHTML(chart){
  const points=values.map((v,i)=>x(i)+','+y(v)).join(' '),step=Math.max(1,Math.ceil((values.length-1)/4));
  return '<figure class="source-figure"><svg viewBox="0 0 720 230" role="img" aria-label="'+esc(chart.title||'资金变化')+'"><line x1="60" y1="'+y(0)+'" x2="670" y2="'+y(0)+'" stroke="#aa645a" stroke-dasharray="5 4"></line><polyline points="'+points+'" fill="none" stroke="#277768" stroke-width="3"></polyline>'+values.map((v,i)=>'<circle cx="'+x(i)+'" cy="'+y(v)+'" r="3" fill="#277768"><title>'+esc(labels[i]+': '+v.toLocaleString('zh-CN')+'元')+'</title></circle>').join('')+labels.map((v,i)=>i%step===0||i===labels.length-1?'<text x="'+x(i)+'" y="215" text-anchor="middle" font-size="12">'+esc(v)+'</text>':'').join('')+'<text x="8" y="30" font-size="12">'+esc(high.toLocaleString('zh-CN'))+'</text><text x="8" y="180" font-size="12">'+esc(low.toLocaleString('zh-CN'))+'</text></svg><figcaption>'+esc(chart.title||'资金变化')+'（元）；完整逐月数值见数据表。</figcaption></figure>';
 }
-async function mountPrivateLabs(root,context={}){
+const labObservers=new WeakMap();
+function mountPrivateLabs(root,context={}){
+ labObservers.get(root)?.disconnect();
  const nodes=[...root.querySelectorAll('[data-private-lab]')].filter(n=>!n.dataset.mounted);
+ if(!nodes.length)return;
+ if(typeof IntersectionObserver==='undefined'){mountPrivateNodes(root,context,nodes);return;}
+ const observer=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){observer.unobserve(entry.target);mountPrivateNodes(root,context,[entry.target]);}},{rootMargin:'300px'});
+ labObservers.set(root,observer);for(const node of nodes)observer.observe(node);
+}
+const labSchemas=new Map();
+async function mountPrivateNodes(root,context,nodes){
  if(!nodes.length)return;for(const n of nodes)n.dataset.mounted='true';
  try{
-  const {accessRequest}=await import('./access-client.js?v=20261206-wealth03');
+  const {accessRequest}=await import('./access-client.js?v=20261206-opt1');
   const courseId=context?.courseId||Number(root.closest('[data-course-id]')?.dataset.courseId);
   if(!courseId)throw Error('请从对应课程页面打开实验。');
-  const {labs}=await accessRequest('labs',{course_id:courseId});
+  const now=Date.now();let entry=labSchemas.get(courseId);
+  if(!entry||entry.until<=now){entry={until:now+30000,promise:accessRequest('labs',{course_id:courseId})};labSchemas.set(courseId,entry);entry.promise.catch(()=>{if(labSchemas.get(courseId)===entry)labSchemas.delete(courseId);});}
+  const {labs}=await entry.promise;
   for(const node of nodes){if(!node.isConnected)continue;
    const lab=labs.find(l=>l.id===node.dataset.privateLab);if(!lab)throw Error('此课程没有配置该实验。');
    node.innerHTML=`<h4>${esc(lab.title)}</h4><form><div class="field-grid">${lab.fields.map(f=>`<label class="input-field"><span>${esc(f.label)}（${esc(f.unit||'')}）</span><input type="number" name="${esc(f.key)}" min="${f.min}" max="${f.max}" value="${f.value}" step="any" required></label>`).join('')}</div><button class="button secondary" type="submit">计算当前输入</button><button class="button secondary" type="reset">恢复示例参数</button></form><div class="inline-lab-result" aria-live="polite"></div><p class="small">${esc(lab.note)}</p>`;

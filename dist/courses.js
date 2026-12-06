@@ -1,4 +1,4 @@
-import {registerSeries} from './course-series.js?v=20261206-wealth03';
+import {registerSeries} from './course-series.js?v=20261206-opt1';
 // Course bodies are delivered by the permission-checked backend after login.
 export const courses=[];
 export const sources=[];

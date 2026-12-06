@@ -1,7 +1,7 @@
-import {mountInternalAccessAdmin} from './internal-access-admin.js?v=20261206-wealth03';
-import {courseSeries} from './course-series.js?v=20261206-wealth03';
-import {scopeLabel,futureLabel} from './account-center.js?v=20261206-wealth03';
-import {passwordField,wirePasswords} from './auth-ui.js?v=20261206-wealth03';
+import {mountInternalAccessAdmin} from './internal-access-admin.js?v=20261206-opt1';
+import {courseSeries} from './course-series.js?v=20261206-opt1';
+import {scopeLabel,futureLabel} from './account-center.js?v=20261206-opt1';
+import {passwordField,wirePasswords} from './auth-ui.js?v=20261206-opt1';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const when=t=>t?new Intl.DateTimeFormat('zh-CN',{dateStyle:'medium',timeStyle:'short'}).format(new Date(t)):'无记录';
 const until=t=>t?when(t):'永久';
