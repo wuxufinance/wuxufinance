@@ -1,9 +1,16 @@
 import assert from 'node:assert/strict';
 import {parseHTML} from 'linkedom';
-import {normalizeBody,renderBody,mathHTML,contentIssues,mountInlineLabs} from '../dist/course-content.js';
+import {normalizeBody,renderBody,mathHTML,contentIssues,mountInlineLabs,privateChartHTML} from '../dist/course-content.js';
 import {inlineLabs,runInlineLab} from '../dist/inline-labs.js';
 import {safeBody,validateCourse} from '../server/validation.mjs';
 const {document}=parseHTML('<html><body></body></html>');
+assert.equal(privateChartHTML(null),'');
+const plot=document.createElement('div');plot.innerHTML=privateChartHTML({title:'Synthetic <chart>',labels:['start','middle','end'],values:[10,-5,0]});
+assert.equal(plot.querySelectorAll('circle').length,3);
+assert.match(plot.querySelector('circle title').textContent,/start: 10/);
+assert.equal(plot.querySelector('svg').getAttribute('aria-label'),'Synthetic <chart>');
+assert.throws(()=>privateChartHTML({labels:['x'],values:[1,2]}),/数据无效/);
+assert.throws(()=>privateChartHTML({labels:['x','y'],values:[1,Infinity]}),/数据无效/);
 const source='<p>案例</p><ul><li><p>项目</p> ｜ <p>回收</p></li><li><p>A</p> ｜ <p>100万元</p></li></ul>项目 1\n\n<p>0万</p>公式：X=\\frac{2}{4}\n';
 const normalized=normalizeBody(source,document);
 assert.match(normalized,/<table><thead><tr><th>项目/);assert.match(normalized,/<strong>项目 1：<\/strong>0万/);

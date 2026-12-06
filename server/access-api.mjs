@@ -47,7 +47,7 @@ export function createAccessHandler({url,key,fetcher=fetch,privateModels={},allo
     if(action==='labs')return reply({labs:Object.entries(models).map(([id,m])=>({id,title:m.title,fields:m.fields,note:m.note,private:true}))});
     const id=publicId||body.tool_id;const model=typeof id==='string'&&Object.hasOwn(models,id)?models[id]:null;if(!model)return reply({error:'该课程不包含此工具。'},404);
     const data={};for(const field of model.fields){const value=body.inputs?.[field.key];if(typeof value!=='number'||!Number.isFinite(value)||value<field.min||value>field.max)return reply({error:'请检查输入范围：'+field.label},400);if(['years','payment'].includes(field.key)&&!Number.isInteger(value))return reply({error:'持有年限请使用整数。'},400);data[field.key]=value;}
-    try{const stats=model.run(data),table=model.table?.(data);if(stats.some(([,value])=>/NaN|Infinity/.test(String(value))))return reply({error:'当前输入无法计算，请检查分母。'},400);return reply({stats,...(table?{table}:{})});}
+    try{const stats=model.run(data),table=model.table?.(data),chart=model.chart?.(data);if(stats.some(([,value])=>/NaN|Infinity/.test(String(value))))return reply({error:'当前输入无法计算，请检查分母。'},400);return reply({stats,...(table?{table}:{}),...(chart?{chart}:{})});}
     catch(error){const message=String(error.message);return reply({error:message.length<140&&!/SQL|relation|column|function|syntax|permission|constraint/i.test(message)?message:'请检查实验输入参数。'},400);}
    }
    return reply(await call(action,body));
@@ -58,4 +58,3 @@ export function createAccessHandler({url,key,fetcher=fetch,privateModels={},allo
   }
  };
 }
-
