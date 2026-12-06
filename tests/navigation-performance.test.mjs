@@ -6,11 +6,11 @@ import {canReuseCourse} from '../dist/navigation.js';
 import {renderBody,mountInlineLabs} from '../dist/course-content.js';
 const source=await readFile(new URL('../dist/platform.js',import.meta.url),'utf8');
 const store=()=>{const values=new Map();return {getItem:k=>values.get(k)||null,setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)};};
-const listeners={},app={innerHTML:''};let authOptions,actions=[],loaded=false;
+const listeners={},app={innerHTML:''};let authOptions,actions=[],loaded=false,heartbeatCallback;
 const location={href:'https://example.test/learn/#/auth/login',pathname:'/learn/',search:'',hash:'#/auth/login',replace(){throw Error('Unexpected full navigation');},reload(){throw Error('Unexpected manual reload');}};
-const context=vm.createContext({URL,URLSearchParams,Date,JSON,Map,Promise,Error,structuredClone,AbortSignal,clearTimeout,setTimeout,clearInterval,setInterval:()=>1,console,
+const context=vm.createContext({beginTiming:()=>()=>{},URL,URLSearchParams,Date,JSON,Map,Promise,Error,structuredClone,AbortSignal,clearTimeout,setTimeout,clearInterval,setInterval:fn=>{heartbeatCallback=fn;return 1;},console,
  location,history:{replaceState(_,__,dest){location.href=dest;location.hash=new URL(dest).hash;}},sessionStorage:store(),localStorage:store(),navigator:{userAgent:'Synthetic test'},
- document:{body:{dataset:{}},querySelector:()=>app},window:{addEventListener:(n,f)=>listeners[n]=f,dispatchEvent:()=>{}},CustomEvent:class{},
+ document:{body:{dataset:{}},querySelector:()=>app,addEventListener:()=>{}},window:{addEventListener:(n,f)=>listeners[n]=f,dispatchEvent:()=>{}},CustomEvent:class{},
  configureAccessToken:()=>{},rememberLearningTarget:()=>{},learningTarget:()=>'#/catalog',authRoute:h=>h.startsWith('#/auth/'),publicAuthError:()=>'',mergeState:(_,a)=>a,
  config:{apiUrl:'https://example.test/api'},setCurriculum:()=>{},showAuthPage:async opts=>{authOptions=opts;},accessRequest:async()=>({courses:[{id:1}],sources:[]}),loadApp:async()=>{loaded=true;},
  fetch:async(_,opts)=>{const {action}=JSON.parse(opts.body);actions.push(action);return {ok:true,json:async()=>action==='status'?{profile:{id:'test',status:'active',role:'learner'},device:{}}:{state:{last:1,courses:{}},revision:1}};}
@@ -18,7 +18,7 @@ const context=vm.createContext({URL,URLSearchParams,Date,JSON,Map,Promise,Error,
 const executable=source.replace(/^import .*;\n/gm,'').replaceAll('import.meta.url',"'https://example.test/platform.js'").replace(/export /g,'').replace(/await import\([^)]*\)/g,'await loadApp()');
 vm.runInContext(executable,context);await vm.runInContext('showGate()',context);
 authOptions.onSession({access_token:'synthetic',expires_in:3600});await authOptions.onLogin();
-assert.equal(location.hash,'#/catalog');assert.equal(loaded,true);assert.deepEqual(actions,['status','state_get']);
+assert.equal(location.hash,'#/catalog');assert.equal(loaded,true);assert.deepEqual(actions,['status','state_get']);context.document.hidden=true;await heartbeatCallback();assert.equal(actions.length,2);context.document.hidden=false;await heartbeatCallback();assert.equal(actions.filter(x=>x==='status').length,2);
 const appSource=await readFile(new URL('../dist/app.js',import.meta.url),'utf8');
 const saveStart=appSource.indexOf('let lastSavedState=');const saveEnd=appSource.indexOf('\nfunction record(',saveStart);let writes=0;
 const saveContext=vm.createContext({JSON,state:{last:1,notes:{}},KEY:'synthetic',localStorage:{setItem:()=>writes++},window:{platform:{saveState:()=>writes++}},storageOk:true,toast:()=>{}});
