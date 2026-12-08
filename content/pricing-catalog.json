@@ -25,7 +25,7 @@
       "purchasable": true,
       "planned_lessons": 30,
       "first_lesson_free": true,
-      "published_lessons": 3,
+      "published_lessons": 5,
       "lesson_price_atomic": "19900000",
       "series_price_atomic": "399000000"
     },
@@ -590,6 +590,30 @@
       "pricing_class": "paid"
     },
     {
+      "name": "债务管理、财务杠杆与个人信用体系",
+      "lesson": 4,
+      "enabled": true,
+      "course_id": 1004,
+      "published": true,
+      "series_id": "personal-wealth",
+      "product_id": "5951777e-26d0-4750-8ea6-c42c810434e8",
+      "purchasable": true,
+      "price_atomic": "19900000",
+      "pricing_class": "paid"
+    },
+    {
+      "name": "个人风险承受能力、保险与家庭风险保障体系",
+      "lesson": 5,
+      "enabled": true,
+      "course_id": 1005,
+      "published": true,
+      "series_id": "personal-wealth",
+      "product_id": "29c8ffcf-7b44-423b-8dee-bb572ae85c58",
+      "purchasable": true,
+      "price_atomic": "19900000",
+      "pricing_class": "paid"
+    },
+    {
       "name": "建立专业宏观研究框架与全球经济数据库",
       "lesson": 1,
       "enabled": true,
@@ -636,6 +660,42 @@
       "series_id": "personal-wealth",
       "created_at": "2026-12-06T10:08:28.230284+00:00",
       "updated_at": "2026-12-06T10:08:28.230284+00:00",
+      "amount_scale": 6,
+      "price_atomic": "19900000",
+      "membership_days": null,
+      "checkout_enabled": true
+    },
+    {
+      "id": "5951777e-26d0-4750-8ea6-c42c810434e8",
+      "sku": "lesson:1004",
+      "name": "债务管理、财务杠杆与个人信用体系",
+      "type": "lesson",
+      "enabled": true,
+      "is_free": false,
+      "currency": "USDT",
+      "revision": 1,
+      "course_id": 1004,
+      "series_id": "personal-wealth",
+      "created_at": "2026-12-08T13:48:23.34508+00:00",
+      "updated_at": "2026-12-08T13:48:23.34508+00:00",
+      "amount_scale": 6,
+      "price_atomic": "19900000",
+      "membership_days": null,
+      "checkout_enabled": true
+    },
+    {
+      "id": "29c8ffcf-7b44-423b-8dee-bb572ae85c58",
+      "sku": "lesson:1005",
+      "name": "个人风险承受能力、保险与家庭风险保障体系",
+      "type": "lesson",
+      "enabled": true,
+      "is_free": false,
+      "currency": "USDT",
+      "revision": 1,
+      "course_id": 1005,
+      "series_id": "personal-wealth",
+      "created_at": "2026-12-08T13:48:23.34508+00:00",
+      "updated_at": "2026-12-08T13:48:23.34508+00:00",
       "amount_scale": 6,
       "price_atomic": "19900000",
       "membership_days": null,
@@ -741,7 +801,7 @@
     "purchasable": true,
     "price_atomic": "79900000"
   },
-  "updated_at": "2026-12-06T10:08:28.230284+00:00",
+  "updated_at": "2026-12-08T13:48:23.34508+00:00",
   "amount_scale": 6,
   "checkout_enabled": true
 }

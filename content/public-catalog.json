@@ -3959,5 +3959,227 @@
     "caseCount": 1,
     "questionCount": 20,
     "toolCount": 6
+  },
+  {
+    "id": 1004,
+    "series": "personal-wealth",
+    "lesson": 4,
+    "title": "债务管理、财务杠杆与个人信用体系",
+    "subtitle": "Debt Management, Financial Leverage & Personal Credit System",
+    "category": "个人债务与信用管理",
+    "description": "延续统一家庭案例，完整学习债务与信用、APR与EAR、贷款摊销、DTI与DSR、LTV、杠杆、偿债排序、提前偿债及家庭债务压力测试，含20题考试与Excel模型。",
+    "minutes": 240,
+    "keywords": [
+      "债务管理",
+      "财务杠杆",
+      "信用",
+      "APR",
+      "EAR",
+      "贷款摊销"
+    ],
+    "downloads": [
+      {
+        "id": "workbook",
+        "label": "下载第4讲Excel联动模型"
+      }
+    ],
+    "units": [
+      {
+        "id": "unit-01",
+        "title": "课程导入与学习目标"
+      },
+      {
+        "id": "unit-02",
+        "title": "债务与信用的经济本质"
+      },
+      {
+        "id": "unit-03",
+        "title": "延续统一家庭债务案例"
+      },
+      {
+        "id": "unit-04",
+        "title": "名义利率、APR、EAR与真实融资成本"
+      },
+      {
+        "id": "unit-05",
+        "title": "贷款摊销与还款结构"
+      },
+      {
+        "id": "unit-06",
+        "title": "专业债务风险指标体系"
+      },
+      {
+        "id": "unit-07",
+        "title": "财务杠杆的专业原理"
+      },
+      {
+        "id": "unit-08",
+        "title": "个人信用体系与银行授信机制"
+      },
+      {
+        "id": "unit-09",
+        "title": "信用卡、消费贷款与债务累积风险"
+      },
+      {
+        "id": "unit-10",
+        "title": "债务偿还策略与资本配置"
+      },
+      {
+        "id": "unit-11",
+        "title": "提前偿还贷款与投资决策"
+      },
+      {
+        "id": "unit-12",
+        "title": "机构级家庭债务管理"
+      },
+      {
+        "id": "unit-13",
+        "title": "家庭债务综合压力测试"
+      },
+      {
+        "id": "unit-14",
+        "title": "专业Excel贷款摊销与债务管理模型"
+      },
+      {
+        "id": "unit-15",
+        "title": "核心公式与金融专业术语"
+      },
+      {
+        "id": "unit-16",
+        "title": "20道综合测试与自动评分系统"
+      },
+      {
+        "id": "unit-17",
+        "title": "家庭债务管理实战作业"
+      },
+      {
+        "id": "unit-18",
+        "title": "知识掌握清单"
+      },
+      {
+        "id": "unit-19",
+        "title": "课程总结与家庭综合财务仪表盘"
+      },
+      {
+        "id": "unit-20",
+        "title": "下一讲课程预告"
+      }
+    ],
+    "caseCount": 7,
+    "questionCount": 20,
+    "toolCount": 9
+  },
+  {
+    "id": 1005,
+    "series": "personal-wealth",
+    "lesson": 5,
+    "title": "个人风险承受能力、保险与家庭风险保障体系",
+    "subtitle": "Personal Risk Capacity, Insurance & Household Risk Protection",
+    "category": "家庭风险与保险保障",
+    "description": "延续统一家庭案例，完整学习风险承受能力、人力资本、保险经济学、寿险与医疗保障缺口、失能压力测试、风险矩阵及投资风险预算，含20题考试与Excel模型。",
+    "minutes": 240,
+    "keywords": [
+      "风险承受能力",
+      "保险",
+      "人力资本",
+      "风险矩阵",
+      "寿险缺口",
+      "失能保障"
+    ],
+    "downloads": [
+      {
+        "id": "workbook",
+        "label": "下载第5讲Excel联动模型"
+      }
+    ],
+    "units": [
+      {
+        "id": "unit-01",
+        "title": "课程导入与学习目标"
+      },
+      {
+        "id": "unit-02",
+        "title": "风险的金融经济学本质"
+      },
+      {
+        "id": "unit-03",
+        "title": "风险承受能力、风险意愿与风险需求"
+      },
+      {
+        "id": "unit-04",
+        "title": "人力资本与家庭综合财富"
+      },
+      {
+        "id": "unit-05",
+        "title": "保险的金融经济学原理"
+      },
+      {
+        "id": "unit-06",
+        "title": "家庭风险保障与保险产品体系"
+      },
+      {
+        "id": "unit-07",
+        "title": "家庭寿险保障缺口专业建模"
+      },
+      {
+        "id": "unit-08",
+        "title": "医疗、重大疾病与失能保障模型"
+      },
+      {
+        "id": "unit-09",
+        "title": "家庭风险压力测试与模拟实验室"
+      },
+      {
+        "id": "unit-10",
+        "title": "保险与长期投资的关系"
+      },
+      {
+        "id": "unit-11",
+        "title": "机构级风险矩阵与风险登记册"
+      },
+      {
+        "id": "unit-12",
+        "title": "个人投资风险预算"
+      },
+      {
+        "id": "unit-13",
+        "title": "保险监管、保险机构安全与合同审查"
+      },
+      {
+        "id": "unit-14",
+        "title": "建立家庭保险组合与风险保障政策"
+      },
+      {
+        "id": "unit-15",
+        "title": "专业Excel家庭风险保障联动模型"
+      },
+      {
+        "id": "unit-16",
+        "title": "核心公式与中英文专业术语"
+      },
+      {
+        "id": "unit-17",
+        "title": "20道综合测试与自动评分系统"
+      },
+      {
+        "id": "unit-18",
+        "title": "家庭风险保障实战作业"
+      },
+      {
+        "id": "unit-19",
+        "title": "知识掌握清单"
+      },
+      {
+        "id": "unit-20",
+        "title": "前五讲综合家庭财富管理体系"
+      },
+      {
+        "id": "unit-21",
+        "title": "下一讲课程预告"
+      }
+    ],
+    "caseCount": 6,
+    "questionCount": 20,
+    "toolCount": 9
   }
 ]

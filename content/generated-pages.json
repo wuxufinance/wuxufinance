@@ -11,7 +11,7 @@
     "file": "courses/index.html",
     "url": "https://wuxufinance.github.io/wuxufinance/courses/",
     "title": "五大金融课程中心：基础、基金经理、估值、宏观与个人财富",
-    "description": "浏览戊戌五大课程体系的定位、学习顺序和43讲已发布课程。基础总课程40讲，个人财富管理与全球宏观研究各规划30讲。"
+    "description": "浏览戊戌五大课程体系的定位、学习顺序和46讲已发布课程。基础总课程40讲，个人财富管理与全球宏观研究各规划30讲。"
   },
   {
     "path": "courses/personal-wealth/",
@@ -355,6 +355,20 @@
     "url": "https://wuxufinance.github.io/wuxufinance/courses/personal-wealth/lesson-03/",
     "title": "应急储备、流动性与家庭财务安全",
     "description": "应急储备、流动性与家庭财务安全的课程介绍：延续前两讲统一家庭案例，建立应急储备、四层流动性、金融机构核验与家庭压力测试体系。查看学习目标、知识目录和关联阅读；全文与实验需登录。"
+  },
+  {
+    "path": "courses/personal-wealth/lesson-04/",
+    "file": "courses/personal-wealth/lesson-04/index.html",
+    "url": "https://wuxufinance.github.io/wuxufinance/courses/personal-wealth/lesson-04/",
+    "title": "债务管理、财务杠杆与个人信用体系",
+    "description": "债务管理、财务杠杆与个人信用体系的课程介绍：延续统一家庭案例，完整学习债务与信用、APR与EAR、贷款摊销、DTI与DSR、LTV、杠杆、偿债排序、提前偿债及家庭债务压力测试，含20题考试与Excel模型。查看学习目标、知识目录和关联阅读；全文与实验需登录。"
+  },
+  {
+    "path": "courses/personal-wealth/lesson-05/",
+    "file": "courses/personal-wealth/lesson-05/index.html",
+    "url": "https://wuxufinance.github.io/wuxufinance/courses/personal-wealth/lesson-05/",
+    "title": "个人风险承受能力、保险与家庭风险保障体系",
+    "description": "个人风险承受能力、保险与家庭风险保障体系的课程介绍：延续统一家庭案例，完整学习风险承受能力、人力资本、保险经济学、寿险与医疗保障缺口、失能压力测试、风险矩阵及投资风险预算，含20题考试与Excel模型。查看学习目标、知识目录和关联阅读；全文与实验需登录。"
   },
   {
     "path": "guides/",
