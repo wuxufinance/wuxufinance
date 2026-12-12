@@ -53,7 +53,7 @@
       "purchasable": true,
       "planned_lessons": 30,
       "first_lesson_free": true,
-      "published_lessons": 1,
+      "published_lessons": 3,
       "lesson_price_atomic": "12900000",
       "series_price_atomic": "259000000"
     },
@@ -624,6 +624,30 @@
       "purchasable": false,
       "price_atomic": "0",
       "pricing_class": "preview"
+    },
+    {
+      "name": "全球经济增长、GDP与经济周期研究",
+      "lesson": 2,
+      "enabled": true,
+      "course_id": 2002,
+      "published": true,
+      "series_id": "global-macro",
+      "product_id": "c7abfbac-4455-4f6d-803a-aed4a6889b56",
+      "purchasable": true,
+      "price_atomic": "12900000",
+      "pricing_class": "paid"
+    },
+    {
+      "name": "通货膨胀、价格体系与通胀预测模型",
+      "lesson": 3,
+      "enabled": true,
+      "course_id": 2003,
+      "published": true,
+      "series_id": "global-macro",
+      "product_id": "0765f648-9098-4b28-9a2f-5dc5e34f63d0",
+      "purchasable": true,
+      "price_atomic": "12900000",
+      "pricing_class": "paid"
     }
   ],
   "version": 1,
@@ -698,6 +722,42 @@
       "updated_at": "2026-12-08T13:48:23.34508+00:00",
       "amount_scale": 6,
       "price_atomic": "19900000",
+      "membership_days": null,
+      "checkout_enabled": true
+    },
+    {
+      "id": "c7abfbac-4455-4f6d-803a-aed4a6889b56",
+      "sku": "lesson:2002",
+      "name": "全球经济增长、GDP与经济周期研究",
+      "type": "lesson",
+      "enabled": true,
+      "is_free": false,
+      "currency": "USDT",
+      "revision": 1,
+      "course_id": 2002,
+      "series_id": "global-macro",
+      "created_at": "2026-12-12T18:30:41.540177+00:00",
+      "updated_at": "2026-12-12T18:30:41.540177+00:00",
+      "amount_scale": 6,
+      "price_atomic": "12900000",
+      "membership_days": null,
+      "checkout_enabled": true
+    },
+    {
+      "id": "0765f648-9098-4b28-9a2f-5dc5e34f63d0",
+      "sku": "lesson:2003",
+      "name": "通货膨胀、价格体系与通胀预测模型",
+      "type": "lesson",
+      "enabled": true,
+      "is_free": false,
+      "currency": "USDT",
+      "revision": 1,
+      "course_id": 2003,
+      "series_id": "global-macro",
+      "created_at": "2026-12-12T18:30:41.540177+00:00",
+      "updated_at": "2026-12-12T18:30:41.540177+00:00",
+      "amount_scale": 6,
+      "price_atomic": "12900000",
       "membership_days": null,
       "checkout_enabled": true
     },
@@ -801,7 +861,7 @@
     "purchasable": true,
     "price_atomic": "79900000"
   },
-  "updated_at": "2026-12-08T13:48:23.34508+00:00",
+  "updated_at": "2026-12-12T18:30:41.540177+00:00",
   "amount_scale": 6,
   "checkout_enabled": true
 }

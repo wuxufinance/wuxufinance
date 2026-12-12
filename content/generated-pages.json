@@ -11,7 +11,7 @@
     "file": "courses/index.html",
     "url": "https://wuxufinance.github.io/wuxufinance/courses/",
     "title": "五大金融课程中心：基础、基金经理、估值、宏观与个人财富",
-    "description": "浏览戊戌五大课程体系的定位、学习顺序和46讲已发布课程。基础总课程40讲，个人财富管理与全球宏观研究各规划30讲。"
+    "description": "浏览戊戌五大课程体系的定位、学习顺序和48讲已发布课程。基础总课程40讲，个人财富管理与全球宏观研究各规划30讲。"
   },
   {
     "path": "courses/personal-wealth/",
@@ -369,6 +369,20 @@
     "url": "https://wuxufinance.github.io/wuxufinance/courses/personal-wealth/lesson-05/",
     "title": "个人风险承受能力、保险与家庭风险保障体系",
     "description": "个人风险承受能力、保险与家庭风险保障体系的课程介绍：延续统一家庭案例，完整学习风险承受能力、人力资本、保险经济学、寿险与医疗保障缺口、失能压力测试、风险矩阵及投资风险预算，含20题考试与Excel模型。查看学习目标、知识目录和关联阅读；全文与实验需登录。"
+  },
+  {
+    "path": "courses/global-macro/lesson-02/",
+    "file": "courses/global-macro/lesson-02/index.html",
+    "url": "https://wuxufinance.github.io/wuxufinance/courses/global-macro/lesson-02/",
+    "title": "全球经济增长、GDP与经济周期研究",
+    "description": "全球经济增长、GDP与经济周期研究的课程介绍：完整学习GDP核算、增长贡献、潜在产出、生产函数、经济周期、Nowcasting与跨资产研究；29个单元、19个互动工具及30题考试。查看学习目标、知识目录和关联阅读；全文与实验需登录。"
+  },
+  {
+    "path": "courses/global-macro/lesson-03/",
+    "file": "courses/global-macro/lesson-03/index.html",
+    "url": "https://wuxufinance.github.io/wuxufinance/courses/global-macro/lesson-03/",
+    "title": "通货膨胀、价格体系与通胀预测模型",
+    "description": "通货膨胀、价格体系与通胀预测模型的课程介绍：完整学习价格指数、消费篮子、通胀预期、实际利率、通胀预测与全球跨资产研究；35个单元、26个互动工具及40题综合考试。查看学习目标、知识目录和关联阅读；全文与实验需登录。"
   },
   {
     "path": "guides/",

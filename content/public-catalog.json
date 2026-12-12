@@ -4181,5 +4181,307 @@
     "caseCount": 6,
     "questionCount": 20,
     "toolCount": 9
+  },
+  {
+    "id": 2002,
+    "series": "global-macro",
+    "lesson": 2,
+    "title": "全球经济增长、GDP与经济周期研究",
+    "subtitle": "Global Economic Growth, GDP and Business Cycle Research",
+    "category": "经济增长与周期研究",
+    "description": "完整学习GDP核算、增长贡献、潜在产出、生产函数、经济周期、Nowcasting与跨资产研究；29个单元、19个互动工具及30题考试。",
+    "minutes": 300,
+    "keywords": [
+      "GDP",
+      "经济周期",
+      "增长核算",
+      "Nowcasting",
+      "全球宏观"
+    ],
+    "units": [
+      {
+        "id": "unit-01",
+        "title": "经济增长的本质"
+      },
+      {
+        "id": "unit-02",
+        "title": "GDP的完整知识体系"
+      },
+      {
+        "id": "unit-03",
+        "title": "GDP的三种核算方法"
+      },
+      {
+        "id": "unit-04",
+        "title": "名义GDP、实际GDP与GDP平减指数"
+      },
+      {
+        "id": "unit-05",
+        "title": "GDP增长率与专业统计口径"
+      },
+      {
+        "id": "unit-06",
+        "title": "GDP增长贡献率与经济增长来源"
+      },
+      {
+        "id": "unit-07",
+        "title": "消费、投资、政府支出与净出口研究"
+      },
+      {
+        "id": "unit-08",
+        "title": "潜在GDP、实际GDP与产出缺口"
+      },
+      {
+        "id": "unit-09",
+        "title": "经济增长的生产函数与增长核算"
+      },
+      {
+        "id": "unit-10",
+        "title": "索洛经济增长模型"
+      },
+      {
+        "id": "unit-11",
+        "title": "人均GDP、购买力平价与全球经济比较"
+      },
+      {
+        "id": "unit-12",
+        "title": "经济周期的完整研究体系"
+      },
+      {
+        "id": "unit-13",
+        "title": "库存周期、资本开支周期与信用周期"
+      },
+      {
+        "id": "unit-14",
+        "title": "GDP领先指标与经济动能研究"
+      },
+      {
+        "id": "unit-15",
+        "title": "GDP实时预测与Nowcasting模型"
+      },
+      {
+        "id": "unit-16",
+        "title": "经济衰退识别与软着陆分析"
+      },
+      {
+        "id": "unit-17",
+        "title": "经济增长与金融资产定价"
+      },
+      {
+        "id": "unit-18",
+        "title": "经济周期与全球资产配置"
+      },
+      {
+        "id": "unit-19",
+        "title": "专业机构历史实战案例"
+      },
+      {
+        "id": "unit-20",
+        "title": "国际投资集团模拟研究会议"
+      },
+      {
+        "id": "unit-21",
+        "title": "建立经济增长监测驾驶舱"
+      },
+      {
+        "id": "unit-22",
+        "title": "建立真实经济增长数据库"
+      },
+      {
+        "id": "unit-23",
+        "title": "核心计算公式汇总"
+      },
+      {
+        "id": "unit-24",
+        "title": "核心中英文专业术语"
+      },
+      {
+        "id": "unit-25",
+        "title": "综合测试与自动评分"
+      },
+      {
+        "id": "unit-26",
+        "title": "专业机构实战作业"
+      },
+      {
+        "id": "unit-27",
+        "title": "知识掌握清单"
+      },
+      {
+        "id": "unit-28",
+        "title": "第二讲课程总结"
+      },
+      {
+        "id": "unit-29",
+        "title": "下一讲课程预告"
+      }
+    ],
+    "caseCount": 8,
+    "questionCount": 30,
+    "toolCount": 19,
+    "downloads": []
+  },
+  {
+    "id": 2003,
+    "series": "global-macro",
+    "lesson": 3,
+    "title": "通货膨胀、价格体系与通胀预测模型",
+    "subtitle": "Inflation, Price Systems and Inflation Forecasting Models",
+    "category": "通胀与跨资产投资研究",
+    "description": "完整学习价格指数、消费篮子、通胀预期、实际利率、通胀预测与全球跨资产研究；35个单元、26个互动工具及40题综合考试。",
+    "minutes": 360,
+    "keywords": [
+      "通胀",
+      "CPI",
+      "PCE",
+      "实际利率",
+      "通胀预测"
+    ],
+    "units": [
+      {
+        "id": "unit-01",
+        "title": "通货膨胀的本质"
+      },
+      {
+        "id": "unit-02",
+        "title": "通胀、通缩、去通胀与滞胀"
+      },
+      {
+        "id": "unit-03",
+        "title": "通货膨胀的形成机制"
+      },
+      {
+        "id": "unit-04",
+        "title": "全球价格指数体系"
+      },
+      {
+        "id": "unit-05",
+        "title": "CPI消费价格指数的专业计算"
+      },
+      {
+        "id": "unit-06",
+        "title": "核心通胀、总体通胀与基础通胀趋势"
+      },
+      {
+        "id": "unit-07",
+        "title": "PPI、PCE、HICP及全球通胀口径"
+      },
+      {
+        "id": "unit-08",
+        "title": "商品通胀、服务通胀与住房通胀"
+      },
+      {
+        "id": "unit-09",
+        "title": "通胀增长率、基数效应与通胀动能"
+      },
+      {
+        "id": "unit-10",
+        "title": "名义工资、实际工资与单位劳动成本"
+      },
+      {
+        "id": "unit-11",
+        "title": "货币数量理论与货币流通速度"
+      },
+      {
+        "id": "unit-12",
+        "title": "菲利普斯曲线与失业—通胀关系"
+      },
+      {
+        "id": "unit-13",
+        "title": "通胀预期与市场定价"
+      },
+      {
+        "id": "unit-14",
+        "title": "实际利率、名义利率与费雪方程"
+      },
+      {
+        "id": "unit-15",
+        "title": "通胀目标、央行政策反应与泰勒规则"
+      },
+      {
+        "id": "unit-16",
+        "title": "输入型通胀、能源冲击与全球价格传导"
+      },
+      {
+        "id": "unit-17",
+        "title": "通胀扩散、价格黏性与持续性研究"
+      },
+      {
+        "id": "unit-18",
+        "title": "全球通胀实时预测体系"
+      },
+      {
+        "id": "unit-19",
+        "title": "通胀时间序列模型与经济计量预测"
+      },
+      {
+        "id": "unit-20",
+        "title": "建立未来12个月通胀预测路径"
+      },
+      {
+        "id": "unit-21",
+        "title": "通胀预测模型的验证与风险管理"
+      },
+      {
+        "id": "unit-22",
+        "title": "通胀挂钩债券与盈亏平衡通胀率"
+      },
+      {
+        "id": "unit-23",
+        "title": "通胀与全球跨资产投资研究"
+      },
+      {
+        "id": "unit-24",
+        "title": "真实历史机构研究案例"
+      },
+      {
+        "id": "unit-25",
+        "title": "国际投资集团通胀研究与资产配置实战"
+      },
+      {
+        "id": "unit-26",
+        "title": "机构级全球通胀研究驾驶舱"
+      },
+      {
+        "id": "unit-27",
+        "title": "建立全球通胀专业经济数据库"
+      },
+      {
+        "id": "unit-28",
+        "title": "通胀Excel专业建模体系"
+      },
+      {
+        "id": "unit-29",
+        "title": "本讲核心计算公式汇总"
+      },
+      {
+        "id": "unit-30",
+        "title": "核心中英文专业术语"
+      },
+      {
+        "id": "unit-31",
+        "title": "综合测试与自动评分考试"
+      },
+      {
+        "id": "unit-32",
+        "title": "专业机构实战作业"
+      },
+      {
+        "id": "unit-33",
+        "title": "知识掌握清单"
+      },
+      {
+        "id": "unit-34",
+        "title": "第三讲课程总结"
+      },
+      {
+        "id": "unit-35",
+        "title": "下一讲课程预告"
+      }
+    ],
+    "caseCount": 7,
+    "questionCount": 40,
+    "toolCount": 26,
+    "downloads": []
   }
 ]
