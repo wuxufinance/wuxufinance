@@ -11,7 +11,7 @@
     "file": "courses/index.html",
     "url": "https://wuxufinance.github.io/wuxufinance/courses/",
     "title": "五大金融课程中心：基础、基金经理、估值、宏观与个人财富",
-    "description": "浏览戊戌五大课程体系的定位、学习顺序和48讲已发布课程。基础总课程40讲，个人财富管理与全球宏观研究各规划30讲。"
+    "description": "浏览戊戌五大课程体系的定位、学习顺序和51讲已发布课程。基础总课程40讲，个人财富管理与全球宏观研究各规划30讲。"
   },
   {
     "path": "courses/personal-wealth/",
@@ -383,6 +383,27 @@
     "url": "https://wuxufinance.github.io/wuxufinance/courses/global-macro/lesson-03/",
     "title": "通货膨胀、价格体系与通胀预测模型",
     "description": "通货膨胀、价格体系与通胀预测模型的课程介绍：完整学习价格指数、消费篮子、通胀预期、实际利率、通胀预测与全球跨资产研究；35个单元、26个互动工具及40题综合考试。查看学习目标、知识目录和关联阅读；全文与实验需登录。"
+  },
+  {
+    "path": "courses/fund-management/lesson-01/",
+    "file": "courses/fund-management/lesson-01/index.html",
+    "url": "https://wuxufinance.github.io/wuxufinance/courses/fund-management/lesson-01/",
+    "title": "从零建立机构级投资组合管理体系",
+    "description": "从零建立机构级投资组合管理体系的课程介绍：从投资授权、战略配置到风险预算、执行、绩效归因和机构治理，建立机构投资组合管理框架。查看学习目标、知识目录和关联阅读；全文与实验需登录。"
+  },
+  {
+    "path": "courses/fund-management/lesson-02/",
+    "file": "courses/fund-management/lesson-02/index.html",
+    "url": "https://wuxufinance.github.io/wuxufinance/courses/fund-management/lesson-02/",
+    "title": "投资授权书IPS、客户需求与投资约束管理",
+    "description": "投资授权书IPS、客户需求与投资约束管理的课程介绍：系统学习客户需求、风险能力、收益目标、流动性约束、资产负债匹配及机构IPS编制。查看学习目标、知识目录和关联阅读；全文与实验需登录。"
+  },
+  {
+    "path": "courses/fund-management/lesson-03/",
+    "file": "courses/fund-management/lesson-03/index.html",
+    "url": "https://wuxufinance.github.io/wuxufinance/courses/fund-management/lesson-03/",
+    "title": "投资理念、投资策略与投资决策体系",
+    "description": "投资理念、投资策略与投资决策体系的课程介绍：系统学习投资理念、主动优势、估值、概率决策、策略回测与投资委员会流程。查看学习目标、知识目录和关联阅读；全文与实验需登录。"
   },
   {
     "path": "guides/",

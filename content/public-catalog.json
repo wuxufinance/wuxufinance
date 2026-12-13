@@ -4483,5 +4483,399 @@
     "questionCount": 40,
     "toolCount": 26,
     "downloads": []
+  },
+  {
+    "id": 3001,
+    "series": "fund-management",
+    "lesson": 1,
+    "title": "从零建立机构级投资组合管理体系",
+    "subtitle": "Institutional Portfolio Management",
+    "category": "专业基金经理与资产管理",
+    "description": "从投资授权、战略配置到风险预算、执行、绩效归因和机构治理，建立机构投资组合管理框架。",
+    "minutes": 300,
+    "keywords": [
+      "基金经理",
+      "资产管理",
+      "IPS",
+      "组合管理"
+    ],
+    "units": [
+      {
+        "id": "unit-01",
+        "title": "专业基金经理与资产管理实战课程总目录"
+      },
+      {
+        "id": "unit-02",
+        "title": "认识专业基金经理"
+      },
+      {
+        "id": "unit-03",
+        "title": "投资目标与投资授权书 IPS"
+      },
+      {
+        "id": "unit-04",
+        "title": "投资理念、投资策略与研究体系"
+      },
+      {
+        "id": "unit-05",
+        "title": "战略资产配置 SAA"
+      },
+      {
+        "id": "unit-06",
+        "title": "战术资产配置 TAA"
+      },
+      {
+        "id": "unit-07",
+        "title": "投资组合构建与优化"
+      },
+      {
+        "id": "unit-08",
+        "title": "投资基准与超额收益"
+      },
+      {
+        "id": "unit-09",
+        "title": "Alpha、Beta与因子暴露"
+      },
+      {
+        "id": "unit-10",
+        "title": "风险预算与仓位管理"
+      },
+      {
+        "id": "unit-11",
+        "title": "多资产与多策略投资"
+      },
+      {
+        "id": "unit-12",
+        "title": "投资组合再平衡"
+      },
+      {
+        "id": "unit-13",
+        "title": "交易执行与交易成本"
+      },
+      {
+        "id": "unit-14",
+        "title": "投资绩效衡量与归因分析"
+      },
+      {
+        "id": "unit-15",
+        "title": "投资委员会与机构治理"
+      },
+      {
+        "id": "unit-16",
+        "title": "基金经理工作流程"
+      },
+      {
+        "id": "unit-17",
+        "title": "基金运营、托管、风控与合规"
+      },
+      {
+        "id": "unit-18",
+        "title": "机构级投资组合管理系统"
+      },
+      {
+        "id": "unit-19",
+        "title": "基金经理投资管理驾驶舱"
+      },
+      {
+        "id": "unit-20",
+        "title": "模拟10亿元机构投资组合综合实战"
+      },
+      {
+        "id": "unit-21",
+        "title": "机构投资实战案例"
+      },
+      {
+        "id": "unit-22",
+        "title": "本讲核心公式与专业术语"
+      },
+      {
+        "id": "unit-23",
+        "title": "本讲互动综合考试"
+      },
+      {
+        "id": "unit-24",
+        "title": "知识掌握清单"
+      },
+      {
+        "id": "unit-25",
+        "title": "基金经理实战作业"
+      },
+      {
+        "id": "unit-26",
+        "title": "本讲知识体系总结"
+      },
+      {
+        "id": "unit-27",
+        "title": "「戊戌」网站课程结构标准"
+      }
+    ],
+    "caseCount": 3,
+    "questionCount": 20,
+    "toolCount": 11,
+    "downloads": []
+  },
+  {
+    "id": 3002,
+    "series": "fund-management",
+    "lesson": 2,
+    "title": "投资授权书IPS、客户需求与投资约束管理",
+    "subtitle": "Investment Policy Statement and Client Constraints",
+    "category": "专业基金经理与资产管理",
+    "description": "系统学习客户需求、风险能力、收益目标、流动性约束、资产负债匹配及机构IPS编制。",
+    "minutes": 300,
+    "keywords": [
+      "基金经理",
+      "资产管理",
+      "IPS",
+      "组合管理"
+    ],
+    "units": [
+      {
+        "id": "unit-01",
+        "title": "投资授权体系与IPS的本质"
+      },
+      {
+        "id": "unit-02",
+        "title": "客户分类与资金性质分析"
+      },
+      {
+        "id": "unit-03",
+        "title": "客户投资需求调查与风险画像"
+      },
+      {
+        "id": "unit-04",
+        "title": "投资目标与目标收益率"
+      },
+      {
+        "id": "unit-05",
+        "title": "名义收益、实际收益、费用与税务"
+      },
+      {
+        "id": "unit-06",
+        "title": "投资期限与流动性约束"
+      },
+      {
+        "id": "unit-07",
+        "title": "资产负债管理与负债驱动投资"
+      },
+      {
+        "id": "unit-08",
+        "title": "负债驱动投资 LDI 与久期匹配"
+      },
+      {
+        "id": "unit-09",
+        "title": "投资约束管理体系"
+      },
+      {
+        "id": "unit-10",
+        "title": "汇率风险与跨境投资授权"
+      },
+      {
+        "id": "unit-11",
+        "title": "投资目标与风险预算的可行性分析"
+      },
+      {
+        "id": "unit-12",
+        "title": "投资基准与绩效考核政策"
+      },
+      {
+        "id": "unit-13",
+        "title": "投资授权分级与治理机制"
+      },
+      {
+        "id": "unit-14",
+        "title": "不同类型机构的投资政策设计实战"
+      },
+      {
+        "id": "unit-15",
+        "title": "多类型客户投资需求综合模拟实验室"
+      },
+      {
+        "id": "unit-16",
+        "title": "10亿元机构正式IPS编制实战"
+      },
+      {
+        "id": "unit-17",
+        "title": "互动IPS编制工作台"
+      },
+      {
+        "id": "unit-18",
+        "title": "投资政策管理驾驶舱"
+      },
+      {
+        "id": "unit-19",
+        "title": "本讲核心公式库"
+      },
+      {
+        "id": "unit-20",
+        "title": "中英文专业术语库"
+      },
+      {
+        "id": "unit-21",
+        "title": "互动综合考试"
+      },
+      {
+        "id": "unit-22",
+        "title": "知识掌握清单"
+      },
+      {
+        "id": "unit-23",
+        "title": "综合实战作业"
+      },
+      {
+        "id": "unit-24",
+        "title": "本讲知识体系总结"
+      },
+      {
+        "id": "unit-25",
+        "title": "「戊戌」网站课程归档标准"
+      }
+    ],
+    "caseCount": 3,
+    "questionCount": 25,
+    "toolCount": 13,
+    "downloads": []
+  },
+  {
+    "id": 3003,
+    "series": "fund-management",
+    "lesson": 3,
+    "title": "投资理念、投资策略与投资决策体系",
+    "subtitle": "Investment Philosophy, Strategies and Decision Systems",
+    "category": "专业基金经理与资产管理",
+    "description": "系统学习投资理念、主动优势、估值、概率决策、策略回测与投资委员会流程。",
+    "minutes": 360,
+    "keywords": [
+      "基金经理",
+      "资产管理",
+      "IPS",
+      "组合管理"
+    ],
+    "units": [
+      {
+        "id": "unit-01",
+        "title": "课程学习目标与知识体系"
+      },
+      {
+        "id": "unit-02",
+        "title": "投资理念的底层逻辑"
+      },
+      {
+        "id": "unit-03",
+        "title": "有效市场假说与市场定价偏差"
+      },
+      {
+        "id": "unit-04",
+        "title": "投资优势 Edge 与竞争壁垒"
+      },
+      {
+        "id": "unit-05",
+        "title": "主动投资与被动投资"
+      },
+      {
+        "id": "unit-06",
+        "title": "主流专业投资策略体系"
+      },
+      {
+        "id": "unit-07",
+        "title": "全球宏观、量化投资与其他专业策略"
+      },
+      {
+        "id": "unit-08",
+        "title": "绝对收益、相对收益与主动风险"
+      },
+      {
+        "id": "unit-09",
+        "title": "投资期限、策略容量与规模效应"
+      },
+      {
+        "id": "unit-10",
+        "title": "投资逻辑、投资假设与证伪机制"
+      },
+      {
+        "id": "unit-11",
+        "title": "估值、安全边际与风险收益分析"
+      },
+      {
+        "id": "unit-12",
+        "title": "概率思维与投资期望值"
+      },
+      {
+        "id": "unit-13",
+        "title": "贝叶斯更新与动态投资决策"
+      },
+      {
+        "id": "unit-14",
+        "title": "凯利公式、仓位管理与组合约束"
+      },
+      {
+        "id": "unit-15",
+        "title": "回测、样本外验证与策略研究"
+      },
+      {
+        "id": "unit-16",
+        "title": "交易规则与简化历史回测实验室"
+      },
+      {
+        "id": "unit-17",
+        "title": "投资策略失效与退出机制"
+      },
+      {
+        "id": "unit-18",
+        "title": "行为金融与基金经理决策偏差"
+      },
+      {
+        "id": "unit-19",
+        "title": "机构投资决策体系与投资委员会"
+      },
+      {
+        "id": "unit-20",
+        "title": "国际专业机构实战案例"
+      },
+      {
+        "id": "unit-21",
+        "title": "投资日志、决策复盘与策略迭代"
+      },
+      {
+        "id": "unit-22",
+        "title": "10亿元机构多策略投资决策综合实战"
+      },
+      {
+        "id": "unit-23",
+        "title": "专业基金经理投资决策驾驶舱"
+      },
+      {
+        "id": "unit-24",
+        "title": "本讲核心公式库"
+      },
+      {
+        "id": "unit-25",
+        "title": "中英文专业术语库"
+      },
+      {
+        "id": "unit-26",
+        "title": "本讲互动综合考试"
+      },
+      {
+        "id": "unit-27",
+        "title": "知识掌握清单"
+      },
+      {
+        "id": "unit-28",
+        "title": "基金经理综合实战作业"
+      },
+      {
+        "id": "unit-29",
+        "title": "本讲知识体系总结"
+      },
+      {
+        "id": "unit-30",
+        "title": "「戊戌」网站课程归档标准"
+      }
+    ],
+    "caseCount": 4,
+    "questionCount": 25,
+    "toolCount": 13,
+    "downloads": []
   }
 ]

@@ -39,7 +39,7 @@
       "purchasable": true,
       "planned_lessons": 30,
       "first_lesson_free": true,
-      "published_lessons": 0,
+      "published_lessons": 3,
       "lesson_price_atomic": "14900000",
       "series_price_atomic": "299000000"
     },
@@ -648,6 +648,42 @@
       "purchasable": true,
       "price_atomic": "12900000",
       "pricing_class": "paid"
+    },
+    {
+      "name": "从零建立机构级投资组合管理体系",
+      "lesson": 1,
+      "enabled": true,
+      "course_id": 3001,
+      "published": true,
+      "series_id": "fund-management",
+      "product_id": null,
+      "purchasable": false,
+      "price_atomic": "0",
+      "pricing_class": "preview"
+    },
+    {
+      "name": "投资授权书IPS、客户需求与投资约束管理",
+      "lesson": 2,
+      "enabled": true,
+      "course_id": 3002,
+      "published": true,
+      "series_id": "fund-management",
+      "product_id": "3cde9eef-73b4-4ece-9947-1f6005fcb63b",
+      "purchasable": true,
+      "price_atomic": "14900000",
+      "pricing_class": "paid"
+    },
+    {
+      "name": "投资理念、投资策略与投资决策体系",
+      "lesson": 3,
+      "enabled": true,
+      "course_id": 3003,
+      "published": true,
+      "series_id": "fund-management",
+      "product_id": "c31bb0b0-e027-44f7-96fa-d75f752fd240",
+      "purchasable": true,
+      "price_atomic": "14900000",
+      "pricing_class": "paid"
     }
   ],
   "version": 1,
@@ -762,6 +798,42 @@
       "checkout_enabled": true
     },
     {
+      "id": "3cde9eef-73b4-4ece-9947-1f6005fcb63b",
+      "sku": "lesson:3002",
+      "name": "投资授权书IPS、客户需求与投资约束管理",
+      "type": "lesson",
+      "enabled": true,
+      "is_free": false,
+      "currency": "USDT",
+      "revision": 1,
+      "course_id": 3002,
+      "series_id": "fund-management",
+      "created_at": "2026-12-13T10:42:16.845343+00:00",
+      "updated_at": "2026-12-13T10:42:16.845343+00:00",
+      "amount_scale": 6,
+      "price_atomic": "14900000",
+      "membership_days": null,
+      "checkout_enabled": true
+    },
+    {
+      "id": "c31bb0b0-e027-44f7-96fa-d75f752fd240",
+      "sku": "lesson:3003",
+      "name": "投资理念、投资策略与投资决策体系",
+      "type": "lesson",
+      "enabled": true,
+      "is_free": false,
+      "currency": "USDT",
+      "revision": 1,
+      "course_id": 3003,
+      "series_id": "fund-management",
+      "created_at": "2026-12-13T10:42:16.845343+00:00",
+      "updated_at": "2026-12-13T10:42:16.845343+00:00",
+      "amount_scale": 6,
+      "price_atomic": "14900000",
+      "membership_days": null,
+      "checkout_enabled": true
+    },
+    {
       "id": "15afcbb7-b40e-49f5-9ef9-62f1359a5272",
       "sku": "membership:site-monthly",
       "name": "戊戌全站月度会员",
@@ -861,7 +933,7 @@
     "purchasable": true,
     "price_atomic": "79900000"
   },
-  "updated_at": "2026-12-12T18:30:41.540177+00:00",
+  "updated_at": "2026-12-13T10:42:16.845343+00:00",
   "amount_scale": 6,
   "checkout_enabled": true
 }
