@@ -14,3 +14,11 @@ export class PaneMemory{
  save(key,root,y){if(!key||!root)return;const values=[...root.querySelectorAll('input,select,textarea')].filter(n=>!['password','file'].includes(n.type)).map((n,i)=>({key:fieldKey(n,i),value:n.value,checked:n.checked}));const units=[...root.querySelectorAll('[data-unit]')].filter(n=>!n.querySelector('.deferred-unit')).map(n=>n.dataset.unit);this.entries.delete(key);this.entries.set(key,{values,units,y});while(this.entries.size>this.limit)this.entries.delete(this.entries.keys().next().value);}
  restore(key,root){const entry=this.entries.get(key);if(!entry||!root)return null;[...root.querySelectorAll('input,select,textarea')].filter(n=>!['password','file'].includes(n.type)).forEach((n,i)=>{const v=entry.values.find(v=>v.key===fieldKey(n,i));if(v){n.value=v.value;if('checked'in n)n.checked=v.checked;}});return entry.y;}
 }
+
+// One deferred reading unit per frame. Detached routes are discarded before work.
+export function createReadingQueue(schedule=fn=>globalThis.requestAnimationFrame?requestAnimationFrame(fn):setTimeout(fn,0)){
+ const tasks=new Map();let pending=false;
+ function tick(){pending=false;for(const[node,hydrate]of tasks){tasks.delete(node);if(!node.isConnected)continue;hydrate(node);break;}if(tasks.size){pending=true;schedule(tick);}}
+ return (node,hydrate)=>{if(!node||tasks.has(node))return;tasks.set(node,hydrate);if(!pending){pending=true;schedule(tick);}};
+}
+export const queueReading=createReadingQueue();

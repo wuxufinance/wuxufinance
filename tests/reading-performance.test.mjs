@@ -1,0 +1,10 @@
+import assert from'node:assert/strict';import{parseHTML}from'linkedom';import{publicReaderHTML,mountPublicReader}from'../dist/public-reader.js';import{createReadingQueue}from'../dist/performance.js';
+const sections=Array.from({length:80},(_,i)=>({id:'unit-'+i,title:'Unit '+i,body:'<p>Body '+i+'</p><p>公式：R=E\\times M</p><table><tr><td>'+i+'</td></tr></table>'}));
+const course={id:1,access:{mode:'public_free',full:true},sections,cases:[{title:'Case',body:'<p>case details</p>',takeaway:'Conclusion'}],quiz:[]};
+const{document}=parseHTML('<html><body><main></main></body></html>');let root=document.querySelector('main');root.innerHTML=publicReaderHTML(course,document);assert.equal(root.querySelectorAll('math').length,1);assert.equal(root.querySelectorAll('table').length,1);assert.equal(root.querySelectorAll('[data-public-entry]').length,81);assert.equal(root.querySelectorAll('.deferred-public-unit').length,80);
+const preview={...course,access:{mode:'paid',full:false,preview_sections:['unit-40']}};let html=publicReaderHTML(preview,document);assert(html.includes('Body 40'));assert(!html.includes('Body 0'));assert(!html.includes('case details'));
+// No observer support: every deferred section remains available by an explicit button.
+mountPublicReader(root,preview);assert(root.textContent.includes('Body 40'));
+const locked={...course,access:{mode:'paid',full:false,preview_sections:[]}};mountPublicReader(root,locked);assert(!root.textContent.includes('Body 40'));
+const frames=[],calls=[],enqueue=createReadingQueue(cb=>frames.push(cb)),a={isConnected:true},b={isConnected:true},gone={isConnected:false};enqueue(a,()=>calls.push('a'));enqueue(a,()=>calls.push('duplicate'));enqueue(gone,()=>calls.push('detached'));enqueue(b,()=>calls.push('b'));assert.equal(frames.length,1);frames.shift()();assert.deepEqual(calls,['a']);assert.equal(frames.length,1);frames.shift()();assert.deepEqual(calls,['a','b']);assert.equal(frames.length,0);
+console.log('PASS 80-section initial render bound; paid preview filtering; case deferral; explicit fallback; one reading unit per frame; duplicate and detached route suppression');
