@@ -9,6 +9,7 @@ Object.assign(messages,{COURSE_ACCESS_REQUIRED:'本课程需要有效授权，�
 Object.assign(messages,{CAPTCHA_INVALID:'图形验证码不正确、已使用或已过期，请换一张重试。',AUTH_RATE_LIMIT:'请求过于频繁，请稍后再试。',INVALID_REGISTRATION:'请检查昵称、邮箱与密码；密码至少12个字符，两次输入需一致。',AGREEMENT_REQUIRED:'请阅读并确认当前用户协议和隐私政策。',EMAIL_UNAVAILABLE:'该邮箱无法注册，请尝试登录或使用其他邮箱。',AUTH_UNAVAILABLE:'账户服务暂时不可用，请稍后重试。',INVALID_CREDENTIALS:'邮箱或密码不正确。',REAUTH_FAILED:'当前密码验证失败。',REAUTH_REQUIRED:'请重新验证当前密码。',INVALID_NEW_PASSWORD:'新密码至少12个字符、两次输入一致，且应与当前密码不同。',FEATURE_DISABLED:'本阶段未开放此功能。'});
 Object.assign(messages,{PAYMENTS_NOT_CONFIGURED:'商户及收款配置尚未完成，暂不接受真实资金。',CONSENT_REQUIRED:'请主动勾选并同意当前加密货币支付条款。',INVALID_NETWORK:'仅支持USDT-TRC20与Ethereum主网USDT-ERC20。',INVALID_TXID:'交易哈希格式不正确。',INVOICE_NOT_FOUND:'未找到你的付款订单。',INVOICE_STATE:'订单状态已改变，请刷新核对。',INVALID_FINANCE_REQUEST:'请检查付款或商品信息。',INVALID_AMOUNT:'金额格式或范围无效。',INVALID_TOPUP_AMOUNT:'充值金额不在后台配置的范围内。',QUOTE_UNAVAILABLE:'目前没有有效的商户报价，不能建立付款单。',NO_RECEIVING_ADDRESS:'暂时没有可用的专属收款地址。',CHAIN_UNAVAILABLE:'链上确认服务暂不可用。',RPC_UNAVAILABLE:'链上查询暂未完成，请稍后核验原交易，请勿重复付款。',WRONG_CHAIN:'节点网络核验未通过，不能收款。',INSUFFICIENT_BALANCE:'可用余额不足，未扣款。',IDEMPOTENCY_CONFLICT:'重复请求的订单信息不同，请刷新。',INVALID_ADDRESS:'收款地址格式或校验和无效。',INVALID_FINANCE_CONFIG:'请填写有效的商户报价、金额范围与期限。',INVALID_PRODUCT_KIND:'商品类型无效。',INVALID_PERIOD:'订阅周期无效。',INVALID_MEMBERSHIP:'未找到你的会员订阅。',PLAN_CHANGED:'套餐已发生变化，需要重新确认。',TRANSACTION_ALREADY_USED:'该链上交易已核销，不能重复入账。'});
 Object.assign(messages,{PROVIDER_NOT_CONFIGURED:'支付商户尚未完成配置。',PROVIDER_UNAVAILABLE:'支付报价或查询暂未完成，请勿重复付款。',PROVIDER_ORDER_MISMATCH:'商户订单信息核验未通过，已暂停处理。',PROVIDER_QUOTE_MISMATCH:'订单报价不匹配，已暂停处理。',PROVIDER_ADDRESS_MISMATCH:'收款地址核验未通过，已暂停处理。',UNSAFE_REUSED_ADDRESS:'无法安全分配收款地址，请联系客服。'});
+messages.DELETE_LINKED_ACCOUNT='该账户存在需保留的关联记录，不能永久删除；请使用禁用账户。';
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export function createHandler({url,key,allowedOrigins,fetcher=fetch,captchaFactory,financeSettings={}}){
   const headers={apikey:key,Authorization:'Bearer '+key,'Content-Type':'application/json'};
@@ -78,6 +79,11 @@ export function createHandler({url,key,allowedOrigins,fetcher=fetch,captchaFacto
       if(action==='auth_logout')return reply(await accounts.logout(req,user,token,claims.session_id));
       if(action==='auth_change_password'){await command('session_check');return reply(await accounts.changePassword(req,user,body));}
       if(['change_password','order_create','order_confirm','order_refund','order_close','device_update','email_delivery_update'].includes(action))throw Error('FEATURE_DISABLED');
+      if(action==='user_delete'){
+        if(!uuid.test(body.user_id)||body.user_id===user.id)throw Error('KEEP_OWN_ACCESS');
+        await command('admin_check');
+        return reply(await accounts.reauthAdmin(req,user,body.current_password,()=>rpc('zb_admin_delete_user',{...params,p_target:body.user_id})));
+      }
       if(accountActions.has(action)){
         const data=validateAccount(action,body);
         if(action==='user_role_set'){await command('admin_check');return reply(await accounts.reauthAdmin(req,user,body.current_password,()=>command(action,data)));}
