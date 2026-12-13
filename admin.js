@@ -2,7 +2,7 @@ import {mountFulfillmentAdmin} from './fulfillment-page.js?v=20261206-ui2';
 import {mountPaymentAdmin} from './payment-page.js?v=20261206-ui2';
 import {mountOrders} from './order-page.js?v=20261206-ui2';
 import {mountAdminTable,adminTableHTML} from './admin-table.js?v=20261206-ui2';
-import {accountAdminHTML,mountAccountAdmin} from './account-admin.js?v=20261206-ui2';
+import {accountAdminHTML,mountAccountAdmin} from './account-admin.js?v=20261213-delete1';
 import {courseSeries,seriesOf,lessonNumber,courseCaption} from './course-series.js?v=20261206-opt1';
 import {contentIssues,renderBody,mountInlineLabs,normalizeBody} from './course-content.js?v=20261206-opt1';
 import {topicLabs} from './topic-labs.js?v=20261206-opt1';
@@ -11,7 +11,7 @@ const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelecto
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const when=t=>t?new Intl.DateTimeFormat('zh-CN',{dateStyle:'medium',timeStyle:'short'}).format(new Date(t)):'尚无记录';
 const labels={active:'已开通',pending:'待审核',blocked:'已暂停',revoked:'已撤销'};
-const actions={activate_admin:'开通管理员',student_created:'创建学员',profile_updated:'修改人员权限',device_registered:'登记浏览器',device_updated:'修改设备授权',course_saved:'保存课程版本',order_created:'建立待支付订单',order_cancelled:'取消订单',product_saved:'调整商品与价格',course_access_changed:'调整课程访问与试听',internal_grant_created:'发放内部免费授权',grant_extend:'延期内部免费授权',grant_revoke:'撤销内部免费授权',order_confirm:'核实收款并开通',order_refund:'记录全额退款',order_close:'关闭订单',email_delivery_updated:'调整邮件开放状态',user_status_set:'调整账户状态',user_role_set:'调整账户角色',entitlement_batch:'批量授予课程权限',entitlement_extend:'延长课程授权',entitlement_revoke:'撤销课程授权',password_changed:'修改账户密码'};
+const actions={user_deleted:'永久删除账户',activate_admin:'开通管理员',student_created:'创建学员',profile_updated:'修改人员权限',device_registered:'登记浏览器',device_updated:'修改设备授权',course_saved:'保存课程版本',order_created:'建立待支付订单',order_cancelled:'取消订单',product_saved:'调整商品与价格',course_access_changed:'调整课程访问与试听',internal_grant_created:'发放内部免费授权',grant_extend:'延期内部免费授权',grant_revoke:'撤销内部免费授权',order_confirm:'核实收款并开通',order_refund:'记录全额退款',order_close:'关闭订单',email_delivery_updated:'调整邮件开放状态',user_status_set:'调整账户状态',user_role_set:'调整账户角色',entitlement_batch:'批量授予课程权限',entitlement_extend:'延长课程授权',entitlement_revoke:'撤销课程授权',password_changed:'修改账户密码'};
 let data,view='overview',editing=null;
 function toast(message){const t=$('#toast');t.textContent=message;t.classList.add('visible');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove('visible'),4500);}
 async function refresh(){const [dashboard,overview]=await Promise.all([api('admin_dashboard'),api('account_overview')]);data={...dashboard,overview};render();}
