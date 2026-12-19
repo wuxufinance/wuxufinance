@@ -4,13 +4,15 @@ import {showAuthPage,rememberLearningTarget,learningTarget} from './auth-ui.js?v
 import {authRoute,publicAuthError} from './auth-utils.js?v=20261206-opt1';
 const publicHome=new URL('./',import.meta.url).href,learningHome=new URL('./learn/',import.meta.url).href;
 import {config} from './config.js?v=20261206-opt1';
-import {setCurriculum} from './courses.js?v=20261206-opt1';
+import {accountReads} from './session-reads.js?v=20261206-opt1';
+import {clearVerifiedCourses,rememberVerifiedCourse,canUseVerifiedCourse} from './course-memory.js?v=20261206-opt1';
+import {courses,setCurriculum} from './courses.js?v=20261206-opt1';
 import {mergeState} from './state-merge.js?v=20261206-opt1';
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sessionKey='zhiben-auth-v1',deviceStorageKey='zhiben-browser-v1';
 let current=null,refreshing,revision=0,baseState={},pendingState,queue=Promise.resolve(),timer,heartbeat;
 try{current=JSON.parse(sessionStorage.getItem(sessionKey)||localStorage.getItem(sessionKey));}catch{}
-const persistSession=value=>{current=value;sessionStorage.removeItem(sessionKey);localStorage.removeItem(sessionKey);if(value)(value.remember?localStorage:sessionStorage).setItem(sessionKey,JSON.stringify(value));};
+const persistSession=value=>{if(!value){accountReads.clear();clearVerifiedCourses();}current=value;sessionStorage.removeItem(sessionKey);localStorage.removeItem(sessionKey);if(value)(value.remember?localStorage:sessionStorage).setItem(sessionKey,JSON.stringify(value));};
 function clearPrivateSession(){const id=platform.profile?.id;if(id)for(const suffix of ['',':base',':pending'])localStorage.removeItem('zhiben-learning-'+id+suffix);persistSession(null);}
 const signal=(status)=>{window.dispatchEvent(new CustomEvent('learning-sync',{detail:status}));};
 async function fetchWithTimeout(url,options){
@@ -87,18 +89,34 @@ export async function showGate(admin=false){
   }
   gateShell('<div class="auth-box"><span class="eyebrow">正在准备你的学习空间</span><h2>正在确认账户与会话</h2><p class="muted">马上就好。</p></div>');
   try{
-    const status=await api('status',{label:browserLabel()});platform.profile=status.profile;platform.device=status.device;
+    // These are independently authenticated read endpoints; start them in parallel for the learner
+    // but render nothing until status has explicitly confirmed the active account.
+    const statusRequest=api('status',{label:browserLabel()});
+    const preload=admin?null:Promise.all([accessRequest('catalog'),api('state_get')]);preload?.catch(()=>{});
+    const status=await statusRequest;platform.profile=status.profile;platform.device=status.device;
     if(status.profile.status!=='active'||(admin&&status.profile.role!=='admin')){
       gateShell(`<div class="auth-box"><h2>${admin&&status.profile.role!=='admin'?'此页面仅供管理员使用':'账户暂不可用'}</h2><p>请联系管理员检查账户状态。</p><div class="button-row"><button class="button secondary" id="gate-logout">退出登录</button><a href="${learningHome}">返回学习</a></div></div>`);$('#gate-logout').onclick=()=>platform.logout();return;
     }
     if(admin&&document.body.dataset.operations==='true'){$('#app').innerHTML='';await import('./operations-entry.js?v=20261206-opt1');return;}
-    const [curriculum,saved]=await Promise.all([accessRequest('catalog'),api('state_get')]);
+    const [curriculum,saved]=await (preload||Promise.all([accessRequest('catalog'),api('state_get')]));
     if(!curriculum.courses.length)throw new Error('课程尚未发布，请稍后再来。');setCurriculum(curriculum);
     if(!curriculum.courses.some(c=>c.id===saved.state.last))saved.state.last=curriculum.courses.at(-1).id;
     platform.state=saved.state;revision=saved.revision;baseState=structuredClone(saved.state);
     const pending=localStorage.getItem(platform.storageKey+':pending');if(pending){try{const local=JSON.parse(pending),old=JSON.parse(localStorage.getItem(platform.storageKey+':base')||'{}');platform.state=mergeState(old,local,saved.state);platform.saveState(platform.state);}catch{}}localStorage.setItem(platform.storageKey,JSON.stringify(platform.state));
     $('#app').innerHTML='';
-    let checking=false;const checkSession=async()=>{if(document.hidden||checking)return;checking=true;try{const s=await api('status',{label:browserLabel()});if(s.profile.status!=='active'||(admin&&s.profile.role!=='admin'))location.reload();const m=location.hash.match(/^#\/course\/([1-9]\d*)/);if(m){const fresh=await accessRequest('course',{course_id:Number(m[1])});if(fresh.locked){setCurriculum({courses:[fresh]});location.reload();}}}catch(e){if(e.status===401||e.status===403)location.reload();}finally{checking=false;}};clearInterval(heartbeat);heartbeat=setInterval(checkSession,45000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkSession();});
+    let checking=false;const checkSession=async()=>{
+     if(document.hidden||checking)return;checking=true;
+     try{
+      const s=await api('status',{label:browserLabel()});
+      if(s.profile.status!=='active'||s.profile.role!==platform.profile.role){accountReads.clear();clearVerifiedCourses();location.reload();return;}
+      const m=location.hash.match(/^#\/course\/([1-9]\d*)/),id=Number(m?.[1]),cached=courses.find(c=>c.id===id);
+      if(m&&!canUseVerifiedCourse(cached)){
+       const fresh=await accessRequest('course',{course_id:id});
+       if(fresh.locked||fresh.access?.full!==true||fresh.revision!==cached?.revision){accountReads.clear();clearVerifiedCourses();location.reload();return;}
+       if(cached&&courses.includes(cached)){cached.access=fresh.access;rememberVerifiedCourse(cached);}
+      }
+     }catch(e){if(e.status===401||e.status===403){accountReads.clear();clearVerifiedCourses();location.reload();}}finally{checking=false;}
+    };clearInterval(heartbeat);heartbeat=setInterval(checkSession,45000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkSession();});
     if(admin)await import('./admin.js?v=20261206-opt1');else await import('./app.js?v=20261206-opt1');bootDone(true);
   }catch(err){bootDone(false);gateShell(`<div class="auth-box"><h2>暂时无法进入学习空间</h2><p class="auth-error">${esc(err.message)}</p><div class="button-row"><button class="button primary" id="retry-entry">重新检查</button><button class="button secondary" id="gate-logout">退出登录</button></div></div>`);$('#retry-entry').onclick=()=>location.reload();$('#gate-logout').onclick=()=>platform.logout();}
 }

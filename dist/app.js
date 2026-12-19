@@ -1,4 +1,4 @@
-import {canReuseCourse} from './navigation.js?v=20261206-opt1';
+import {canUseVerifiedCourse,rememberVerifiedCourse,forgetVerifiedCourse,clearVerifiedCourses} from './course-memory.js?v=20261206-opt1';
 import {beginTiming,installDiagnostics,debounce,buildSearchIndex,idleTask,PaneMemory,routeKey,queueReading} from './performance.js?v=20261206-opt1';
 import {accountCenterHTML,lockedCourseHTML} from './account-shell.js?v=20261206-opt1';
 import {api,platform} from './platform.js?v=20261206-opt1';
@@ -34,22 +34,22 @@ function getRoute(){const p=location.hash.replace(/^#\/?/,'').split('/');if(p[0]
 function go(path){if(location.hash==='#/'+path) render();else location.hash='/'+path;}
 function courseLink(c,pane='overview',section=''){return `#/course/${c.id}/${pane}${section?'/'+section:''}`;}
 function toast(message){const t=$('#toast');t.textContent=message;t.classList.add('visible');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove('visible'),3200);}
-function shell(){const active=route.view;const p=totalProgress();return `
+function shell(){const active=route.view;const progressById=new Map(courses.map(c=>[c.id,progress(c)]));const p=Math.round([...progressById.values()].reduce((n,x)=>n+x.pct,0)/courses.length);return `
 <div class="mobile-scrim ${mobileOpen?'open':''}" data-action="close-menu"></div>
 <aside class="sidebar ${mobileOpen?'open':''}" aria-label="学习导航">
   <a class="brand" href="#/catalog"><span class="brand-mark">${icon('book')}</span><span><b>戊戌<span class="brand-period">.</span></b><small>金融知识体系</small></span></a>
   <div class="side-label">你的金融学习空间</div>
   <nav class="primary-nav"><a href="${new URL('./',import.meta.url).href}">${icon('leaf')}网站首页</a>
-    <a href="#/account" class="${active==='account'?'active':''}">${icon('info')}我的学习中心</a><a href="#/catalog" class="${active==='catalog'?'active':''}">${icon('grid')}课程总览<span class="tiny-count">${courses.length}</span></a>
-    <a href="${courseLink(route.course)}" class="${active==='course'?'active':''}">${icon('book')}课程学习</a>
-    <a href="#/lab" class="${active==='lab'?'active':''}">${icon('lab')}互动实验室</a>
-    <a href="#/review" class="${active==='review'?'active':''}">${icon('review')}复习与错题</a>
-    <a href="#/progress" class="${active==='progress'?'active':''}">${icon('chart')}学习进度</a>
+    <a data-nav-view="account" href="#/account" class="${active==='account'?'active':''}">${icon('info')}我的学习中心</a><a data-nav-view="catalog" href="#/catalog" class="${active==='catalog'?'active':''}">${icon('grid')}课程总览<span class="tiny-count">${courses.length}</span></a>
+    <a data-nav-view="course" href="${courseLink(route.course)}" class="${active==='course'?'active':''}">${icon('book')}课程学习</a>
+    <a data-nav-view="lab" href="#/lab" class="${active==='lab'?'active':''}">${icon('lab')}互动实验室</a>
+    <a data-nav-view="review" href="#/review" class="${active==='review'?'active':''}">${icon('review')}复习与错题</a>
+    <a data-nav-view="progress" href="#/progress" class="${active==='progress'?'active':''}">${icon('chart')}学习进度</a>
     ${window.platform.profile.role==='admin'?'<a href="'+new URL('./admin.html',import.meta.url).href+'">'+icon('grid')+'管理后台</a>':''}
   </nav>
   <div class="side-label course-label">课程目录<span>${courses.length} 讲</span></div>
-  <nav class="course-nav">${seriesGroups(courses).map(group=>`<details class="series-nav" ${active!=='course'||seriesOf(route.course).id===group.id?'open':''}><summary><span>${esc(group.title)}</span><small>${group.courses.length}/${group.total} 讲</small></summary>${group.courses.map(c=>`<a href="${courseLink(c)}" class="${active==='course'&&route.course.id===c.id?'selected':''}"><span class="lesson-index ${progress(c).complete?'done':''}">${progress(c).complete?icon('check'):String(lessonNumber(c)).padStart(2,'0')}</span><span>${c.title}</span>${c.id===latestCourse().id?'<i>新</i>':''}</a>`).join('')}</details>`).join('')}</nav>
-  <div class="side-bottom"><div class="learning-note">${icon('leaf')}<span>让理解，成为你的底气</span></div><div class="side-progress"><span>你的学习进度</span><b>${p}%</b></div><div class="bar"><span style="width:${p}%"></span></div><small>${courses.filter(c=>progress(c).complete).length} / ${courses.length} 讲已完成</small></div>
+  <nav class="course-nav">${seriesGroups(courses).map(group=>`<details data-nav-series="${esc(group.id)}" class="series-nav" ${active!=='course'||seriesOf(route.course).id===group.id?'open':''}><summary><span>${esc(group.title)}</span><small>${group.courses.length}/${group.total} 讲</small></summary>${group.courses.map(c=>`<a data-nav-course="${c.id}" href="${courseLink(c)}" class="${active==='course'&&route.course.id===c.id?'selected':''}"><span class="lesson-index ${progressById.get(c.id).complete?'done':''}">${progressById.get(c.id).complete?icon('check'):String(lessonNumber(c)).padStart(2,'0')}</span><span>${c.title}</span>${c.id===latestCourse().id?'<i>新</i>':''}</a>`).join('')}</details>`).join('')}</nav>
+  <div class="side-bottom"><div class="learning-note">${icon('leaf')}<span>让理解，成为你的底气</span></div><div class="side-progress"><span>你的学习进度</span><b>${p}%</b></div><div class="bar"><span style="width:${p}%"></span></div><small>${courses.filter(c=>progressById.get(c.id).complete).length} / ${courses.length} 讲已完成</small></div>
 </aside>
 <div class="workspace"><header class="topbar"><div class="top-left"><button class="icon-button mobile-toggle" data-action="menu" aria-label="展开导航">${icon('menu')}</button><span class="breadcrumb">学习空间<span>/</span>${({course:'课程学习',catalog:'课程总览',lab:'互动实验室',review:'复习与错题',progress:'学习进度',account:'我的学习中心',purchase:'课程权限'})[active]}</span></div><div class="top-actions"><button class="search-trigger" data-action="search">${icon('search')}<span>搜索课程、概念</span><kbd>⌘ K</kbd></button><span class="top-divider"></span><span class="profile-avatar" aria-label="学习者">学</span><span class="learner-label">${esc(window.platform.profile.display_name)}</span><span id="cloud-sync-status" class="sync-status">进度已保存</span><button class="icon-button" data-action="account" aria-label="账号设置">${icon('info')}</button><button class="button secondary compact" data-action="logout">退出</button></div></header>
 <main id="main" tabindex="-1">${!storageOk?'<div class="notice">当前浏览器未启用持久保存，请在学习进度页导出备份。</div>':''}${page()}</main>
@@ -57,7 +57,22 @@ function shell(){const active=route.view;const p=totalProgress();return `
 <dialog id="search-dialog" class="search-dialog"><form method="dialog"><div class="dialog-head"><b>搜索你的知识体系</b><button class="icon-button" aria-label="关闭搜索">${icon('close')}</button></div></form><label class="search-field">${icon('search')}<input id="global-search" placeholder="试试：久期、复利、到期收益率" autocomplete="off"></label><div id="search-results" class="search-results"><p class="muted">输入课程、知识点或公式关键词。</p></div></dialog>
 <input type="file" id="import-file" accept="application/json,.json" hidden>
 `}
-function page(){if(route.view==='account'||route.view==='purchase')return accountCenterHTML(route.view==='purchase'?route.course:null);switch(route.view){case 'catalog':return catalogPage();case 'lab':return labPage();case 'review':return reviewPage();case 'progress':return progressPage();default:return coursePage();}}
+// Preserve sidebar, search dialog, sync indicator and header DOM across ordinary route changes.
+function updateLearningShell(){
+ const main=$('#main');if(!main||!$('.course-nav')){$('#app').innerHTML=shell();return;}
+ const navs=$$('[data-nav-course]'),courseById=new Map(courses.map(c=>[c.id,c]));if(navs.length!==courses.length||navs.some(n=>!courseById.has(Number(n.dataset.navCourse)))){$('#app').innerHTML=shell();return;}
+ const progressById=new Map(courses.map(c=>[c.id,progress(c)]));
+ for(const link of $$('[data-nav-view]')){link.classList.toggle('active',link.dataset.navView===route.view);if(link.dataset.navView==='course')link.href=courseLink(route.course);}
+ for(const link of navs){const c=courseById.get(Number(link.dataset.navCourse)),p=progressById.get(c.id),marker=link.querySelector('.lesson-index');link.classList.toggle('selected',route.view==='course'&&route.course.id===c.id);if(marker.classList.contains('done')!==p.complete){marker.classList.toggle('done',p.complete);marker.innerHTML=p.complete?icon('check'):String(lessonNumber(c)).padStart(2,'0');}}
+ if(route.view==='course'){const group=$$('[data-nav-series]').find(n=>n.dataset.navSeries===seriesOf(route.course).id);if(group)group.open=true;}
+ const values=[...progressById.values()],pct=Math.round(values.reduce((n,x)=>n+x.pct,0)/courses.length);
+ $('.side-progress b').textContent=pct+'%';$('.side-bottom .bar span').style.width=pct+'%';$('.side-bottom>small').textContent=values.filter(x=>x.complete).length+' / '+courses.length+' 讲已完成';
+ $('.breadcrumb').innerHTML='学习空间<span>/</span>'+({course:'课程学习',catalog:'课程总览',lab:'互动实验室',review:'复习与错题',progress:'学习进度',account:'我的学习中心',purchase:'课程权限'})[route.view];
+ $('.sidebar').classList.toggle('open',mobileOpen);$('.mobile-scrim').classList.toggle('open',mobileOpen);
+ delete main.dataset.coursePending;main.removeAttribute('aria-busy');
+ main.innerHTML=(!storageOk?'<div class="notice">当前浏览器未启用持久保存，请在学习进度页导出备份。</div>':'')+page();
+}
+function page(){if(route.view==='account'||route.view==='purchase')return accountCenterHTML(route.view==='purchase'?route.course:null,{tab:location.hash.split('/')[2]||'home',courses,state,progress});switch(route.view){case 'catalog':return catalogPage();case 'lab':return labPage();case 'review':return reviewPage();case 'progress':return progressPage();default:return coursePage();}}
 function chartSvg(face=1000,coupon=.03,years=5,y=.04,m=1,hero=false){const low=Math.min(0,y-.01),high=Math.max(.08,y+.02),samples=Array.from({length:41},(_,i)=>{const rate=low+(high-low)*i/40;return [rate,bondMetrics(face,coupon,years,rate,m).price];});const prices=samples.map(s=>s[1]),max=Math.max(...prices)*1.03,min=Math.min(...prices)*.97;const x=v=>45+(v-low)/(high-low)*370,py=v=>177-(v-min)/(max-min)*132;const d=samples.map(([a,b],i)=>`${i?'L':'M'} ${x(a).toFixed(2)} ${py(b).toFixed(2)}`).join(' ');const price=bondMetrics(face,coupon,years,y,m).price;return `<svg viewBox="0 0 455 225" class="yield-chart ${hero?'hero-chart':''}" role="img" aria-label="普通固定票息债券价格随到期收益率上升而下降；当前收益率${percent(y)}，价格${num(price)}"><defs><linearGradient id="chart-fill-${hero?'hero':'calc'}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${hero?'#b8db95':'#2b8266'}" stop-opacity=".24"/><stop offset="1" stop-color="${hero?'#b8db95':'#2b8266'}" stop-opacity="0"/></linearGradient></defs>${[0,1,2,3].map(i=>`<line x1="45" y1="${45+i*44}" x2="415" y2="${45+i*44}" class="grid-line"/>`).join('')}<text x="45" y="24" class="chart-label">债券价格（元）</text><path d="${d} L415 184 L45 184 Z" fill="url(#chart-fill-${hero?'hero':'calc'})"/><path d="${d}" fill="none" stroke="${hero?'#c2e49f':'#278164'}" stroke-width="3"/><line x1="${x(y)}" x2="${x(y)}" y1="${py(price)}" y2="184" class="chart-guide"/><circle cx="${x(y)}" cy="${py(price)}" r="6" fill="${hero?'#c2e49f':'#278164'}" stroke="${hero?'#183f36':'white'}" stroke-width="3"/>${[0,1,2,3,4].map(i=>{const v=low+(high-low)*i/4;return `<text x="${x(v)}" y="204" class="chart-label" text-anchor="middle">${num(v*100,0)}%</text>`}).join('')}<text x="415" y="224" text-anchor="end" class="chart-label">到期收益率</text><text x="${Math.min(380,x(y)+12)}" y="${py(price)-12}" class="chart-value">¥${num(price)}</text></svg>`;}
 function coursePage(){const c=route.course;if(c.locked)return lockedCourseHTML(c,config.apiUrl);const p=progress(c),r=record(c.id);const saved=state.bookmarks.includes(c.id+':all');return `<div class="page-eyebrow">LEARN WITH CLARITY<span>循序渐进 · 学以致用</span></div><div class="page-heading"><div><h1>${route.pane==='overview'?'今天，让金融更好懂。':c.title}</h1><p>${route.pane==='overview'?'把复杂的知识，变成生活中用得上的判断。':`${courseCaption(c)} · ${c.subtitle}`}</p></div><button class="button secondary compact" data-action="bookmark" data-key="${c.id}:all">${icon('review')}${saved?'已加入复习':'加入复习'}</button></div>
 ${route.pane==='overview'?`<section class="lesson-hero"><div class="hero-copy"><div class="hero-eyebrow"><span>第${chinese(lessonNumber(c))}讲</span>${esc(seriesOf(c).title)}${c.id===latestCourse().id?'<b>最新课程</b>':''}</div><h2>${c.title}</h2><p>${c.description}</p><div class="hero-meta"><span>${icon('clock')}约 ${c.minutes} 分钟</span><span>${icon('book')}${c.sections.length} 个知识单元</span><span>${icon('target')}${c.quiz.length} 道随堂测试</span></div><a class="button lime" href="${courseLink(c,'concepts',r.read.length?c.sections.find(s=>!r.read.includes(s.id))?.id||c.sections[0].id:'')}">${icon('book')}${p.read?'继续学习':'开始学习'}</a></div>${heroVisual(c)}</section>`:''}
@@ -138,17 +153,17 @@ function rememberPane(){const main=$('#main');if(route&&main&&!main.dataset.cour
 function labContext(){return {courseId:route.course?.id,getNote:()=>state.notes[route.course.id]||'',saveNote:note=>{state.notes[route.course.id]=note;save();},restoreInputs:()=>paneMemory.restore(routeKey(route),$('#main'))};}
 async function mountDeferredPanel(kind){const root=$('#app'),panel=root.querySelector(kind==='account'?'#account-center':'[data-course-offers]');if(!panel)return;
  try{const module=kind==='account'?await import('./account-center.js?v=20261206-opt1'):await import('./commerce-page.js?v=20261206-opt1');if(!panel.isConnected)return;if(kind==='account')await module.mountAccountCenter(root,{api,courses,progress,course:route.view==='purchase'?route.course:null,state,platform});else await module.mountCourseOffers(root,route.course.id);}
- catch(error){if(!panel.isConnected)return;panel.textContent=error.message;const retry=document.createElement('button');retry.className='button secondary';retry.textContent='重试此区域';retry.onclick=()=>mountDeferredPanel(kind);panel.append(retry);}
+ catch(error){if(!panel.isConnected)return;const area=panel.querySelector('[data-account-live]')||panel;area.textContent=error.message;const retry=document.createElement('button');retry.className='button secondary';retry.textContent='重试此区域';retry.onclick=()=>mountDeferredPanel(kind);area.append(retry);}
 }
-let warmupTimer;
-function scheduleWarmup(){clearTimeout(warmupTimer);warmupTimer=setTimeout(()=>idleTask(()=>{if(document.hidden||routePending)return;import('./account-center.js?v=20261206-opt1').catch(()=>{});
+let warmupTimer,accountWarmed=false;
+function scheduleWarmup(){clearTimeout(warmupTimer);warmupTimer=setTimeout(()=>idleTask(()=>{if(document.hidden||routePending)return;if(!accountWarmed){accountWarmed=true;import('./account-center.js?v=20261206-opt1').then(m=>m.warmAccountSummary(platform)).catch(()=>{accountWarmed=false;});}
  const upcoming=route.view==='course'&&courses[courses.findIndex(c=>c.id===route.course.id)+1];if(upcoming){const link=new URL(publicCourseUrl(upcoming),location.href);if(link.origin===location.origin&&!document.querySelector('link[data-next-intro]')){const hint=document.createElement('link');hint.rel='prefetch';hint.href=link.href;hint.dataset.nextIntro='true';document.head.append(hint);}}
  }),1200);}
 const searchLater=debounce((input)=>{if(!input.isConnected)return;const query=input.value.trim().toLowerCase();if(!query){$('#search-results').innerHTML='<p class="muted">输入课程、知识点或公式关键词。</p>';return;}
  const done=beginTiming('search'),signature=courses.map(c=>c.id+':'+c.revision).join('|');if(signature!==searchSignature){searchIndex=buildSearchIndex(courses,courseLink);searchSignature=signature;}
  const results=searchIndex.filter(r=>r.text.includes(query)).slice(0,20);$('#search-results').innerHTML=results.length?results.map(r=>`<a href="${r.link}" data-action="search-result"><small>${esc(courseCaption(r.course))} · ${esc(r.course.title)}</small><b>${esc(r.title)}</b><span>${esc(r.desc)}</span></a>`).join(''):'<div class="empty-state">暂时没有匹配的内容，换一个关键词试试。</div>';done(true);
 });
-function render(){if(routePending){return;}const done=beginTiming('render');rememberPane();route=getRoute();if(route.view==='course'&&state.last!==route.course.id){state.last=route.course.id;save();}$('#app').innerHTML=shell();if(route.view==='course'&&route.course.locked)mountDeferredPanel('offers');if(['account','purchase'].includes(route.view))mountDeferredPanel('account');mountInlineLabs($('#app'),labContext());mountReading();for(const id of paneMemory.entries.get(routeKey(route))?.units||[])hydrateUnit(document.querySelector('[data-unit="'+id+'"]'));const restored=paneMemory.restore(routeKey(route),$('#main'));document.title=(route.view==='course'?route.course.title:({catalog:'课程总览',lab:'互动实验室',review:'复习与错题',progress:'学习进度',account:'我的学习中心',purchase:'课程权限'})[route.view])+' · 戊戌';updateBond();updatePortfolio();updateSimple();const selected=$('.course-nav .selected');if(selected)selected.scrollIntoView({block:'nearest'});requestAnimationFrame(()=>{if(route.section)revealSection(route.section);else window.scrollTo(0,restored??0);});done(true);scheduleWarmup();}
+function render(){if(routePending){return;}const done=beginTiming('render'),sidebarScroll=$('.course-nav')?.scrollTop||0;rememberPane();route=getRoute();if(route.view==='course'&&state.last!==route.course.id){state.last=route.course.id;save();}updateLearningShell();if(route.view==='course'&&route.course.locked)mountDeferredPanel('offers');if(['account','purchase'].includes(route.view))mountDeferredPanel('account');mountInlineLabs($('#main'),labContext());mountReading();for(const id of paneMemory.entries.get(routeKey(route))?.units||[])hydrateUnit(document.querySelector('[data-unit="'+id+'"]'));const restored=paneMemory.restore(routeKey(route),$('#main'));document.title=(route.view==='course'?route.course.title:({catalog:'课程总览',lab:'互动实验室',review:'复习与错题',progress:'学习进度',account:'我的学习中心',purchase:'课程权限'})[route.view])+' · 戊戌';updateBond();updatePortfolio();updateSimple();const nav=$('.course-nav');if(nav)nav.scrollTop=sidebarScroll;const selected=$('.course-nav .selected');if(selected&&!sidebarScroll)selected.scrollIntoView({block:'nearest'});requestAnimationFrame(()=>{if(route.section)revealSection(route.section);else window.scrollTo(0,restored??0);});done(true);scheduleWarmup();}
 
 document.addEventListener('click',e=>{
   const download=e.target.closest('[data-action=download-workbook]');if(download){download.disabled=true;window.platform.downloadWorkbook(Number(download.dataset.course)).catch(err=>toast(err.message)).finally(()=>download.disabled=false);return;}if(e.target.closest('.skip-link')){e.preventDefault();$('#main').focus();return;}const target=e.target.closest('[data-action]');if(target){const a=target.dataset.action;if(a==='load-unit'){hydrateUnit(target.closest('.concept-content'));return;}if(a==='expand-reading'){document.querySelectorAll('.concept-content').forEach(n=>queueReading(n,hydrateUnit));return;}if(a==='logout'){window.platform.logout();return;}if(a==='account'){location.hash='#/account/settings';return;}if(a==='menu'){mobileOpen=true;$('.sidebar').classList.add('open');$('.mobile-scrim').classList.add('open');}if(a==='close-menu'){mobileOpen=false;$('.sidebar').classList.remove('open');$('.mobile-scrim').classList.remove('open');}if(a==='search-result')$('#search-dialog').close();if(a==='search'){$('#search-dialog').showModal();$('#global-search').focus();}if(a==='bookmark'){const key=target.dataset.key;state.bookmarks=state.bookmarks.includes(key)?state.bookmarks.filter(v=>v!==key):[...state.bookmarks,key];save();const scroll=window.scrollY;render();window.scrollTo(0,scroll);toast(state.bookmarks.includes(key)?'已加入复习清单':'已移除复习收藏');}if(a==='read'){const r=record(+target.dataset.course),id=target.dataset.section;r.read=r.read.includes(id)?r.read.filter(v=>v!==id):[...r.read,id];save();const scroll=window.scrollY;render();window.scrollTo(0,scroll);}if(a==='retry'){const r=record(+target.dataset.course);r.answers={};r.submitted=false;save();render();toast('新一轮练习已开始，最佳成绩保留。');}if(a==='flash-reveal'){flashOpen=true;render();}if(['flash-prev','flash-next','flash-known'].includes(a)){if(a==='flash-known'&&!state.reviews.includes(target.dataset.key)){state.reviews.push(target.dataset.key);save();}const count=courses.reduce((n,c)=>n+c.sections.length,0);flashIndex=(flashIndex+(a==='flash-prev'?-1:1)+count)%count;flashOpen=false;render();}if(a==='export'){const blob=new Blob([JSON.stringify({...state,exportedAt:new Date().toISOString()},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='wuxu-learning-backup.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('学习备份已导出。');}if(a==='import')$('#import-file').click();}
@@ -168,13 +183,16 @@ window.addEventListener('learning-sync',e=>{const el=document.querySelector('#cl
 window.addEventListener('learning-server-metrics',e=>{for(const [id,r] of Object.entries(e.detail||{})){if(state.courses[id])for(const key of ['score','best','attempts','lastAnswers','courseRevision'])state.courses[id][key]=r[key];}localStorage.setItem(KEY,JSON.stringify(state));});
 
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
-let accessGeneration=0,verifiedCourseAt=Date.now(),routeRequest,routeJob;
+let accessGeneration=0,routeRequest,routeJob;
 function clearCourseRequest(){routeRequest?.abort();routeRequest=undefined;routeJob=undefined;}
 function requestCourseRoute(id){
  if(routeJob?.id===id&&!routeRequest.signal.aborted)return routeJob.promise;
  clearCourseRequest();
  routeRequest=new AbortController();const signal=routeRequest.signal;
- const promise=import('./access-client.js?v=20261206-opt1').then(({accessRequest})=>accessRequest('course',{course_id:id},{signal}));
+ const promise=import('./access-client.js?v=20261206-opt1').then(({accessRequest})=>accessRequest('course',{course_id:id},{signal})).then(fresh=>{
+  if(signal.aborted||fresh.id!==id)throw Error('课程请求已取消或响应不匹配。');
+  return fresh;
+ });
  // Attach a rejection handler even if an intent preflight is abandoned before navigation.
  promise.catch(()=>{});
  routeJob={id,promise};return promise;
@@ -199,13 +217,27 @@ let intentTimer;
 document.addEventListener('pointerdown',e=>{
  if(e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||routePending)return;
  const a=e.target.closest?.('a[href^="#/course/"]'),id=Number(a?.getAttribute('href')?.match(/^#\/course\/(\d+)/)?.[1]);
- if(!id||route?.course?.id===id||!courses.some(c=>c.id===id))return;
+ if(!id||(route?.view==='course'&&route.course.id===id)||!courses.some(c=>c.id===id))return;
  requestCourseRoute(id);const job=routeJob;clearTimeout(intentTimer);
  intentTimer=setTimeout(()=>{if(routeJob===job&&!routePending)clearCourseRequest();},900);
 });
+let hoverTimer;
+document.addEventListener('pointerover',e=>{
+ if(e.pointerType==='touch'||routePending||document.hidden)return;
+ const a=e.target.closest?.('a[href^="#/course/"]');if(!a||a.contains(e.relatedTarget))return;
+ const id=Number(a.getAttribute('href')?.match(/^#\/course\/(\d+)/)?.[1]),course=courses.find(c=>c.id===id);
+ if(!course||(route?.view==='course'&&route.course.id===id)||canUseVerifiedCourse(course))return;
+ clearTimeout(hoverTimer);hoverTimer=setTimeout(()=>{
+  if(!a.isConnected||!a.matches(':hover')||routePending||routeJob)return;
+  const request=requestCourseRoute(id),job=routeJob;
+  request.then(fresh=>{if(routeJob!==job||routePending||!platform.sessionAvailable)return;
+   const index=courses.findIndex(c=>c.id===id);if(index>=0){courses[index]=fresh;rememberVerifiedCourse(fresh);searchSignature='';}
+  }).catch(()=>{}).finally(()=>{if(routeJob===job&&!routePending)clearCourseRequest();});
+ },180);
+});
 window.addEventListener('beforeprint',()=>document.querySelectorAll('.concept-content').forEach(hydrateUnit));
 window.addEventListener('hashchange',async()=>{
- const wasPending=!!routePending;rememberPane();searchLater.cancel();clearTimeout(intentTimer);
+ const wasPending=!!routePending;rememberPane();searchLater.cancel();clearTimeout(intentTimer);clearTimeout(hoverTimer);
  const previous=route,next=getRoute(),m=location.hash.match(/^#\/course\/(\d+)/),g=++accessGeneration;mobileOpen=false;
  const show=()=>{
   routePending=null;
@@ -216,7 +248,22 @@ window.addEventListener('hashchange',async()=>{
  };
  if(!m){clearCourseRequest();show();return;}
  const id=Number(m[1]);
- if(!wasPending&&id===next.course.id&&canReuseCourse(next.course,previous,next,verifiedCourseAt)){clearCourseRequest();show();return;}
+ if(!wasPending&&id===next.course.id&&platform.sessionAvailable&&canUseVerifiedCourse(next.course)){
+  const same=previous.view==='course'&&previous.course.id===id;
+  show();
+  // Same lesson tab changes need no extra request within the checked interval.
+  if(same&&routeJob?.id!==id){clearCourseRequest();return;}
+  const request=requestCourseRoute(id),job=routeJob,signal=routeRequest.signal,shown=next.course;
+  try{
+   const fresh=await request;if(g!==accessGeneration||signal.aborted)return;
+   const index=courses.findIndex(c=>c.id===id);if(index<0)return;
+   if(fresh.locked||fresh.access?.full!==true||fresh.revision!==shown.revision){
+    forgetVerifiedCourse(shown);courses[index]=fresh;searchSignature='';if(!fresh.locked)rememberVerifiedCourse(fresh);render();
+   }else{courses[index]=fresh;rememberVerifiedCourse(fresh);route.course=fresh;}
+  }catch(e){if(g===accessGeneration&&!signal.aborted){if(e.status===401||e.status===403)clearVerifiedCourses();else forgetVerifiedCourse(shown);routePending={id};showCoursePending(next,e);}}
+  finally{if(g===accessGeneration&&routeJob===job)clearCourseRequest();}
+  return;
+ }
  routePending={id};showCoursePending(next);
  const request=requestCourseRoute(id),job=routeJob,signal=routeRequest.signal;
  try{
@@ -224,7 +271,7 @@ window.addEventListener('hashchange',async()=>{
   if(g!==accessGeneration||signal.aborted)return;
   if(fresh.id!==id)throw Error('课程响应不匹配，请重新加载。');
   const index=courses.findIndex(c=>c.id===fresh.id);if(index<0)throw Error('课程目录已更新，请返回目录后重试。');
-  courses[index]=fresh;searchSignature='';verifiedCourseAt=Date.now();routePending=null;render();
- }catch(e){if(g===accessGeneration&&!signal.aborted){showCoursePending(next,e);}}
+  courses[index]=fresh;rememberVerifiedCourse(fresh);searchSignature='';routePending=null;render();
+ }catch(e){if(g===accessGeneration&&!signal.aborted){if(e.status===401||e.status===403)clearVerifiedCourses();showCoursePending(next,e);}}
  finally{if(g===accessGeneration&&routeJob===job){clearCourseRequest();}}
 });
