@@ -11,7 +11,7 @@ const location={href:'https://example.test/learn/#/auth/login',pathname:'/learn/
 const context=vm.createContext({beginTiming:()=>()=>{},URL,URLSearchParams,Date,JSON,Map,Promise,Error,structuredClone,AbortSignal,clearTimeout,setTimeout,clearInterval,setInterval:fn=>{heartbeatCallback=fn;return 1;},console,
  location,history:{replaceState(_,__,dest){location.href=dest;location.hash=new URL(dest).hash;}},sessionStorage:store(),localStorage:store(),navigator:{userAgent:'Synthetic test'},
  document:{body:{dataset:{}},querySelector:()=>app,addEventListener:()=>{}},window:{addEventListener:(n,f)=>listeners[n]=f,dispatchEvent:()=>{}},CustomEvent:class{},
- configureAccessToken:()=>{},rememberLearningTarget:()=>{},learningTarget:()=>'#/catalog',authRoute:h=>h.startsWith('#/auth/'),publicAuthError:()=>'',mergeState:(_,a)=>a,
+ courses:[],accountReads:{clear(){}},clearVerifiedCourses(){},rememberVerifiedCourse(){},canUseVerifiedCourse(){return false;},configureAccessToken:()=>{},rememberLearningTarget:()=>{},learningTarget:()=>'#/catalog',authRoute:h=>h.startsWith('#/auth/'),publicAuthError:()=>'',mergeState:(_,a)=>a,
  config:{apiUrl:'https://example.test/api'},setCurriculum:()=>{},showAuthPage:async opts=>{authOptions=opts;},accessRequest:async()=>({courses:[{id:1}],sources:[]}),loadApp:async()=>{loaded=true;},
  fetch:async(_,opts)=>{const {action}=JSON.parse(opts.body);actions.push(action);return {ok:true,json:async()=>action==='status'?{profile:{id:'test',status:'active',role:'learner'},device:{}}:{state:{last:1,courses:{}},revision:1}};}
 });
