@@ -40,7 +40,7 @@ export async function mountAccountCenter(root,{api,courses,progress,course,state
    // Use the already authenticated catalog and live learning state. Explicit refresh still requests live data.
    const renderCourses=(catalog,summary)=>{panel.innerHTML=myCoursesHTML(catalog,summary,state);wireCourseFilter(panel);
     const refresh=document.createElement('button');refresh.className='button secondary';refresh.textContent='刷新服务端课程权益';
-    refresh.onclick=async()=>{refresh.disabled=true;try{const [fresh,rights]=await Promise.all([accessRequest('catalog'),summaryRead(true)]);if(current())renderCourses(fresh.courses,rights);}catch(error){if(current()){refresh.disabled=false;const note=document.createElement('p');note.className='auth-error';note.textContent=error.message;panel.prepend(note);}}};panel.prepend(refresh);
+    refresh.onclick=async()=>{refresh.disabled=true;try{const [fresh,rights]=await Promise.all([accessRequest('catalog',{format:'metadata-v1'}),summaryRead(true)]);if(current())renderCourses(fresh.courses,rights);}catch(error){if(current()){refresh.disabled=false;const note=document.createElement('p');note.className='auth-error';note.textContent=error.message;panel.prepend(note);}}};panel.prepend(refresh);
    };
    const summary=await summaryRead();if(current())renderCourses(courses,summary);return;
   }
