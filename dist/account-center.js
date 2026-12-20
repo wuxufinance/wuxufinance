@@ -2,7 +2,7 @@ import {accountReads,accountOwner} from './session-reads.js?v=20261206-opt1';
 import {performanceSummary} from './performance.js?v=20261206-opt1';
 import {mountFulfillment} from './fulfillment-page.js?v=20261206-opt1';
 import {mountOrders} from './order-page.js?v=20261206-opt1';
-import {accessRequest} from './access-client.js?v=20261206-opt1';
+import {accessRequest,orderRequest,fulfillmentRequest} from './access-client.js?v=20261206-opt1';
 import {myCoursesHTML,wireCourseFilter,accountRightsHTML,membershipHTML} from './commerce-ui.js?v=20261206-opt1';
 import {getLivePricing} from './commerce-data.js?v=20261206-opt1';
 import {publicCourseUrl,seriesOf} from './course-series.js?v=20261206-opt1';
@@ -14,20 +14,47 @@ export const scopeLabel=s=>s.type==='all'?'全站课程':s.type==='series'?'课�
 export const futureLabel=s=>s.include_future?'包含所选范围内未来新增课程':'仅含授权建立时已发布的范围';
 const sourceLabel=s=>s==='internal'?'免费授权':s==='purchase'?'购买授权':'课程手动授权';
 export {accountCenterHTML,lockedCourseHTML} from './account-shell.js?v=20261206-opt1';
-export function warmAccountSummary(platform){
- return accountReads.get(accountOwner(platform),'summary',()=>accessRequest('summary'),{ttl:15000});
+// Account navigation is read-only; cached data never authorizes purchases or payments.
+const ACCOUNT_TTL=30000, BUSINESS_TTL=15000;
+function accountReader(platform,api){
+ const owner=accountOwner(platform);
+ const read=(key,loader,ttl,force=false)=>accountReads.get(owner,key,loader,{ttl,force});
+ return {
+  summary:(force=false)=>read('summary',()=>accessRequest('summary'),ACCOUNT_TTL,force),
+  details:(force=false)=>read('details',()=>api('account_details'),ACCOUNT_TTL,force),
+  pricing:()=>read('account-pricing',()=>getLivePricing(true),ACCOUNT_TTL),
+  order:(action,data,force=false)=>action==='list'?read('orders:'+JSON.stringify(data),()=>orderRequest(action,data),BUSINESS_TTL,force):orderRequest(action,data),
+  fulfillment:(action,data={},force=false)=>['summary','notifications','purchases'].includes(action)?read('fulfillment:'+action,()=>fulfillmentRequest(action,data),BUSINESS_TTL,force):fulfillmentRequest(action,data)
+ };
+}
+export function warmAccountSummary(platform){return accountReader(platform).summary();}
+export function warmAccountTab(platform,api,tab){
+ if(!accountOwner(platform))return Promise.resolve();
+ const r=accountReader(platform,api);
+ if(tab==='memberships')return Promise.allSettled([r.summary(),r.pricing(),r.fulfillment('summary')]);
+ if(tab==='orders')return r.order('list',{status:'all',offset:0});
+ if(['purchases','notifications'].includes(tab))return r.fulfillment(tab);
+ if(tab==='settings'||tab==='records')return Promise.allSettled([r.details(),r.summary()]);
+ return r.summary();
+}
+export async function warmAccountTabs(platform,api,active){
+ // At most two tab groups at a time, prioritize the tabs near the active one.
+ const tabs=['memberships','orders','purchases','notifications','settings'].filter(t=>t!==active);
+ for(let i=0;i<tabs.length;i+=2){
+  if(!accountOwner(platform)||document.hidden||!location.hash.startsWith('#/account'))return;
+  await Promise.allSettled(tabs.slice(i,i+2).map(t=>warmAccountTab(platform,api,t)));
+ }
 }
 export async function mountAccountCenter(root,{api,courses,progress,course,state={},platform}){
  const panel=root.querySelector('#account-center');if(!panel)return;
  const financeTab=location.hash.split('/')[2],activeTab=course?'courses':financeTab||'home',owner=accountOwner(platform);
  const current=()=>panel.isConnected&&accountOwner(platform)===owner;
  const live=()=>panel.querySelector('[data-account-live]')||panel;
- const summaryRead=(force=false)=>accountReads.get(owner,'summary',()=>accessRequest('summary'),{ttl:15000,force});
- const detailsRead=()=>accountReads.get(owner,'details',()=>api('account_details'));
+ const reader=accountReader(platform,api),summaryRead=reader.summary,detailsRead=reader.details;
  root.querySelector('[data-account-tab="'+activeTab+'"]')?.setAttribute('aria-current','page');
  try{
-  if(financeTab==='orders'){await mountOrders(panel);return;}
-  if(['purchases','notifications'].includes(financeTab)){await mountFulfillment(panel,{kind:financeTab});return;}
+  if(financeTab==='orders'){await mountOrders(panel,{request:reader.order,identify:()=>Promise.resolve()});return;}
+  if(['purchases','notifications'].includes(financeTab)){await mountFulfillment(panel,{kind:financeTab,request:reader.fulfillment,identify:()=>Promise.resolve()});return;}
   if(financeTab==='wallet'){panel.innerHTML='<p>本阶段未开放余额、订单及付款记录功能。</p><a href="/wuxufinance/courses/">返回课程中心</a>';return;}
   if(activeTab==='home'){
    // Render the local learning overview before making any account request.
@@ -45,8 +72,10 @@ export async function mountAccountCenter(root,{api,courses,progress,course,state
    const summary=await summaryRead();if(current())renderCourses(courses,summary);return;
   }
   if(activeTab==='memberships'){
-   const [summary,catalog]=await Promise.all([summaryRead(true),getLivePricing(true)]);if(!current())return;
-   panel.innerHTML=membershipHTML(catalog,summary)+accountRightsHTML(summary);const history=document.createElement('div');panel.append(history);await mountFulfillment(history,{kind:'membership'});return;
+   // Start history together with rights and pricing instead of waiting for both.
+   const historyRead=reader.fulfillment('summary');historyRead.catch(()=>{});
+   const [summary,catalog]=await Promise.all([summaryRead(),reader.pricing()]);if(!current())return;
+   panel.innerHTML=membershipHTML(catalog,summary)+accountRightsHTML(summary);const history=document.createElement('div');panel.append(history);await mountFulfillment(history,{kind:'membership',identify:()=>Promise.resolve(),request:(action,data,force)=>force?reader.fulfillment(action,data,true):historyRead});return;
   }
   if(activeTab==='records'){
    const details=await detailsRead();if(!current())return;live().innerHTML='<section class="white-card account-section"><h2>历史测试记录</h2>'+(details.attempts.length?'<div class="table-scroll"><table><thead><tr><th>课程</th><th>成绩</th><th>课程版本</th><th>提交时间</th></tr></thead><tbody>'+details.attempts.map(a=>'<tr><td>'+esc(courses.find(c=>c.id===a.course_id)?.title||'课程 '+a.course_id)+'</td><td>'+a.score+' / '+a.total+' · '+(a.total?Math.round(a.score/a.total*100):0)+'分</td><td>'+a.course_revision+'</td><td>'+date(a.created_at)+'</td></tr>').join('')+'</tbody></table></div>':'<p>暂无测试记录。完成课程随堂测试后，成绩由服务器评分并保存。</p>')+'</section>';return;
