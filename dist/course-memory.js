@@ -3,7 +3,7 @@
 let verified=new WeakMap();
 export const COURSE_REUSE_MS=30000;
 export function rememberVerifiedCourse(course,now=Date.now()){
- if(course?.locked!==false||course.access?.full!==true)return false;
+ if(course?.catalog_only||course?.locked!==false||course.access?.full!==true)return false;
  const expires=course.access.expires_at,server=Date.parse(course.access.server_time);
  let until=now+COURSE_REUSE_MS;
  if(expires){const end=Date.parse(expires);if(!Number.isFinite(end))return false;until=Math.min(until,end,Number.isFinite(server)?now+end-server:end);}

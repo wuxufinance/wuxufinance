@@ -12,6 +12,7 @@ time=15000;const expired=cache.get('a','summary',loader,{ttl:15000,now:()=>time}
 assert.equal(accountOwner({sessionAvailable:false,profile:{id:'a',status:'active'}}),null);
 const course={id:1,title:'Synthetic course',locked:false,access:{full:true,expires_at:null},sections:[],quiz:[]},locked={...course,id:2,locked:true,access:{full:false}};
 assert.equal(canUseVerifiedCourse(course,1000),false);assert.equal(rememberVerifiedCourse(course,1000),true);assert.equal(canUseVerifiedCourse(course,30999),true);assert.equal(canUseVerifiedCourse(course,31000),false);assert.equal(rememberVerifiedCourse(locked,1000),false);
+assert.equal(rememberVerifiedCourse({...course,catalog_only:true},1000),false);
 const exp={...course,access:{full:true,expires_at:new Date(1500).toISOString(),server_time:new Date(1000).toISOString()}};rememberVerifiedCourse(exp,1000);assert.equal(canUseVerifiedCourse(exp,1499),true);assert.equal(canUseVerifiedCourse(exp,1500),false);clearVerifiedCourses();assert.equal(canUseVerifiedCourse(course,1001),false);
 const {document}=parseHTML('<html><body>'+accountCenterHTML(null,{tab:'home',courses:[course,locked],state:{courses:{}},progress:()=>({pct:0,complete:false})})+'</body></html>');
 assert.equal(document.querySelectorAll('.account-summary-grid article').length,3);assert.equal(document.querySelector('.account-summary-grid b').textContent,'1');assert(document.querySelector('[data-account-live]'));assert(!document.body.textContent.includes('正在读取你的账户'));

@@ -68,6 +68,38 @@ try{
  await db.query("update public.zb_profiles set status='blocked' where id=$1",[actors.other.id]);await fails(()=>call('other','course',{course_id:1002}),/ACCOUNT_RESTRICTED/);
  await db.query("update public.zb_profiles set status='active' where id=$1",[actors.other.id]);
  await db.query("update auth.sessions set not_after=now()-interval '1 second' where id=$1",[actors.other.sid]);await fails(()=>call('other','summary'),/SESSION_EXPIRED/);
+ // The production fulfillment validator is tested separately in stage 6. This isolated
+ // stage-2 fixture has no payment records; represent that invariant for the live dispatcher.
+ await db.exec("create function public.zb_fulfill6_purchase_valid(uuid,uuid) returns boolean language sql stable as 'select false'");
+ const stripTime=x=>JSON.parse(JSON.stringify(x),(k,v)=>k==='server_time'?undefined:v);
+ const legacy=stripTime(await call('ordinary','catalog'));
+ const migration=await readFile(new URL('../server/catalog-performance-20261220.sql',import.meta.url),'utf8');
+ const rollback=await readFile(new URL('../server/catalog-performance-20261220-rollback.sql',import.meta.url),'utf8');
+ await db.exec(migration);
+ ok(JSON.stringify(stripTime(await call('ordinary','catalog')))===JSON.stringify(legacy),'legacy catalog unchanged');
+ const compact=await call('ordinary','catalog',{format:'metadata-v1'});
+ ok(compact.courses.length===legacy.courses.length,'same published course set');
+ for(const row of compact.courses){
+  const original=legacy.courses.find(c=>c.id===row.id);
+  ok(row.catalog_only&&row.locked===original.locked&&row.revision===original.revision&&row.question_count===original.question_count,'same rights, revisions and counts');
+  ok(JSON.stringify(row.sections.map(s=>s.id))===JSON.stringify(original.sections.map(s=>s.id)),'stable section identifiers');
+  ok(JSON.stringify(stripTime(row.access))===JSON.stringify(stripTime(original.access)),'same course permission status');
+ }
+ ok(!JSON.stringify(compact).includes('PRIVATE_SENTINEL')&&!JSON.stringify(compact).includes('SYNTHETIC_ANSWER')&&compact.courses.every(c=>!c.quiz.length&&!c.cases.length&&!c.downloads.length),'metadata strips all complete bodies and answers');
+ const adminCompact=await call('admin','catalog',{format:'metadata-v1'});
+ ok(adminCompact.courses.every(c=>!c.locked)&&!JSON.stringify(adminCompact).includes('PRIVATE_SENTINEL'),'admin metadata contains no lesson body');
+ const guestCompact=await call(null,'catalog',{format:'metadata-v1'});
+ ok(guestCompact.courses.find(c=>c.id===1002).locked&&!guestCompact.courses.find(c=>c.id===1).locked,'guest catalog retains correct restrictions');
+ await fails(()=>call('other','catalog',{format:'metadata-v1'}),/SESSION_EXPIRED/);
+ ok((await call('ordinary','course',{course_id:1002})).locked,'full lesson still checks permissions');
+ ok((await call('admin','course',{course_id:1002})).sections[0].body==='PRIVATE_SENTINEL','full authorized lesson preserved');
+ for(const role of ['anon','authenticated']){
+  await db.exec('set role '+role);
+  await fails(()=>db.exec('select public.zb_course_catalog_item(1,null)'),/permission denied/);
+  await db.exec('reset role');
+ }
+ await db.exec(rollback);
+ ok(JSON.stringify(stripTime(await call('ordinary','catalog')))===JSON.stringify(legacy),'rollback restores legacy catalog');
  for(const role of ['anon','authenticated']){
   await db.exec('set role '+role);
   for(const table of ['zb_profiles','zb_entitlements','zb_courses','zb_settings'])await fails(()=>db.query('select * from public.'+table),/permission denied/);

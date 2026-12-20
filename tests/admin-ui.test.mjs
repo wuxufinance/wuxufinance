@@ -15,3 +15,14 @@ assert(!admin.includes('mountFinanceAdmin'));assert(!admin.includes("['finance',
 const paymentAdmin=payment.slice(payment.indexOf('export async function mountPaymentAdmin'));
 assert(paymentAdmin.includes("request('config')"));assert(!paymentAdmin.includes("'+paymentClosed+'"));assert(paymentAdmin.includes('支付状态读取失败'));assert(paymentAdmin.includes('livePaymentConfiguration(cfg)'));
 console.log('PASS administrator pagination, search, empty states, record preservation and server-derived payment status wiring');
+// The real loader must not fetch the complete dashboard for the overview,
+// commerce modules or user/access views. A slow older response must not repaint.
+const {default:vm}=await import('node:vm');
+const start=admin.indexOf('async function refresh('),end=admin.indexOf('const person=',start);
+let calls=[],renders=0,releases={};
+const loader=vm.createContext({view:'overview',loadSerial:0,loading:false,loadError:'',data:null,platform:{},accountReads:{clear(){},get:(_,key,load)=>load()},accountOwner:()=> 'synthetic',render:()=>renders++,api:async action=>{calls.push(action);if(action==='admin_dashboard')return new Promise(r=>releases.dashboard=r);return {users:2};},accessRequest:async(action,data)=>{calls.push(action+':'+data.format);return {courses:[{id:1,title:'Synthetic',sections:[]}]};}});
+vm.runInContext(admin.slice(start,end),loader);
+await vm.runInContext('refresh()',loader);assert.deepEqual(calls,['account_overview']);
+calls=[];await vm.runInContext("view='people';refresh(false)",loader);assert.deepEqual(calls,['account_overview','catalog:metadata-v1']);assert.equal(vm.runInContext('data.courses[0].payload.id',loader),1);
+calls=[];const old=vm.runInContext("view='courses';refresh(false)",loader);await Promise.resolve();await vm.runInContext("view='orders4';refresh(false)",loader);assert.deepEqual(calls,['admin_dashboard']);releases.dashboard({courses:[{id:3}]});await old;assert.equal(vm.runInContext('data.courses.length',loader),0);assert(renders>=7);
+console.log('PASS admin only loads the selected module, compact catalog for access controls, stale response cannot repaint');

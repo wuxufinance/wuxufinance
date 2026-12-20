@@ -92,14 +92,21 @@ export async function showGate(admin=false){
     // These are independently authenticated read endpoints; start them in parallel for the learner
     // but render nothing until status has explicitly confirmed the active account.
     const statusRequest=api('status',{label:browserLabel()});
-    const preload=admin?null:Promise.all([accessRequest('catalog'),api('state_get')]);preload?.catch(()=>{});
+    const preload=admin?null:Promise.all([accessRequest('catalog',{format:'metadata-v1'}),api('state_get')]);preload?.catch(()=>{});
+    const directId=admin?0:Number(location.hash.match(/^#\/course\/([1-9]\d{0,5})(?:\/|$)/)?.[1]);
+    const direct=directId?accessRequest('course',{course_id:directId}):null;direct?.catch(()=>{});
     const status=await statusRequest;platform.profile=status.profile;platform.device=status.device;
     if(status.profile.status!=='active'||(admin&&status.profile.role!=='admin')){
       gateShell(`<div class="auth-box"><h2>${admin&&status.profile.role!=='admin'?'此页面仅供管理员使用':'账户暂不可用'}</h2><p>请联系管理员检查账户状态。</p><div class="button-row"><button class="button secondary" id="gate-logout">退出登录</button><a href="${learningHome}">返回学习</a></div></div>`);$('#gate-logout').onclick=()=>platform.logout();return;
     }
-    if(admin&&document.body.dataset.operations==='true'){$('#app').innerHTML='';await import('./operations-entry.js?v=20261206-opt1');return;}
-    const [curriculum,saved]=await (preload||Promise.all([accessRequest('catalog'),api('state_get')]));
-    if(!curriculum.courses.length)throw new Error('课程尚未发布，请稍后再来。');setCurriculum(curriculum);
+    if(admin){clearInterval(heartbeat);heartbeat=setInterval(async()=>{if(document.hidden)return;try{const s=await api('status',{label:browserLabel()});if(s.profile.status!=='active'||s.profile.role!=='admin')location.reload();}catch(e){if(e.status===401||e.status===403)location.reload();}},45000);$('#app').innerHTML='';if(document.body.dataset.operations==='true')await import('./operations-entry.js?v=20261206-opt1');else await import('./admin.js?v=20261206-opt1');bootDone(true);return;}
+    const [curriculum,saved]=await (preload||Promise.all([accessRequest('catalog',{format:'metadata-v1'}),api('state_get')]));
+    if(!curriculum.courses.length)throw new Error('课程尚未发布，请稍后再来。');
+    // A deep link gets its full lesson independently of the compact directory.
+    const initialId=Number(location.hash.match(/^#\/course\/([1-9]\d*)/)?.[1]);
+    const initialIndex=curriculum.courses.findIndex(c=>c.id===initialId&&c.catalog_only);
+    if(initialIndex>=0){try{const fresh=await (initialId===directId&&direct?direct:accessRequest('course',{course_id:initialId}));if(fresh.id===initialId)curriculum.courses[initialIndex]=fresh;}catch{/* the course route presents a local retry */}}
+    setCurriculum(curriculum);
     if(!curriculum.courses.some(c=>c.id===saved.state.last))saved.state.last=curriculum.courses.at(-1).id;
     platform.state=saved.state;revision=saved.revision;baseState=structuredClone(saved.state);
     const pending=localStorage.getItem(platform.storageKey+':pending');if(pending){try{const local=JSON.parse(pending),old=JSON.parse(localStorage.getItem(platform.storageKey+':base')||'{}');platform.state=mergeState(old,local,saved.state);platform.saveState(platform.state);}catch{}}localStorage.setItem(platform.storageKey,JSON.stringify(platform.state));
@@ -117,7 +124,7 @@ export async function showGate(admin=false){
       }
      }catch(e){if(e.status===401||e.status===403){accountReads.clear();clearVerifiedCourses();location.reload();}}finally{checking=false;}
     };clearInterval(heartbeat);heartbeat=setInterval(checkSession,45000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkSession();});
-    if(admin)await import('./admin.js?v=20261206-opt1');else await import('./app.js?v=20261206-opt1');bootDone(true);
+    await import('./app.js?v=20261206-opt1');bootDone(true);
   }catch(err){bootDone(false);gateShell(`<div class="auth-box"><h2>暂时无法进入学习空间</h2><p class="auth-error">${esc(err.message)}</p><div class="button-row"><button class="button primary" id="retry-entry">重新检查</button><button class="button secondary" id="gate-logout">退出登录</button></div></div>`);$('#retry-entry').onclick=()=>location.reload();$('#gate-logout').onclick=()=>platform.logout();}
 }
 window.addEventListener('online',()=>{const stored=platform.profile&&localStorage.getItem(platform.storageKey+':pending');if(stored){try{platform.saveState(JSON.parse(stored));}catch{}}});
