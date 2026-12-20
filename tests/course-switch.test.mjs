@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFile} from 'node:fs/promises';
 const app=await readFile(process.argv[2]||new URL('../dist/app.js',import.meta.url),'utf8');
-const source=app.slice(app.indexOf('let accessGeneration=0,routeRequest')).replace("import('./access-client.js?v=20261206-opt1')","Promise.resolve({accessRequest})");
+const source=app.slice(app.indexOf('let accessGeneration=0,routeRequest')).replaceAll("import('./access-client.js?v=20261206-opt1')","Promise.resolve({accessRequest})");
 const courses=[{id:1,title:'One'},{id:2,title:'Two'},{id:3,title:'Three'}];
 const calls=[],handlers={},clicks={},status={},heading={},panel={querySelector:()=>status,append(){}};
 let main={dataset:{},setAttribute(){},querySelector:k=>k==='h1'?heading:panel,innerHTML:''};
@@ -25,3 +25,11 @@ allowCached=true;location.hash='#/course/3';const immediate=handlers.hashchange(
 calls[5].reject(Error('revoked'));await immediate;assert.equal(status.textContent,'revoked');
 assert.match(app,/function render\(\)\{if\(routePending\)\{return;\}/);
 console.log('PASS shell persistence, no unverified render, same-course request sharing, stale response suppression, local denial/retry, navigation away and pending-render guard');
+// A course prefetch remains independent of route cancellation, and a click
+// arriving while it is in flight reuses it instead of opening another request.
+allowCached=false;courses[0].locked=false;courses[0].access={full:true};ctx.platform.profile={id:'synthetic'};
+vm.runInContext('warmCourse(courses[0])',ctx);await tick();assert.equal(calls.length,7);
+location.hash='#/course/1';const shared=handlers.hashchange();await tick();assert.equal(calls.length,7);
+calls[6].resolve({id:1,title:'Warm authorized',locked:false,access:{full:true}});await shared;
+assert.equal(courses[0].title,'Warm authorized');assert.equal(rendered.at(-1),'#/course/1');
+console.log('PASS prefetched course request reused by foreground navigation');

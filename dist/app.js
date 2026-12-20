@@ -159,17 +159,17 @@ async function mountDeferredPanel(kind){const root=$('#app'),panel=root.querySel
  try{const module=kind==='account'?await import('./account-center.js?v=20261206-opt1'):await import('./commerce-page.js?v=20261206-opt1');if(!panel.isConnected)return;if(kind==='account')await module.mountAccountCenter(root,{api,courses,progress,course:route.view==='purchase'?route.course:null,state,platform});else await module.mountCourseOffers(root,route.course.id);}
  catch(error){if(!panel.isConnected)return;const area=panel.querySelector('[data-account-live]')||panel;area.textContent=error.message;const retry=document.createElement('button');retry.className='button secondary';retry.textContent='重试此区域';retry.onclick=()=>mountDeferredPanel(kind);area.append(retry);}
 }
-let warmupTimer,accountWarmed=false;
-function scheduleWarmup(){clearTimeout(warmupTimer);warmupTimer=setTimeout(()=>idleTask(()=>{if(document.hidden||routePending)return;if(!accountWarmed){accountWarmed=true;import('./account-center.js?v=20261206-opt1').then(m=>m.warmAccountSummary(platform)).catch(()=>{accountWarmed=false;});}
- const upcoming=route.view==='course'?courses[courses.findIndex(c=>c.id===route.course.id)+1]:courses.find(c=>c.id===state.last);
- if(upcoming){const link=new URL(publicCourseUrl(upcoming),location.href);if(link.origin===location.origin&&!document.querySelector('link[data-next-intro]')){const hint=document.createElement('link');hint.rel='prefetch';hint.href=link.href;hint.dataset.nextIntro='true';document.head.append(hint);}
- // After the page is usable, warm at most one likely lesson with a normal server-authorized call.
- if(upcoming.access?.full===true&&!upcoming.locked&&!canUseVerifiedCourse(upcoming)&&!routeJob&&platform.sessionAvailable){
-  const id=upcoming.id,request=requestCourseRoute(id),job=routeJob;
-  request.then(fresh=>{if(routeJob!==job||routePending||!platform.sessionAvailable)return;const index=courses.findIndex(c=>c.id===id);if(index>=0){courses[index]=fresh;rememberVerifiedCourse(fresh);searchSignature='';}}).catch(()=>{}).finally(()=>{if(routeJob===job&&!routePending)clearCourseRequest();});
- }}
-
- }),1200);}
+let warmupTimer,accountWarmed=false,lastAccountWarm=0,accountWarmJob;
+function scheduleWarmup(){clearTimeout(warmupTimer);warmupTimer=setTimeout(()=>idleTask(()=>{if(document.hidden||routePending)return;
+ if(!accountWarmed){accountWarmed=true;import('./account-center.js?v=20261206-opt1').then(m=>m.warmAccountSummary(platform)).catch(()=>{accountWarmed=false;});}
+ if(route.view==='account'&&!accountWarmJob&&Date.now()-lastAccountWarm>15000){
+  lastAccountWarm=Date.now();accountWarmJob=import('./account-center.js?v=20261206-opt1').then(m=>m.warmAccountTabs(platform,api,location.hash.split('/')[2]||'home')).catch(()=>{}).finally(()=>{accountWarmJob=null;});
+ }
+ const index=courses.findIndex(c=>c.id===(route.view==='course'?route.course.id:state.last)),upcoming=courses[index+1];
+ if(upcoming){const link=new URL(publicCourseUrl(upcoming),location.href);if(link.origin===location.origin&&!document.querySelector('link[data-next-intro]')){const hint=document.createElement('link');hint.rel='prefetch';hint.href=link.href;hint.dataset.nextIntro='true';document.head.append(hint);}}
+ // Warm the adjacent lessons early, in parallel; never block an explicit click.
+ if(route.view==='course'||route.view==='catalog')for(const i of [index+1,index-1,index+2])warmCourse(courses[i]);
+ }),180);}
 const searchLater=debounce(async(input)=>{if(!input.isConnected)return;const query=input.value.trim().toLowerCase();if(!query){$('#search-results').innerHTML='<p class="muted">输入课程、知识点或公式关键词。</p>';return;}
  const done=beginTiming('search');$('#search-results').textContent='正在搜索全部课程内容…';let full;try{full=await fullCatalog();}catch(error){if(input.isConnected&&input.value.trim().toLowerCase()===query)$('#search-results').textContent=error.message;done(false);return;}
  if(!input.isConnected||input.value.trim().toLowerCase()!==query||!$('#search-dialog').open)return;
@@ -198,12 +198,30 @@ window.addEventListener('learning-server-metrics',e=>{for(const [id,r] of Object
 
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
 let accessGeneration=0,routeRequest,routeJob;
+const warmCourseJobs=new Map();
+function warmCourse(course){
+ if(!course||course.locked||course.access?.full!==true||canUseVerifiedCourse(course)||!platform.sessionAvailable)return;
+ const id=course.id,owner=platform.profile?.id;if(warmCourseJobs.has(id)||warmCourseJobs.size>=3||routeJob?.id===id)return;
+ const controller=new AbortController();
+ const promise=import('./access-client.js?v=20261206-opt1').then(({accessRequest})=>accessRequest('course',{course_id:id},{signal:controller.signal})).then(fresh=>{
+  if(!platform.sessionAvailable||platform.profile?.id!==owner||fresh.id!==id)throw Error('课程预读取已失效。');
+  const index=courses.findIndex(c=>c.id===id);
+  // Never replace an actively displayed lesson or a newer response.
+  if(index>=0&&courses[index]===course&&route?.course?.id!==id){courses[index]=fresh;rememberVerifiedCourse(fresh);searchSignature='';}
+  return fresh;
+ });
+ const job={promise,controller,owner};warmCourseJobs.set(id,job);
+ promise.catch(()=>{}).finally(()=>{if(warmCourseJobs.get(id)===job)warmCourseJobs.delete(id);});
+}
+
 function clearCourseRequest(){routeRequest?.abort();routeRequest=undefined;routeJob=undefined;}
 function requestCourseRoute(id){
  if(routeJob?.id===id&&!routeRequest.signal.aborted)return routeJob.promise;
  clearCourseRequest();
  routeRequest=new AbortController();const signal=routeRequest.signal;
- const promise=import('./access-client.js?v=20261206-opt1').then(({accessRequest})=>accessRequest('course',{course_id:id},{signal})).then(fresh=>{
+ const warming=warmCourseJobs.get(id);
+ const pending=warming&&warming.owner===platform.profile?.id?warming.promise:import('./access-client.js?v=20261206-opt1').then(({accessRequest})=>accessRequest('course',{course_id:id},{signal}));
+ const promise=pending.then(fresh=>{
   if(signal.aborted||fresh.id!==id)throw Error('课程请求已取消或响应不匹配。');
   return fresh;
  });
@@ -232,22 +250,23 @@ document.addEventListener('pointerdown',e=>{
  if(e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||routePending)return;
  const a=e.target.closest?.('a[href^="#/course/"]'),id=Number(a?.getAttribute('href')?.match(/^#\/course\/(\d+)/)?.[1]);
  if(!id||(route?.view==='course'&&route.course.id===id)||!courses.some(c=>c.id===id))return;
+ if(canUseVerifiedCourse(courses.find(c=>c.id===id)))return;
  requestCourseRoute(id);const job=routeJob;clearTimeout(intentTimer);
  intentTimer=setTimeout(()=>{if(routeJob===job&&!routePending)clearCourseRequest();},900);
 });
 let hoverTimer;
+function warmAccountIntent(e){
+ const a=e.target.closest?.('a[data-account-tab]');if(!a||!platform.sessionAvailable)return;
+ import('./account-center.js?v=20261206-opt1').then(m=>m.warmAccountTab(platform,api,a.dataset.accountTab)).catch(()=>{});
+}
+document.addEventListener('focusin',warmAccountIntent);
 document.addEventListener('pointerover',e=>{
  if(e.pointerType==='touch'||routePending||document.hidden)return;
+ warmAccountIntent(e);
  const a=e.target.closest?.('a[href^="#/course/"]');if(!a||a.contains(e.relatedTarget))return;
  const id=Number(a.getAttribute('href')?.match(/^#\/course\/(\d+)/)?.[1]),course=courses.find(c=>c.id===id);
  if(!course||(route?.view==='course'&&route.course.id===id)||canUseVerifiedCourse(course))return;
- clearTimeout(hoverTimer);hoverTimer=setTimeout(()=>{
-  if(!a.isConnected||!a.matches(':hover')||routePending||routeJob)return;
-  const request=requestCourseRoute(id),job=routeJob;
-  request.then(fresh=>{if(routeJob!==job||routePending||!platform.sessionAvailable)return;
-   const index=courses.findIndex(c=>c.id===id);if(index>=0){courses[index]=fresh;rememberVerifiedCourse(fresh);searchSignature='';}
-  }).catch(()=>{}).finally(()=>{if(routeJob===job&&!routePending)clearCourseRequest();});
- },180);
+ clearTimeout(hoverTimer);hoverTimer=setTimeout(()=>{if(a.isConnected&&a.matches(':hover')&&!routePending)warmCourse(course);},60);
 });
 window.addEventListener('beforeprint',()=>document.querySelectorAll('.concept-content').forEach(hydrateUnit));
 window.addEventListener('hashchange',async()=>{

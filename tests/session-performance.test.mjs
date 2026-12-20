@@ -28,3 +28,23 @@ const context=vm.createContext({$:s=>dom.querySelector(s),$$:s=>[...dom.querySel
 vm.runInContext(shellSource+'\nupdateLearningShell()',context);
 assert.equal(dom.querySelector('.sidebar'),oldSidebar);assert.equal(dom.querySelector('header'),oldHeader);assert.equal(dom.querySelector('#main'),oldMain);assert.equal(dom.querySelector('dialog'),oldSearch);assert.equal(dom.querySelector('#cloud-sync-status').textContent,'保存中');assert.equal(oldMain.textContent,'new');
 console.log('PASS main-only render preserves navigation, search dialog and cloud sync state');
+
+// The real account warmer starts the three membership reads concurrently and
+// the mount sees the same promises/results, rather than issuing a second wave.
+const accountSource=acct.slice(acct.indexOf('const ACCOUNT_TTL='),acct.indexOf('export async function mountAccountCenter')).replaceAll('export ','');
+const traffic=[],pending=new Map(),scopeCache=new SessionReads();
+const fetchSynthetic=(kind)=>{traffic.push(kind);return new Promise(resolve=>pending.set(kind,resolve));};
+const accountContext=vm.createContext({accountOwner,accountReads:scopeCache,api:()=>fetchSynthetic('details'),accessRequest:()=>fetchSynthetic('rights'),getLivePricing:()=>fetchSynthetic('pricing'),fulfillmentRequest:action=>fetchSynthetic('fulfillment:'+action),orderRequest:action=>fetchSynthetic('order:'+action),platform:{sessionAvailable:true,profile:{id:'learner',status:'active'}}});
+vm.runInContext(accountSource,accountContext);
+const membership=vm.runInContext("warmAccountTab(platform,api,'memberships')",accountContext);
+await Promise.resolve();assert.deepEqual(traffic,['rights','pricing','fulfillment:summary']);
+const mounted=vm.runInContext("Promise.all([accountReader(platform,api).summary(),accountReader(platform,api).pricing(),accountReader(platform,api).fulfillment('summary')])",accountContext);
+await Promise.resolve();assert.equal(traffic.length,3);
+for(const fn of pending.values())fn({synthetic:true});await membership;await mounted;
+await vm.runInContext("warmAccountTab(platform,api,'memberships')",accountContext);assert.equal(traffic.length,3);
+const orders=vm.runInContext("warmAccountTab(platform,api,'orders')",accountContext);
+await Promise.resolve();assert.equal(traffic.at(-1),'order:list');pending.get('order:list')({orders:[]});await orders;
+await vm.runInContext("accountReader(platform,api).order('list',{status:'all',offset:0})",accountContext);assert.equal(traffic.filter(k=>k==='order:list').length,1);
+const update=vm.runInContext("accountReader(platform,api).order('list',{status:'all',offset:0},true)",accountContext);
+await Promise.resolve();assert.equal(traffic.filter(k=>k==='order:list').length,2);pending.get('order:list')({orders:[]});await update;
+console.log('PASS account membership parallel warmup, shared in-flight reads, immediate fresh-cache reuse and forced order refresh');
