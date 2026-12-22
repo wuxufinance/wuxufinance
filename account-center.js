@@ -1,7 +1,8 @@
+import {accountReads,accountOwner} from './session-reads.js?v=20261206-opt1';
 import {performanceSummary} from './performance.js?v=20261206-opt1';
 import {mountFulfillment} from './fulfillment-page.js?v=20261206-opt1';
 import {mountOrders} from './order-page.js?v=20261206-opt1';
-import {accessRequest} from './access-client.js?v=20261206-opt1';
+import {accessRequest,orderRequest,fulfillmentRequest} from './access-client.js?v=20261206-opt1';
 import {myCoursesHTML,wireCourseFilter,accountRightsHTML,membershipHTML} from './commerce-ui.js?v=20261206-opt1';
 import {getLivePricing} from './commerce-data.js?v=20261206-opt1';
 import {publicCourseUrl,seriesOf} from './course-series.js?v=20261206-opt1';
@@ -13,39 +14,79 @@ export const scopeLabel=s=>s.type==='all'?'全站课程':s.type==='series'?'课�
 export const futureLabel=s=>s.include_future?'包含所选范围内未来新增课程':'仅含授权建立时已发布的范围';
 const sourceLabel=s=>s==='internal'?'免费授权':s==='purchase'?'购买授权':'课程手动授权';
 export {accountCenterHTML,lockedCourseHTML} from './account-shell.js?v=20261206-opt1';
+// Account navigation is read-only; cached data never authorizes purchases or payments.
+const ACCOUNT_TTL=30000, BUSINESS_TTL=15000;
+function accountReader(platform,api){
+ const owner=accountOwner(platform);
+ const read=(key,loader,ttl,force=false)=>accountReads.get(owner,key,loader,{ttl,force});
+ return {
+  summary:(force=false)=>read('summary',()=>accessRequest('summary'),ACCOUNT_TTL,force),
+  details:(force=false)=>read('details',()=>api('account_details'),ACCOUNT_TTL,force),
+  pricing:()=>read('account-pricing',()=>getLivePricing(true),ACCOUNT_TTL),
+  order:(action,data,force=false)=>action==='list'?read('orders:'+JSON.stringify(data),()=>orderRequest(action,data),BUSINESS_TTL,force):orderRequest(action,data),
+  fulfillment:(action,data={},force=false)=>['summary','notifications','purchases'].includes(action)?read('fulfillment:'+action,()=>fulfillmentRequest(action,data),BUSINESS_TTL,force):fulfillmentRequest(action,data)
+ };
+}
+export function warmAccountSummary(platform){return accountReader(platform).summary();}
+export function warmAccountTab(platform,api,tab){
+ if(!accountOwner(platform))return Promise.resolve();
+ const r=accountReader(platform,api);
+ if(tab==='memberships')return Promise.allSettled([r.summary(),r.pricing(),r.fulfillment('summary')]);
+ if(tab==='orders')return r.order('list',{status:'all',offset:0});
+ if(['purchases','notifications'].includes(tab))return r.fulfillment(tab);
+ if(tab==='settings'||tab==='records')return Promise.allSettled([r.details(),r.summary()]);
+ return r.summary();
+}
+export async function warmAccountTabs(platform,api,active){
+ // At most two tab groups at a time, prioritize the tabs near the active one.
+ const tabs=['memberships','orders','purchases','notifications','settings'].filter(t=>t!==active);
+ for(let i=0;i<tabs.length;i+=2){
+  if(!accountOwner(platform)||document.hidden||!location.hash.startsWith('#/account'))return;
+  await Promise.allSettled(tabs.slice(i,i+2).map(t=>warmAccountTab(platform,api,t)));
+ }
+}
 export async function mountAccountCenter(root,{api,courses,progress,course,state={},platform}){
  const panel=root.querySelector('#account-center');if(!panel)return;
- const financeTab=location.hash.split('/')[2];if(financeTab==='orders'){await mountOrders(panel);return;}if(['purchases','notifications'].includes(financeTab)){await mountFulfillment(panel,{kind:financeTab});return;}if(financeTab==='wallet'){panel.innerHTML='<p>本阶段未开放余额、订单及付款记录功能。</p><a href="/wuxufinance/courses/">返回课程中心</a>';return;}
+ const financeTab=location.hash.split('/')[2],activeTab=course?'courses':financeTab||'home',owner=accountOwner(platform);
+ const current=()=>panel.isConnected&&accountOwner(platform)===owner;
+ const live=()=>panel.querySelector('[data-account-live]')||panel;
+ const reader=accountReader(platform,api),summaryRead=reader.summary,detailsRead=reader.details;
+ root.querySelector('[data-account-tab="'+activeTab+'"]')?.setAttribute('aria-current','page');
  try{
-  const activeTab=course?'courses':location.hash.split('/')[2]||'home';
-  root.querySelector('[data-account-tab="'+activeTab+'"]')?.setAttribute('aria-current','page');
+  if(financeTab==='orders'){await mountOrders(panel,{request:reader.order,identify:()=>Promise.resolve()});return;}
+  if(['purchases','notifications'].includes(financeTab)){await mountFulfillment(panel,{kind:financeTab,request:reader.fulfillment,identify:()=>Promise.resolve()});return;}
+  if(financeTab==='wallet'){panel.innerHTML='<p>本阶段未开放余额、订单及付款记录功能。</p><a href="/wuxufinance/courses/">返回课程中心</a>';return;}
+  if(activeTab==='home'){
+   // Render the local learning overview before making any account request.
+   const summary=await summaryRead();if(!current())return;
+   const grants=summary.entitlements;
+   const rights='<section class="white-card account-section"><h2>课程授权与有效期</h2>'+(grants.length?'<div class="account-cards">'+grants.map(e=>'<article class="entitlement-card"><span class="access-badge">'+(e.active===true&&!e.revoked_at?'已获得授权':e.revoked_at?'已撤销':'授权已到期或尚未生效')+'</span><h3>'+sourceLabel(e.source)+' · '+scopeLabel(e.scope)+'</h3><p>'+futureLabel(e.scope)+'</p><p>有效期限：'+date(e.expires_at)+'</p><p class="small">授权时覆盖 '+(e.scope.snapshot_ids||[]).length+' 讲已发布课程</p></article>').join('')+'</div>':'<p>暂无单独授权记录，免费课程仍可正常学习。</p>')+'</section>';
+   live().innerHTML=accountRightsHTML(summary)+rights;return;
+  }
   if(activeTab==='courses'){
-   const [accessCatalog,summary,saved]=await Promise.all([accessRequest('catalog'),accessRequest('summary'),api('state_get')]);
-   if(!panel.isConnected)return;panel.innerHTML=myCoursesHTML(accessCatalog.courses,summary,saved.state);wireCourseFilter(panel);
-   const refresh=document.createElement('button');refresh.className='button secondary';refresh.textContent='刷新服务端课程权益';refresh.addEventListener('click',()=>mountAccountCenter(root,{api,courses,progress,course,state,platform}));panel.prepend(refresh);return;
+   // Use the already authenticated catalog and live learning state. Explicit refresh still requests live data.
+   const renderCourses=(catalog,summary)=>{panel.innerHTML=myCoursesHTML(catalog,summary,state);wireCourseFilter(panel);
+    const refresh=document.createElement('button');refresh.className='button secondary';refresh.textContent='刷新服务端课程权益';
+    refresh.onclick=async()=>{refresh.disabled=true;try{const [fresh,rights]=await Promise.all([accessRequest('catalog',{format:'metadata-v1'}),summaryRead(true)]);if(current())renderCourses(fresh.courses,rights);}catch(error){if(current()){refresh.disabled=false;const note=document.createElement('p');note.className='auth-error';note.textContent=error.message;panel.prepend(note);}}};panel.prepend(refresh);
+   };
+   const summary=await summaryRead();if(current())renderCourses(courses,summary);return;
   }
   if(activeTab==='memberships'){
-   const [summary,catalog]=await Promise.all([accessRequest('summary'),getLivePricing(true)]);if(!panel.isConnected)return;
-   panel.innerHTML=membershipHTML(catalog,summary)+accountRightsHTML(summary);const history=document.createElement('div');panel.append(history);await mountFulfillment(history,{kind:'membership'});return;
+   // Start history together with rights and pricing instead of waiting for both.
+   const historyRead=reader.fulfillment('summary');historyRead.catch(()=>{});
+   const [summary,catalog]=await Promise.all([summaryRead(),reader.pricing()]);if(!current())return;
+   panel.innerHTML=membershipHTML(catalog,summary)+accountRightsHTML(summary);const history=document.createElement('div');panel.append(history);await mountFulfillment(history,{kind:'membership',identify:()=>Promise.resolve(),request:(action,data,force)=>force?reader.fulfillment(action,data,true):historyRead});return;
   }
-  const [model,details,summary,accessCatalog]=await Promise.all([api('my_account'),api('account_details'),accessRequest('summary'),accessRequest('catalog')]);
-  const accessById=new Map(accessCatalog.courses.map(c=>[c.id,c.access]));
-  model.entitlements=model.entitlements.map(e=>({...e,currently_valid:summary.entitlements.find(g=>g.id===e.id)?.active===true}));if(!panel.isConnected)return;
-  const me=details.profile,tab=course?'courses':location.hash.split('/')[2]||'home',record=state.courses||{},available=new Set(model.access.filter(a=>a.full).map(a=>a.course_id));
-  root.querySelector('[data-account-tab="'+tab+'"]')?.setAttribute('aria-current','page');
-  const active=e=>e.currently_valid===true&&!e.revoked_at;
-  const entitlements='<section class="white-card account-section"><h2>课程授权与有效期</h2>'+(model.entitlements.length?'<div class="account-cards">'+model.entitlements.map(e=>'<article class="entitlement-card"><span class="access-badge">'+(active(e)?'已获得授权':e.revoked_at?'已撤销':'授权已到期或尚未生效')+'</span><h3>'+sourceLabel(e.source)+' · '+scopeLabel(e.scope)+'</h3><p>'+futureLabel(e.scope)+'</p><p>有效期限：'+date(e.expires_at)+'</p><p class="small">授权时覆盖 '+e.scope.snapshot_ids.length+' 讲已发布课程</p></article>').join('')+'</div>':'<p>暂无单独授权记录，免费课程仍可正常学习。</p>')+'</section>';
-  const courseStatus=c=>{const a=model.access.find(a=>a.course_id===c.id);if(a?.full)return a.mode==='public_free'?'免费学习':a.mode==='login_free'?'注册后免费':'已获得授权';const past=model.entitlements.filter(e=>e.scope.snapshot_ids.includes(c.id)||e.scope.include_future&&(e.scope.type==='all'||e.scope.series_ids.includes(c.series)));return accessById.get(c.id)?.reason==='expired'?'授权已到期':'暂未获得授权';};
-  const learning='<section class="white-card account-section"><h2>'+(course?'本讲权限':'我的课程')+'</h2><label class="input-field"><span>按学习状态筛选</span><select id="learning-filter"><option value="all">全部课程</option><option value="available">已开通与免费课程</option><option value="started">正在学习</option><option value="complete">已完成</option><option value="internal">免费授权课程</option></select></label><div class="table-scroll"><table><thead><tr><th>课程</th><th>当前权限</th><th>学习进度</th><th></th></tr></thead><tbody>'+courses.filter(c=>!course||c.id===course.id).map(c=>{const p=progress(c),internal=model.entitlements.some(e=>e.source==='internal'&&active(e)&&(e.scope.snapshot_ids.includes(c.id)||e.scope.include_future&&(e.scope.type==='all'||e.scope.series_ids.includes(c.series))));return '<tr data-learning-row data-available="'+available.has(c.id)+'" data-started="'+(p.pct>0&&!p.complete)+'" data-complete="'+p.complete+'" data-internal="'+internal+'"><td><small>'+esc(seriesOf(c).title)+'</small><b>'+esc(c.title)+'</b></td><td>'+courseStatus(c)+'</td><td>'+p.pct+'%'+(p.complete?' · 已完成':'')+'</td><td><a class="button secondary compact" href="#/course/'+c.id+'/overview">'+(available.has(c.id)?'继续学习':'查看课程介绍')+'</a></td></tr>';}).join('')+'</tbody></table></div></section>';
-  const recent=details.learning_revision>0&&courses.find(c=>c.id===state.last&&available.has(c.id)),done=courses.filter(c=>progress(c).complete).length,started=courses.filter(c=>progress(c).pct>0&&!progress(c).complete).length;
-  const overview='<section class="account-summary-grid"><article class="white-card"><b>'+available.size+'</b><span>可学习课程</span></article><article class="white-card"><b>'+started+'</b><span>正在学习</span></article><article class="white-card"><b>'+done+'</b><span>已完成讲数</span></article></section>'+(recent?'<section class="white-card account-section"><h2>继续上次学习</h2><p>'+esc(recent.title)+'</p><a class="button primary" href="#/course/'+recent.id+'/concepts">继续学习</a></section>':'')+entitlements;
-  const bookmarks=(state.bookmarks||[]).map(key=>{const [id,section]=key.split(':'),c=courses.find(c=>c.id===Number(id));if(!c)return '';return '<li><a href="#/course/'+c.id+'/'+(section==='all'?'overview':'concepts/'+encodeURIComponent(section))+'">'+esc(c.title)+(section!=='all'?' · '+esc(c.sections.find(s=>s.id===section)?.title||'知识单元'):'')+'</a></li>';}).join('');
-  const history='<section class="white-card account-section"><h2>历史测试记录</h2>'+(details.attempts.length?'<div class="table-scroll"><table><thead><tr><th>课程</th><th>成绩</th><th>课程版本</th><th>提交时间</th></tr></thead><tbody>'+details.attempts.map(a=>'<tr><td>'+esc(courses.find(c=>c.id===a.course_id)?.title||'课程 '+a.course_id)+'</td><td>'+a.score+' / '+a.total+' · '+(a.total?Math.round(a.score/a.total*100):0)+'分</td><td>'+a.course_revision+'</td><td>'+date(a.created_at)+'</td></tr>').join('')+'</tbody></table></div>':'<p>暂无测试记录。完成课程随堂测试后，成绩由服务器评分并保存。</p>')+'</section><section class="white-card account-section"><h2>课程与知识收藏</h2>'+(bookmarks?'<ul>'+bookmarks+'</ul>':'<p>暂无收藏。可在课程和知识单元中点击“加入复习”。</p>')+'</section>';
+  if(activeTab==='records'){
+   const details=await detailsRead();if(!current())return;live().innerHTML='<section class="white-card account-section"><h2>历史测试记录</h2>'+(details.attempts.length?'<div class="table-scroll"><table><thead><tr><th>课程</th><th>成绩</th><th>课程版本</th><th>提交时间</th></tr></thead><tbody>'+details.attempts.map(a=>'<tr><td>'+esc(courses.find(c=>c.id===a.course_id)?.title||'课程 '+a.course_id)+'</td><td>'+a.score+' / '+a.total+' · '+(a.total?Math.round(a.score/a.total*100):0)+'分</td><td>'+a.course_revision+'</td><td>'+date(a.created_at)+'</td></tr>').join('')+'</tbody></table></div>':'<p>暂无测试记录。完成课程随堂测试后，成绩由服务器评分并保存。</p>')+'</section>';return;
+  }
+  const [details,summary]=await Promise.all([detailsRead(),summaryRead()]);if(!current())return;
+  const me=details.profile,tab=activeTab;
   const settings='<section class="white-card account-section"><h2>我的账户</h2><dl class="account-profile"><dt>用户昵称</dt><dd>'+esc(me.display_name)+'</dd><dt>电子邮箱</dt><dd>'+esc(me.email)+' · '+(me.email_state==='verified'?'已验证':'未经验证')+'</dd><dt>用户ID</dt><dd><code>'+esc(me.id)+'</code></dd><dt>注册时间</dt><dd>'+date(me.created_at)+'</dd><dt>账户类型</dt><dd>'+(me.role==='admin'?'管理员':summary.internal_account?'内部授权账户':'普通账户')+'</dd><dt>账户状态</dt><dd>'+(me.status==='active'?'正常':'不可用')+'</dd></dl><p class="small muted">邮箱暂不验证，不能作为特殊授权或账户所有权的自动证明。</p><button class="button secondary" data-account-logout>退出登录</button></section><section class="white-card account-section"><h2>修改密码</h2><p>先验证当前密码。修改成功后所有旧会话失效，需要使用新密码重新登录。</p><form id="account-password" class="auth-form">'+passwordField('当前密码','current_password','current-password')+passwordField('新密码','password')+'<p class="small muted" data-password-strength>新密码至少12个字符。</p>'+passwordField('确认新密码','confirm_password')+captchaHTML()+'<p class="auth-error" role="alert"></p><button class="button primary" type="submit">验证并修改密码</button></form></section>';
-  panel.innerHTML=tab==='settings'?settings+accountRightsHTML(summary):tab==='records'?history:tab==='courses'?learning+entitlements:accountRightsHTML(summary)+overview;
+  panel.innerHTML=settings+accountRightsHTML(summary);
   if(tab==='settings'){const diagnostics=document.createElement('details');diagnostics.className='white-card';diagnostics.innerHTML='<summary>查看本次页面加载诊断</summary><p>仅统计本次页面的耗时和失败次数，不记录账号、输入内容或搜索词，关闭页面后清除。</p><button class="button secondary" type="button">刷新诊断</button><pre></pre>';const refresh=()=>{diagnostics.querySelector('pre').textContent=Object.entries(performanceSummary()).filter(([,v])=>v.count).map(([name,v])=>({boot:'进入学习空间',render:'页面显示',course:'课程读取',labs:'工具加载',tool:'工具计算',account:'账户读取',search:'搜索',longtask:'界面繁忙'}[name]+'：'+v.count+'次，典型耗时'+v.p50+'毫秒，较慢耗时'+v.p95+'毫秒，失败'+v.failures+'次')).join('\n')||'暂无记录';};diagnostics.querySelector('button').onclick=refresh;diagnostics.addEventListener('toggle',refresh);panel.append(diagnostics);}
   const filter=panel.querySelector('#learning-filter');if(filter)filter.addEventListener('change',()=>panel.querySelectorAll('[data-learning-row]').forEach(row=>{row.hidden=filter.value!=='all'&&row.dataset[filter.value]!=='true';}));
   panel.querySelector('[data-account-logout]')?.addEventListener('click',()=>platform.logout());
   const form=panel.querySelector('#account-password');if(form){wirePasswords(form);const challenge=bindCaptcha(form,api,'password');form.addEventListener('submit',async e=>{e.preventDefault();const button=form.querySelector('button[type=submit]'),error=form.querySelector('[role=alert]');button.disabled=true;error.textContent='';try{if(form.password.value!==form.confirm_password.value)throw Error('两次新密码输入不一致。');await platform.changePassword({current_password:form.current_password.value,password:form.password.value,confirm_password:form.confirm_password.value,...challenge.proof()});}catch(err){error.textContent=err.message;await challenge.refresh();button.disabled=false;}});}
- }catch(error){if(!panel.isConnected)return;panel.innerHTML='<p class="auth-error" role="alert">'+esc(error.message)+'</p>';const retry=document.createElement('button');retry.className='button secondary';retry.textContent='重试此区域';retry.onclick=()=>mountAccountCenter(root,{api,courses,progress,course,state,platform});panel.append(retry);}
+ }catch(error){if(!current())return;const area=live();area.innerHTML='<p class="auth-error" role="alert">'+esc(error.message)+'</p>';const retry=document.createElement('button');retry.className='button secondary';retry.textContent='重试此区域';retry.onclick=()=>mountAccountCenter(root,{api,courses,progress,course,state,platform});area.append(retry);}
 }
