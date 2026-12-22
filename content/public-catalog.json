@@ -4877,5 +4877,353 @@
     "questionCount": 25,
     "toolCount": 13,
     "downloads": []
+  },
+  {
+    "id": 4001,
+    "series": "valuation-modeling",
+    "lesson": 1,
+    "title": "从零建立专业三表联动财务模型",
+    "subtitle": "Three-Statement Financial Modeling",
+    "category": "企业估值与并购建模",
+    "description": "从会计恒等式、经营假设与现金流开始，建立可检验的三表联动模型及企业估值基础。",
+    "minutes": 240,
+    "keywords": [
+      "企业估值",
+      "三表联动",
+      "并购建模",
+      "Excel",
+      "财务分析"
+    ],
+    "units": [
+      {
+        "id": "unit-01",
+        "title": "完整30讲课程体系"
+      },
+      {
+        "id": "unit-02",
+        "title": "认识专业财务建模"
+      },
+      {
+        "id": "unit-03",
+        "title": "从生活案例理解三大财务报表"
+      },
+      {
+        "id": "unit-04",
+        "title": "利润表专业建模"
+      },
+      {
+        "id": "unit-05",
+        "title": "资产负债表专业建模"
+      },
+      {
+        "id": "unit-06",
+        "title": "现金流量表专业建模"
+      },
+      {
+        "id": "unit-07",
+        "title": "三表联动核心机制"
+      },
+      {
+        "id": "unit-08",
+        "title": "国际投资银行机构实战案例"
+      },
+      {
+        "id": "unit-09",
+        "title": "互动三表联动计算器与模拟投资实验室"
+      },
+      {
+        "id": "unit-10",
+        "title": "Excel专业财务建模实战"
+      },
+      {
+        "id": "unit-11",
+        "title": "专业模型的循环引用问题"
+      },
+      {
+        "id": "unit-12",
+        "title": "从三表联动进入企业估值"
+      },
+      {
+        "id": "unit-13",
+        "title": "企业估值初步模拟实验室"
+      },
+      {
+        "id": "unit-14",
+        "title": "专业机构财务模型审核体系"
+      },
+      {
+        "id": "unit-15",
+        "title": "核心中英文专业术语"
+      },
+      {
+        "id": "unit-16",
+        "title": "综合互动测试与自动评分"
+      },
+      {
+        "id": "unit-17",
+        "title": "独立财务建模实战作业"
+      },
+      {
+        "id": "unit-18",
+        "title": "知识掌握清单"
+      },
+      {
+        "id": "unit-19",
+        "title": "第一讲核心公式速查手册"
+      },
+      {
+        "id": "unit-20",
+        "title": "第一讲课程总结"
+      }
+    ],
+    "caseCount": 3,
+    "questionCount": 20,
+    "toolCount": 3,
+    "downloads": [
+      {
+        "id": "workbook",
+        "label": "下载第1讲Excel财务模型"
+      }
+    ]
+  },
+  {
+    "id": 4002,
+    "series": "valuation-modeling",
+    "lesson": 2,
+    "title": "财务报表深度分析、会计调整与盈利质量",
+    "subtitle": "Financial Statement Analysis and Quality of Earnings",
+    "category": "企业估值与并购建模",
+    "description": "分析财务报表、会计调整、正常化盈利、营运资本和并购交易价格，审核企业盈利质量。",
+    "minutes": 300,
+    "keywords": [
+      "企业估值",
+      "三表联动",
+      "并购建模",
+      "Excel",
+      "财务分析"
+    ],
+    "units": [
+      {
+        "id": "unit-01",
+        "title": "本讲完整知识体系"
+      },
+      {
+        "id": "unit-02",
+        "title": "会计准则与专业财务分析基础"
+      },
+      {
+        "id": "unit-03",
+        "title": "权责发生制与收付实现制"
+      },
+      {
+        "id": "unit-04",
+        "title": "财务报表横向分析与纵向分析"
+      },
+      {
+        "id": "unit-05",
+        "title": "企业五大财务能力分析体系"
+      },
+      {
+        "id": "unit-06",
+        "title": "杜邦分析体系（DuPont Analysis）"
+      },
+      {
+        "id": "unit-07",
+        "title": "收入确认与财务报表调整"
+      },
+      {
+        "id": "unit-08",
+        "title": "成本资本化、费用化与资产质量"
+      },
+      {
+        "id": "unit-09",
+        "title": "应收账款、存货、商誉及资产减值分析"
+      },
+      {
+        "id": "unit-10",
+        "title": "盈利质量分析（Quality of Earnings）"
+      },
+      {
+        "id": "unit-11",
+        "title": "私募股权基金财务尽职调查实战"
+      },
+      {
+        "id": "unit-12",
+        "title": "财务尽调如何影响并购交易价格"
+      },
+      {
+        "id": "unit-13",
+        "title": "专业盈利质量互动建模实验室"
+      },
+      {
+        "id": "unit-14",
+        "title": "估值敏感性分析"
+      },
+      {
+        "id": "unit-15",
+        "title": "财务异常与潜在财务造假风险识别"
+      },
+      {
+        "id": "unit-16",
+        "title": "机构级财务尽职调查工作体系"
+      },
+      {
+        "id": "unit-17",
+        "title": "Excel专业财务分析与QoE建模"
+      },
+      {
+        "id": "unit-18",
+        "title": "核心公式速查手册"
+      },
+      {
+        "id": "unit-19",
+        "title": "中英文专业术语体系"
+      },
+      {
+        "id": "unit-20",
+        "title": "综合测试与自动评分"
+      },
+      {
+        "id": "unit-21",
+        "title": "独立实战作业"
+      },
+      {
+        "id": "unit-22",
+        "title": "知识掌握清单"
+      },
+      {
+        "id": "unit-23",
+        "title": "第二讲核心知识总结"
+      }
+    ],
+    "caseCount": 1,
+    "questionCount": 20,
+    "toolCount": 4,
+    "downloads": [
+      {
+        "id": "workbook",
+        "label": "下载第2讲Excel财务模型"
+      }
+    ]
+  },
+  {
+    "id": 4003,
+    "series": "valuation-modeling",
+    "lesson": 3,
+    "title": "企业收入预测、商业模式与经营驱动因素建模",
+    "subtitle": "Revenue Forecasting and Operating Drivers",
+    "category": "企业估值与并购建模",
+    "description": "从商业模式、销量、价格、客户、产能及业务分部，建立五年收入预测与三表联动模型。",
+    "minutes": 300,
+    "keywords": [
+      "企业估值",
+      "三表联动",
+      "并购建模",
+      "Excel",
+      "财务分析"
+    ],
+    "units": [
+      {
+        "id": "unit-01",
+        "title": "本讲完整知识体系"
+      },
+      {
+        "id": "unit-02",
+        "title": "企业商业模式与收入形成机制"
+      },
+      {
+        "id": "unit-03",
+        "title": "专业收入预测的两大方法"
+      },
+      {
+        "id": "unit-04",
+        "title": "销量、价格与产品组合建模"
+      },
+      {
+        "id": "unit-05",
+        "title": "市场规模TAM、SAM、SOM与市场份额"
+      },
+      {
+        "id": "unit-06",
+        "title": "制造企业产能与收入预测模型"
+      },
+      {
+        "id": "unit-07",
+        "title": "SaaS订阅收入模型"
+      },
+      {
+        "id": "unit-08",
+        "title": "CAC、LTV与单位经济模型"
+      },
+      {
+        "id": "unit-09",
+        "title": "零售企业、门店及同店销售增长模型"
+      },
+      {
+        "id": "unit-10",
+        "title": "订单积压、客户集中度与收入可见性"
+      },
+      {
+        "id": "unit-11",
+        "title": "收入季节性、经济周期与预测时间尺度"
+      },
+      {
+        "id": "unit-12",
+        "title": "价格弹性与竞争情景预测"
+      },
+      {
+        "id": "unit-13",
+        "title": "国际投资银行机构实战——恒远工业集团五年收入预测"
+      },
+      {
+        "id": "unit-14",
+        "title": "五年收入预测与三表联动"
+      },
+      {
+        "id": "unit-15",
+        "title": "五年收入预测与三表联动互动实验室"
+      },
+      {
+        "id": "unit-16",
+        "title": "专业收入预测审核与投资委员会分析"
+      },
+      {
+        "id": "unit-17",
+        "title": "Excel专业五年收入预测与三表联动模型"
+      },
+      {
+        "id": "unit-18",
+        "title": "核心公式速查手册"
+      },
+      {
+        "id": "unit-19",
+        "title": "中英文专业术语体系"
+      },
+      {
+        "id": "unit-20",
+        "title": "综合测试与自动评分"
+      },
+      {
+        "id": "unit-21",
+        "title": "独立实战作业"
+      },
+      {
+        "id": "unit-22",
+        "title": "知识掌握清单"
+      },
+      {
+        "id": "unit-23",
+        "title": "第三讲核心知识总结"
+      }
+    ],
+    "caseCount": 1,
+    "questionCount": 20,
+    "toolCount": 8,
+    "downloads": [
+      {
+        "id": "workbook",
+        "label": "下载第3讲Excel财务模型"
+      }
+    ]
   }
 ]

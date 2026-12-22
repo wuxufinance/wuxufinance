@@ -11,7 +11,7 @@
     "file": "courses/index.html",
     "url": "https://wuxufinance.github.io/wuxufinance/courses/",
     "title": "五大金融课程中心：基础、基金经理、估值、宏观与个人财富",
-    "description": "浏览戊戌五大课程体系的定位、学习顺序和51讲已发布课程。基础总课程40讲，个人财富管理与全球宏观研究各规划30讲。"
+    "description": "浏览戊戌五大课程体系的定位、学习顺序和54讲已发布课程。基础总课程40讲，个人财富管理与全球宏观研究各规划30讲。"
   },
   {
     "path": "courses/personal-wealth/",
@@ -404,6 +404,27 @@
     "url": "https://wuxufinance.github.io/wuxufinance/courses/fund-management/lesson-03/",
     "title": "投资理念、投资策略与投资决策体系",
     "description": "投资理念、投资策略与投资决策体系的课程介绍：系统学习投资理念、主动优势、估值、概率决策、策略回测与投资委员会流程。查看学习目标、知识目录和关联阅读；全文与实验需登录。"
+  },
+  {
+    "path": "courses/valuation-modeling/lesson-01/",
+    "file": "courses/valuation-modeling/lesson-01/index.html",
+    "url": "https://wuxufinance.github.io/wuxufinance/courses/valuation-modeling/lesson-01/",
+    "title": "从零建立专业三表联动财务模型",
+    "description": "从零建立专业三表联动财务模型的课程介绍：从会计恒等式、经营假设与现金流开始，建立可检验的三表联动模型及企业估值基础。查看学习目标、知识目录和关联阅读；全文与实验需登录。"
+  },
+  {
+    "path": "courses/valuation-modeling/lesson-02/",
+    "file": "courses/valuation-modeling/lesson-02/index.html",
+    "url": "https://wuxufinance.github.io/wuxufinance/courses/valuation-modeling/lesson-02/",
+    "title": "财务报表深度分析、会计调整与盈利质量",
+    "description": "财务报表深度分析、会计调整与盈利质量的课程介绍：分析财务报表、会计调整、正常化盈利、营运资本和并购交易价格，审核企业盈利质量。查看学习目标、知识目录和关联阅读；全文与实验需登录。"
+  },
+  {
+    "path": "courses/valuation-modeling/lesson-03/",
+    "file": "courses/valuation-modeling/lesson-03/index.html",
+    "url": "https://wuxufinance.github.io/wuxufinance/courses/valuation-modeling/lesson-03/",
+    "title": "企业收入预测、商业模式与经营驱动因素建模",
+    "description": "企业收入预测、商业模式与经营驱动因素建模的课程介绍：从商业模式、销量、价格、客户、产能及业务分部，建立五年收入预测与三表联动模型。查看学习目标、知识目录和关联阅读；全文与实验需登录。"
   },
   {
     "path": "guides/",
